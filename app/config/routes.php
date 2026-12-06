@@ -1,6 +1,7 @@
 <?php
 
 use app\controllers\ApiExampleController;
+use app\controllers\HomeController;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -29,6 +30,22 @@ $router->group('', function(Router $router) use ($app) {
 		$router->get('/users', [ ApiExampleController::class, 'getUsers' ]);
 		$router->get('/users/@id:[0-9]', [ ApiExampleController::class, 'getUser' ]);
 		$router->post('/users/@id:[0-9]', [ ApiExampleController::class, 'updateUser' ]);
+	});
+
+	$router->get('/converse', function() use ($app) {
+		(new HomeController($app))->index();
+	});
+
+	$router->get('/panier', function() use ($app) {
+		(new HomeController($app))->panier();
+	});
+
+	$router->get('/produits', function() use ($app) {
+		(new HomeController($app))->produits();
+	});
+
+	$router->get('/produit', function() use ($app) {
+		(new HomeController($app))->produit();
 	});
 	
 }, [ SecurityHeadersMiddleware::class ]);
