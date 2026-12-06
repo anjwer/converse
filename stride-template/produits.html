@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chaussures hommes — Stride</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="shoe" viewBox="0 0 240 150">
+      <path d="M12 104c0-9 6-14 14-15l34-4c10-1 18-8 22-17l7-16c3-6 10-8 15-4l14 11c8 6 18 10 28 11l56 6c20 2 34 14 34 30v6c0 5-4 9-9 9H20c-5 0-8-4-8-9z" fill="currentColor"/>
+      <path d="M12 112h216v12c0 5-4 9-9 9H21c-5 0-9-4-9-9z" fill="#fff" opacity=".92"/>
+      <path d="M92 66l14 11M108 72l14 11M124 78l14 11" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+    </symbol>
+  </defs>
+</svg>
+<div class="promo-bar">Livraison offerte dès 60 € d'achat · Retours gratuits sous 30 jours</div>
+<header class="header">
+  <div class="container header__inner">
+    <button class="icon-btn menu-toggle" aria-label="Menu">☰</button>
+    <a href="index.html" class="logo">Stride</a>
+    <nav class="nav">
+      <a href="produits.html" class="active">Hommes</a>
+      <a href="produits.html" class="">Femmes</a>
+      <a href="produits.html">Enfants</a>
+      <a href="produits.html">Nouveautés</a>
+      <a href="produits.html" style="color:var(--accent)">Soldes</a>
+    </nav>
+    <div class="header__actions">
+      <button class="icon-btn" aria-label="Rechercher">⌕</button>
+      <button class="icon-btn" aria-label="Compte">☺</button>
+      <a href="panier.html" class="icon-btn" aria-label="Panier">🛒<span class="badge" id="cart-count">0</span></a>
+    </div>
+  </div>
+</header>
+<main class="container">
+  <nav class="breadcrumb"><a href="index.html">Accueil</a> / <span>Hommes</span> / <span>Chaussures</span></nav>
+  <h1 class="page-title">Chaussures hommes</h1>
+  <p class="page-sub">12 produits</p>
+
+  <div class="listing">
+    <aside class="filters">
+      <div class="filter-group"><h4>Catégorie</h4>
+        <label><input type="checkbox" checked> Toile</label>
+        <label><input type="checkbox"> Cuir</label>
+        <label><input type="checkbox"> Daim</label>
+        <label><input type="checkbox"> Running</label>
+      </div>
+      <div class="filter-group"><h4>Taille</h4><div class="size-grid"><button>36</button><button>37</button><button>38</button><button>39</button><button>40</button><button>41</button><button>42</button><button>43</button><button>44</button><button>45</button><button>46</button><button>47</button></div></div>
+      <div class="filter-group"><h4>Couleur</h4>
+        <label><input type="checkbox"> Noir</label>
+        <label><input type="checkbox"> Blanc</label>
+        <label><input type="checkbox"> Bleu</label>
+        <label><input type="checkbox"> Rouge</label>
+      </div>
+      <div class="filter-group"><h4>Prix</h4>
+        <label><input type="radio" name="prix"> Moins de 60 €</label>
+        <label><input type="radio" name="prix"> 60 € – 100 €</label>
+        <label><input type="radio" name="prix"> Plus de 100 €</label>
+      </div>
+    </aside>
+
+    <section>
+      <div class="toolbar">
+        <button class="btn btn--outline filter-toggle" id="toggle-filters">Filtres</button>
+        <span>Trier par</span>
+        <select>
+          <option>Pertinence</option><option>Prix croissant</option>
+          <option>Prix décroissant</option><option>Nouveautés</option>
+        </select>
+      </div>
+      <div class="product-grid"><a href="produit.html" class="product-card">
+  <div class="product-card__media"><span class="tag">Nouveau</span><button class="fav" aria-label="Favori">♡</button><svg class="shoe-ph" style="color:#2b3a55" viewBox="0 0 240 150"><use href="#shoe"/></svg></div>
+  <h3 class="product-card__name">Stride Classic Low</h3>
+  <p class="product-card__meta">Chaussure basse · Toile</p>
+  <div class="swatches"><span class="swatch" style="background:#2b3a55"></span><span class="swatch" style="background:#111"></span><span class="swatch" style="background:#e8e4d8"></span></div>
+  <div class="price">59,99 €</div>
+</a><a href="produit.html" class="product-card">
+  <div class="product-card__media"><button class="fav" aria-label="Favori">♡</button><svg class="shoe-ph" style="color:#111" viewBox="0 0 240 150"><use href="#shoe"/></svg></div>
+  <h3 class="product-card__name">Stride Classic High</h3>
+  <p class="product-card__meta">Chaussure montante · Toile</p>
+  <div class="swatches"><span class="swatch" style="background:#111"></span><span class="swatch" style="background:#fff"></span><span class="swatch" style="background:#c0392b"></span></div>
+  <div class="price">69,99 €</div>
+</a><a href="produit.html" class="product-card">
+  <div class="product-card__media"><span class="tag tag--sale">Soldes</span><button class="fav" aria-label="Favori">♡</button><svg class="shoe-ph" style="color:#c0392b" viewBox="0 0 240 150"><use href="#shoe"/></svg></div>
+  <h3 class="product-card__name">Stride Platform</h3>
+  <p class="product-card__meta">Plateforme · Cuir</p>
+  <div class="swatches"><span class="swatch" style="background:#c0392b"></span><span class="swatch" style="background:#e8e4d8"></span></div>
+  <div class="price">89,99 €<del>109,99 €</del></div>
+</a><a href="produit.html" class="product-card">
+  <div class="product-card__media"><span class="tag">Nouveau</span><button class="fav" aria-label="Favori">♡</button><svg class="shoe-ph" style="color:#2f7d6b" viewBox="0 0 240 150"><use href="#shoe"/></svg></div>
+  <h3 class="product-card__name">Stride Runner 2</h3>
+  <p class="product-card__meta">Running · Mesh</p>
+  <div class="swatches"><span class="swatch" style="background:#2f7d6b"></span><span class="swatch" style="background:#111"></span><span class="swatch" style="background:#e9b44c"></span></div>
+  <div class="price">119,99 €</div>
+</a><a href="produit.html" class="product-card">
+  <div class="product-card__media"><button class="fav" aria-label="Favori">♡</button><svg class="shoe-ph" style="color:#8a8a8a" viewBox="0 0 240 150"><use href="#shoe"/></svg></div>
+  <h3 class="product-card__name">Stride Court</h3>
+  <p class="product-card__meta">Chaussure basse · Cuir</p>
+  <div class="swatches"><span class="swatch" style="background:#8a8a8a"></span><span class="swatch" style="background:#fff"></span></div>
+  <div class="price">79,99 €</div>
+</a><a href="produit.html" class="product-card">
+  <div class="product-card__media"><span class="tag tag--sale">Soldes</span><button class="fav" aria-label="Favori">♡</button><svg class="shoe-ph" style="color:#a9744f" viewBox="0 0 240 150"><use href="#shoe"/></svg></div>
+  <h3 class="product-card__name">Stride Mid Suede</h3>
+  <p class="product-card__meta">Mi-montante · Daim</p>
+  <div class="swatches"><span class="swatch" style="background:#a9744f"></span><span class="swatch" style="background:#2b3a55"></span></div>
+  <div class="price">94,99 €<del>114,99 €</del></div>
+</a><a href="produit.html" class="product-card">
+  <div class="product-card__media"><button class="fav" aria-label="Favori">♡</button><svg class="shoe-ph" style="color:#e9b44c" viewBox="0 0 240 150"><use href="#shoe"/></svg></div>
+  <h3 class="product-card__name">Stride Kids Low</h3>
+  <p class="product-card__meta">Enfant · Toile</p>
+  <div class="swatches"><span class="swatch" style="background:#e9b44c"></span><span class="swatch" style="background:#2b3a55"></span><span class="swatch" style="background:#c0392b"></span></div>
+  <div class="price">39,99 €</div>
+</a><a href="produit.html" class="product-card">
+  <div class="product-card__media"><span class="tag">Nouveau</span><button class="fav" aria-label="Favori">♡</button><svg class="shoe-ph" style="color:#3d4a2a" viewBox="0 0 240 150"><use href="#shoe"/></svg></div>
+  <h3 class="product-card__name">Stride Trail</h3>
+  <p class="product-card__meta">Outdoor · Imperméable</p>
+  <div class="swatches"><span class="swatch" style="background:#3d4a2a"></span><span class="swatch" style="background:#111"></span></div>
+  <div class="price">129,99 €</div>
+</a><a href="produit.html" class="product-card">
+  <div class="product-card__media"><button class="fav" aria-label="Favori">♡</button><svg class="shoe-ph" style="color:#5b4a8a" viewBox="0 0 240 150"><use href="#shoe"/></svg></div>
+  <h3 class="product-card__name">Stride Slip-On</h3>
+  <p class="product-card__meta">Sans lacets · Toile</p>
+  <div class="swatches"><span class="swatch" style="background:#5b4a8a"></span><span class="swatch" style="background:#111"></span></div>
+  <div class="price">49,99 €</div>
+</a><a href="produit.html" class="product-card">
+  <div class="product-card__media"><button class="fav" aria-label="Favori">♡</button><svg class="shoe-ph" style="color:#e8e4d8" viewBox="0 0 240 150"><use href="#shoe"/></svg></div>
+  <h3 class="product-card__name">Stride Retro 86</h3>
+  <p class="product-card__meta">Basket rétro · Cuir</p>
+  <div class="swatches"><span class="swatch" style="background:#e8e4d8"></span><span class="swatch" style="background:#2b3a55"></span></div>
+  <div class="price">99,99 €</div>
+</a><a href="produit.html" class="product-card">
+  <div class="product-card__media"><span class="tag">Nouveau</span><button class="fav" aria-label="Favori">♡</button><svg class="shoe-ph" style="color:#0e6ba8" viewBox="0 0 240 150"><use href="#shoe"/></svg></div>
+  <h3 class="product-card__name">Stride Hi-Tech</h3>
+  <p class="product-card__meta">Technique · Knit</p>
+  <div class="swatches"><span class="swatch" style="background:#0e6ba8"></span><span class="swatch" style="background:#111"></span></div>
+  <div class="price">139,99 €</div>
+</a><a href="produit.html" class="product-card">
+  <div class="product-card__media"><button class="fav" aria-label="Favori">♡</button><svg class="shoe-ph" style="color:#7a1f2b" viewBox="0 0 240 150"><use href="#shoe"/></svg></div>
+  <h3 class="product-card__name">Stride Canvas Pro</h3>
+  <p class="product-card__meta">Skate · Toile renforcée</p>
+  <div class="swatches"><span class="swatch" style="background:#7a1f2b"></span><span class="swatch" style="background:#111"></span></div>
+  <div class="price">74,99 €</div>
+</a></div>
+      <div class="pagination">
+        <a href="#" class="active">1</a><a href="#">2</a><a href="#">3</a><a href="#">→</a>
+      </div>
+    </section>
+  </div>
+  <div style="height:64px"></div>
+</main>
+<footer class="footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div>
+        <div class="logo" style="color:#fff;font-size:22px">Stride</div>
+        <p style="max-width:280px;margin-top:12px">Template e-commerce fictif pour projet. Remplacez textes, images et marque par les vôtres.</p>
+      </div>
+      <div><h4>Aide</h4><ul><li><a href="#">Livraison</a></li><li><a href="#">Retours</a></li><li><a href="#">Guide des tailles</a></li><li><a href="#">Contact</a></li></ul></div>
+      <div><h4>Boutique</h4><ul><li><a href="produits.html">Hommes</a></li><li><a href="produits.html">Femmes</a></li><li><a href="produits.html">Enfants</a></li><li><a href="produits.html">Soldes</a></li></ul></div>
+      <div><h4>Société</h4><ul><li><a href="#">À propos</a></li><li><a href="#">Carrières</a></li><li><a href="#">Mentions légales</a></li><li><a href="#">CGV</a></li></ul></div>
+    </div>
+    <div class="footer__bottom">© 2026 Stride — marque fictive, template d'exemple.</div>
+  </div>
+</footer>
+<script src="js/main.js"></script>
+</body>
+</html>
