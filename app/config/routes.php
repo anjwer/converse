@@ -36,6 +36,18 @@ $router->group('', function(Router $router) use ($app) {
 		(new HomeController($app))->index();
 	});
 
+	$router->get('/connexion', function() use ($app) {
+		(new HomeController($app))->connexion();
+	});
+
+	$router->get('/inscription', function() use ($app) {
+		(new HomeController($app))->inscription();
+	}); 
+	
+	$router->get('/page_error', function() use ($app) {
+		(new HomeController($app))->page_error();
+	}); 
+
 	$router->get('/panier', function() use ($app) {
 		(new HomeController($app))->panier();
 	});

@@ -13,6 +13,27 @@ class HomeController {
 		$this->app = $app;
 	}
 
+	public function connexion(){
+		$this->app->render('modal', [
+			'title' => 'Connexion — MyConverse',
+			'page' => 'connexion'
+		]);
+	}
+
+	public function inscription(){
+		$this->app->render('modal', [
+			'title' => 'Inscription — MyConverse',
+			'page' => 'inscription'
+		]);
+	}
+
+	public function page_error(){
+		$this->app->render('modal', [
+			'title' => 'Erreur 404 — MyConverse',
+			'page' => 'page_error'
+		]);
+	}
+
 	public function index(){
 		$this->app->render('modal', [
 			'title' => 'Accueil — MyConverse',
