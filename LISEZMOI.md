@@ -8,3 +8,6 @@ initialisation de la base
 lancement des seeds
 
 ` php database/seed.php `
+
+<!-- installer active-record pour les classes 
+` composer require flightphp/active-record ` -->

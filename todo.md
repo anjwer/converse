@@ -32,3 +32,106 @@ gestion de rôles
  changer les droits pour un compte
  voit les historiques des actions
  crud profil
+
+
+# vraie todo 
+---
+
+## Logique d'équilibrage
+- **A** pose la couche données (**models**), gère le module **Produit** (CRUD + tri/recherche/filtre/pagination), le **Tableau de bord** (requêtes SQL d'agrégation par période), le **Profil** et les fonctionnalités avancées **Corbeille** et **Historique**.
+- **N** porte la sécurité et la structure transversale (**Authentification**, **Autorisation par rôle**, **Navigation / 404 / Messages flash / Confirmation suppression**), les modules **Commande** (CRUD + tri/recherche/filtre/pagination) et **Client** (même pattern CRUD réutilisable), ainsi que **Mot de passe oublié par email** et le **Journal des actions**.
+
+---
+
+## Ordre d'exécution en parallèle
+
+### Phase 1 : Fondations & Accès
+* **A** : Création des models Flight (`role`, `user`, `customer`, `category`, `color`, `model`, `product`, `orders`, `order_line`) + Base de la corbeille / suppression logique (soft delete).
+* **N** : Authentification (connexion, inscription, déconnexion, réinitialisation du mot de passe) + Autorisation par rôle (visiteur, employé, gestionnaire, administrateur) + Page 404 + Messages flash + Confirmation avant suppression.
+
+### Phase 2 : Cœur métier
+* **A** : Gestion des produits (CRUD + tri, recherche, filtre, pagination) + Tableau de bord (meilleures ventes et évolution du CA par période) + Mise à jour du profil.
+* **N** : Gestion des commandes (CRUD + tri, recherche, filtre, pagination) + Gestion des clients (CRUD rapide par réutilisation) + Menu personnalisé par rôle.
+
+### Phase 3 : Fonctionnalités avancées
+* **A** : Corbeille (restauration / suppression définitive) + Historique.
+* **N** : Mot de passe oublié par email + Journal des actions.
+
+---
+
+## To-Do détaillée — A
+
+### Niveau 1
+- [ ] Création des models sur Flight (`role`, `user`, `customer`, `category`, `color`, `model`, `product`, `orders`, `order_line`)
+
+### Niveau 2
+- [ ] Produit
+  - [ ] Liste
+    - [ ] Tri
+    - [ ] Recherche
+    - [ ] Filtre
+    - [ ] Pagination
+  - [ ] Détail
+  - [ ] Formulaire (ajout / modification)
+  - [ ] Suppression
+- [ ] Tableau de bord
+  - [ ] Meilleures ventes filtrables par période
+  - [ ] Évolution du CA filtrable par période
+- [ ] Profil
+  - [ ] Mise à jour du profil
+
+### Niveau 3
+- [ ] Corbeille
+- [ ] Historique
+
+---
+
+## To-Do détaillée — N
+
+### Niveau 1
+- [ ] Authentification
+  - [ ] Connexion
+  - [ ] Inscription
+  - [ ] Déconnexion
+  - [ ] Réinitialisation du mot de passe
+- [ ] Autorisation (contrôle d'accès aux pages)
+  - [ ] Actions réservées au visiteur
+  - [ ] Actions réservées à l'employé
+  - [ ] Actions réservées au gestionnaire
+  - [ ] Actions réservées à l'administrateur
+- [ ] Gestion des clients
+  - [ ] Liste
+  - [ ] Détail
+  - [ ] Formulaire (ajout / modification)
+  - [ ] Suppression
+
+### Niveau 2
+- [ ] Commande
+  - [ ] Liste
+    - [ ] Tri
+    - [ ] Recherche
+    - [ ] Filtre
+    - [ ] Pagination
+  - [ ] Détail
+  - [ ] Formulaire (ajout / modification avec lignes de commande)
+  - [ ] Suppression
+
+### Niveau 3
+- [ ] Mot de passe oublié par email
+- [ ] Journal des actions
+
+### Détails & Transverse
+- [ ] Navigation
+  - [ ] Menu personnalisé par rôle
+  - [ ] Page 404
+- [ ] Suppression
+  - [ ] Ajouter une confirmation avant suppression
+- [ ] Retour utilisateur
+  - [ ] Messages d'erreurs / succès
+
+---
+
+## Conventions pour éviter les conflits Git
+- Séparer les routes par module (`routes/product.php`, `routes/dashboard.php`, `routes/auth.php`, `routes/order.php`, `routes/customer.php`).
+- Isoler les contrôleurs et vues par domaine (`product/`, `dashboard/`, `profile/` pour A ; `auth/`, `order/`, `customer/`, `layout/` pour N).
+- Synchroniser régulièrement avec de petits commits ciblés dès qu'un model ou un helper est prêt.
