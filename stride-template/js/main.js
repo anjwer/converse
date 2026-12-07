@@ -91,3 +91,35 @@
   }
   updateTotal();
 })();
+
+// --- Formulaires connexion / inscription : validation minimale ---
+(function () {
+  document.querySelectorAll(".pw__toggle").forEach((b) =>
+    b.addEventListener("click", () => {
+      const i = b.parentElement.querySelector("input");
+      const show = i.type === "password";
+      i.type = show ? "text" : "password";
+      b.textContent = show ? "Masquer" : "Afficher";
+    })
+  );
+
+  document.querySelectorAll("#login-form, #signup-form").forEach((form) => {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      let ok = true;
+      form.querySelectorAll(".field").forEach((f) => {
+        const input = f.querySelector("input");
+        let valid = input.checkValidity();
+        if (input.id === "password2") valid = valid && input.value === form.querySelector("#password").value;
+        f.classList.toggle("invalid", !valid);
+        if (!valid) ok = false;
+      });
+      const terms = form.querySelector('.check input[required]');
+      if (terms && !terms.checked) { ok = false; alert("Veuillez accepter les conditions."); }
+      if (ok) {
+        // TODO : envoyer les données à votre serveur (fetch / form POST)
+        alert("Formulaire valide — branchez ici votre backend.");
+      }
+    });
+  });
+})();
