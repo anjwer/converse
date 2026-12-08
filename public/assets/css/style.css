@@ -600,3 +600,33 @@ button { font: inherit; cursor: pointer; }
   .auth__box { padding: 28px 20px; }
   .form__grid { grid-template-columns: 1fr; gap: 0; }
 }
+
+/* Messages flash */
+.flash { padding: 12px 16px; border-radius: var(--radius); font-size: 14px; margin-bottom: 18px; }
+.flash--success { background: #e8f5ee; color: #1d6b43; }
+.flash--error   { background: #fdecea; color: #a52a1f; }
+.flash--bar { margin: 0; border-radius: 0; text-align: center; }
+
+/* Header connecté */
+.header__user { font-size: 13px; font-weight: 600; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inline-form { display: inline; margin: 0; }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer; color: inherit; }
+.link-btn--danger { color: var(--accent); }
+
+/* Case à cocher dans un .field */
+.field .check { display: flex; font-weight: 400; }
+
+/* Pages de gestion (clients...) */
+.page-block { padding-top: 32px; padding-bottom: 64px; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.page-head__actions { display: flex; gap: 10px; align-items: center; }
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 10px 12px; border-bottom: 2px solid var(--ink); }
+.table td { padding: 14px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.table__actions { text-align: right; white-space: nowrap; }
+.table__actions a, .table__actions .inline-form { margin-left: 14px; }
+.table__actions a { text-decoration: underline; font-size: 13px; }
+.details { display: grid; grid-template-columns: 160px 1fr; gap: 12px 24px; margin: 0 0 32px; max-width: 560px; }
+.details dt { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
+.details dd { margin: 0; }

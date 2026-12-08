@@ -117,15 +117,16 @@ gestion de rôles
   - [x] Formulaire (ajout / modification)
   - [x] Suppression
 ##### more
-* le contact mbola tsy mety tsara fa mandray rehetra: atao misy format: +261 XX XXX XX fa tonga de le XX fotsiny no ampidirina
-* le CSS mba atao tsaratsara svp
+[wip] * le contact mbola tsy mety tsara fa mandray rehetra: atao misy format: +261 XX XXX XX fa tonga de le XX fotsiny no ampidirina
+[ok] * le CSS mba atao tsaratsara svp
+[ok] * atao en anglais le page CLIENTS
 
 ## Étape 6 : Première entité de bout en bout (clients)
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Liste | [x] | ETU 1 | 07/12/26 |
-| Pagination | [ ] | ETU 1 | … |
+| Pagination | [x] | ETU 1 | 07/12/26 |
 | Détail | [x] | ETU 1 | 07/12/26 |
 | Page 404 pour un identifiant inexistant | [x] | ETU 1 | 07/12/26 |
 | Formulaire de création avec validation côté serveur | [wip] | ETU 1 | 07/12/26 | 
