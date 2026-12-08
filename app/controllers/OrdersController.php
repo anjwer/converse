@@ -1,0 +1,171 @@
+<?php
+
+namespace app\controllers;
+
+use app\helpers\Auth;
+use app\models\Customer;
+use app\models\Orders;
+use app\models\Product;
+use flight\Engine;
+use RuntimeException;
+
+class OrdersController {
+
+	protected Engine $app;
+
+	public function __construct($app) {
+		$this->app = $app;
+	}
+
+	public function index(): void {
+		$orders = (new Orders($this->app->db()))->findForUser($this->userId());
+		$this->view('order/index', 'My orders', ['orders' => $orders]);
+	}
+
+	public function createForm(): void {
+		$this->renderForm([
+			'customer_id' => '',
+			'items' => [['product_id' => '', 'quantity' => '1']],
+		], []);
+	}
+
+	public function create(): void {
+		if (!Auth::verifyCsrf()) {
+			Auth::flash('error', 'Your session expired. Please try again.');
+			Auth::redirect('/cart/new');
+		}
+
+		$db = $this->app->db();
+		$customers = (new Customer($db))->findAll();
+		$products = (new Product($db))->findOrderVariants();
+		$customerIds = [];
+		$productIds = [];
+
+		foreach ($customers as $customer) {
+			$customerIds[(int) $customer->id] = true;
+		}
+		foreach ($products as $product) {
+			$productIds[(int) $product['id']] = true;
+		}
+
+		$customerValue = isset($_POST['customer_id']) && is_scalar($_POST['customer_id'])
+			? trim((string) $_POST['customer_id'])
+			: '';
+		$customerId = filter_var($customerValue, FILTER_VALIDATE_INT);
+		$errors = [];
+
+		if ($customerId === false || $customerId < 1 || !isset($customerIds[$customerId])) {
+			$errors['customer_id'] = 'Choose a valid customer.';
+		}
+
+		$postedItems = $_POST['items'] ?? [];
+		$values = ['customer_id' => $customerValue, 'items' => []];
+		$quantities = [];
+
+		if (!is_array($postedItems)) {
+			$errors['items'] = 'Add at least one valid product.';
+			$postedItems = [];
+		}
+
+		foreach (array_values($postedItems) as $row) {
+			if (!is_array($row)) {
+				$errors['items'] = 'Add at least one valid product.';
+				continue;
+			}
+
+			$productValue = isset($row['product_id']) && is_scalar($row['product_id'])
+				? trim((string) $row['product_id'])
+				: '';
+			$quantityValue = isset($row['quantity']) && is_scalar($row['quantity'])
+				? trim((string) $row['quantity'])
+				: '';
+			$values['items'][] = [
+				'product_id' => $productValue,
+				'quantity' => $quantityValue,
+			];
+
+			if ($productValue === '' && ($quantityValue === '' || $quantityValue === '1')) {
+				continue;
+			}
+			if ($productValue === '') {
+				$errors['items'] = 'Choose a product for each quantity.';
+				continue;
+			}
+
+			$productId = filter_var($productValue, FILTER_VALIDATE_INT);
+			$quantity = filter_var($quantityValue, FILTER_VALIDATE_INT);
+			if ($productId === false || $productId < 1 || !isset($productIds[$productId])) {
+				$errors['items'] = 'Choose a valid product.';
+				continue;
+			}
+			if ($quantity === false || $quantity < 1) {
+				$errors['items'] = 'Each quantity must be a positive whole number.';
+				continue;
+			}
+
+			$quantities[$productId] = ($quantities[$productId] ?? 0) + $quantity;
+		}
+
+		if ($values['items'] === []) {
+			$values['items'][] = ['product_id' => '', 'quantity' => '1'];
+		}
+		if ($quantities === [] && !isset($errors['items'])) {
+			$errors['items'] = 'Add at least one product.';
+		}
+
+		if ($errors) {
+			$this->app->response()->status(422);
+			$this->renderForm($values, $errors);
+			return;
+		}
+
+		$orderId = (new Orders($db))->createWithItems(
+			(int) $customerId,
+			$this->userId(),
+			$quantities
+		);
+
+		Auth::flash('success', 'Order created.');
+		$this->app->redirect('/cart/' . $orderId);
+	}
+
+	public function show(int $id): void {
+		$details = (new Orders($this->app->db()))->findDetailsForUser($id, $this->userId());
+		if (!$details) {
+			(new ErrorController($this->app))->show(404);
+			return;
+		}
+
+		$this->view('order/detail', 'Order #' . $id, $details);
+	}
+
+	private function renderForm(array $values, array $errors): void {
+		$db = $this->app->db();
+		$this->app->render('modal', [
+			'title' => 'New cart — MyConverse',
+			'page' => 'order/form',
+			'formTitle' => 'New cart',
+			'action' => '/cart/new',
+			'values' => $values,
+			'errors' => $errors,
+			'customers' => (new Customer($db))->findAll(),
+			'products' => (new Product($db))->findOrderVariants(),
+		]);
+	}
+
+	private function userId(): int {
+		$user = Auth::user();
+		if (!$user || !isset($user['id'])) {
+			throw new RuntimeException('An authenticated employee is required to access orders.');
+		}
+
+		return (int) $user['id'];
+	}
+
+	private function view(string $page, string $title, array $data = []): void {
+		$this->app->render('modal', array_merge([
+			'title' => $title . ' — MyConverse',
+			'page' => $page,
+		], $data));
+	}
+}

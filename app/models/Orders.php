@@ -30,6 +30,94 @@ class Orders {
     return $stmt->fetch();
   }
 
+  public function findForUser(int $userId): array {
+    $stmt = $this->db->prepare(
+      'SELECT o.id, o.id_customer, o.id_user, o.date_order, o.status,
+              c.name AS customer_name,
+              COUNT(ol.id) AS line_count,
+              COALESCE(SUM(ol.quantity * ol.unit_price), 0) AS total
+       FROM orders o
+       JOIN customer c ON c.id = o.id_customer
+       LEFT JOIN order_line ol ON ol.id_order = o.id
+       WHERE o.id_user = ?
+       GROUP BY o.id
+       ORDER BY o.date_order DESC, o.id DESC'
+    );
+    $stmt->execute([$userId]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+
+  public function findDetailsForUser(int $id, int $userId): ?array {
+    $stmt = $this->db->prepare(
+      'SELECT o.id, o.id_customer, o.id_user, o.date_order, o.status,
+              c.name AS customer_name, c.email AS customer_email,
+              c.contact AS customer_contact,
+              COALESCE(SUM(ol.quantity * ol.unit_price), 0) AS total
+       FROM orders o
+       JOIN customer c ON c.id = o.id_customer
+       LEFT JOIN order_line ol ON ol.id_order = o.id
+       WHERE o.id = ? AND o.id_user = ?
+       GROUP BY o.id'
+    );
+    $stmt->execute([$id, $userId]);
+    $order = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$order) {
+      return null;
+    }
+
+    $lines = $this->db->prepare(
+      'SELECT ol.id_product, ol.quantity, ol.unit_price,
+              m.label AS model_name, co.label AS color_name, p.size
+       FROM order_line ol
+       JOIN product p ON p.id = ol.id_product
+       JOIN model m ON m.id = p.id_model
+       JOIN color co ON co.id = p.id_color
+       WHERE ol.id_order = ?
+       ORDER BY ol.id'
+    );
+    $lines->execute([$id]);
+
+    return [
+      'order' => $order,
+      'items' => $lines->fetchAll(PDO::FETCH_ASSOC),
+    ];
+  }
+
+  public function createWithItems(int $customerId, int $userId, array $items): int {
+    if ($items === []) {
+      throw new \InvalidArgumentException('An order must contain at least one item.');
+    }
+
+    $this->db->beginTransaction();
+
+    try {
+      $order = $this->db->prepare('INSERT INTO orders (id_customer, id_user) VALUES (?, ?)');
+      $order->execute([$customerId, $userId]);
+      $orderId = (int) $this->db->lastInsertId();
+
+      $line = $this->db->prepare(
+        'INSERT INTO order_line (id_order, id_product, quantity, unit_price)
+         SELECT ?, id, ?, price FROM product WHERE id = ?'
+      );
+
+      foreach ($items as $productId => $quantity) {
+        $line->execute([$orderId, $quantity, $productId]);
+        if ($line->rowCount() !== 1) {
+          throw new \RuntimeException('A selected product is no longer available.');
+        }
+      }
+
+      $this->db->commit();
+      return $orderId;
+    } catch (\Throwable $error) {
+      if ($this->db->inTransaction()) {
+        $this->db->rollBack();
+      }
+      throw $error;
+    }
+  }
+
   // date_order est rempli automatiquement par la base (datetime('now'))
   public function create(): bool {
     $stmt = $this->db->prepare('INSERT INTO orders (id_customer, id_user, status) VALUES (?, ?, ?)');

@@ -5,7 +5,9 @@ use app\controllers\ErrorController;
 use app\controllers\CustomerController;
 use app\controllers\DashboardController;
 use app\controllers\HomeController;
+use app\controllers\OrdersController;
 use app\controllers\ProductController;
+use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -44,9 +46,20 @@ $router->group('', function(Router $router) use ($app) {
 		(new HomeController($app))->page_error();
 	});
 
-	$router->get('/cart', function() use ($app) {
-		(new HomeController($app))->panier();
-	});
+	$router->group('/cart', function(Router $router) use ($app) {
+		$router->get('', function() use ($app) {
+			(new OrdersController($app))->index();
+		});
+		$router->get('/new', function() use ($app) {
+			(new OrdersController($app))->createForm();
+		});
+		$router->post('/new', function() use ($app) {
+			(new OrdersController($app))->create();
+		});
+		$router->get('/@id:[0-9]+', function($id) use ($app) {
+			(new OrdersController($app))->show((int) $id);
+		});
+	}, [ new RoleMiddleware($app, ['employe']) ]);
 
 	$router->get('/dashboard', function() use ($app) {
 		(new DashboardController($app))->index();

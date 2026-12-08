@@ -41,6 +41,9 @@
 <?php if ($page === 'product/list'): ?>
 <script nonce="<?= htmlspecialchars((string) $cspNonce, ENT_QUOTES, 'UTF-8') ?>" src="/assets/js/product/list.js" defer></script>
 <?php endif; ?>
+<?php if ($page === 'order/form'): ?>
+<script nonce="<?= htmlspecialchars((string) $cspNonce, ENT_QUOTES, 'UTF-8') ?>" src="/assets/js/order-form.js" defer></script>
+<?php endif; ?>
 <?php if ($page === 'dashboard/index'): ?>
 <script nonce="<?= htmlspecialchars((string) $cspNonce, ENT_QUOTES, 'UTF-8') ?>" src="/assets/js/chart.js" defer></script>
 <script nonce="<?= htmlspecialchars((string) $cspNonce, ENT_QUOTES, 'UTF-8') ?>" src="/assets/js/dashboard.js" defer></script>
