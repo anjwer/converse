@@ -163,6 +163,28 @@ gestion de rôles
   - [ ] Formulaire (ajout / modification avec lignes de commande)
   - [ ] Suppression
 
+#### Étape 2 : Commandes et lignes de commande
+
+| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+|---|---|---|---|
+| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | … | … |
+| Création d'une commande avec plusieurs lignes | [ ] | … | … |
+| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
+| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
+| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
+| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
+| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+
+**Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
+
+…
+
+**Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
+
+…
+
+
 ### Niveau 3
 - [ ] Mot de passe oublié par email
 - [ ] Journal des actions
