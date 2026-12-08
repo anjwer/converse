@@ -64,6 +64,18 @@ gestion de rôles
 ### Niveau 1
 - [x] Création des models sur Flight (`role`, `user`, `customer`, `category`, `color`, `model`, `product`, `orders`, `order_line`)
 
+#### Nettoyage affichage 
+- [ ] header 
+  - [ ] enlever la banière de free shipping
+  - [ ] mettre les bonnes catégories  
+- [ ] body 
+  - [ ] remplacer new arrivals par produit limit 4
+  - [ ] commenter best sellers 
+  - [ ] commenter les free shipping ...
+- [ ] footer
+  - [ ] commeter newsletter
+  - [ ] changer le copyright 
+
 ### Niveau 2
 - [ ] Produit
   - [x] Liste
