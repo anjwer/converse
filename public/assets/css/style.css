@@ -463,6 +463,27 @@ button { font: inherit; cursor: pointer; }
 .dashboard-note { margin-top: 20px; }
 #dashboard[aria-busy=true] .dashboard-panels { opacity: .6; }
 
+/* ---------- Customers ---------- */
+.customer-page { padding-bottom: 64px; }
+.customer-table-wrap { overflow-x: auto; border: 1px solid var(--line); }
+.customer-table { width: 100%; border-collapse: collapse; text-align: left; }
+.customer-table th,
+.customer-table td { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.customer-table th { background: var(--soft); font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
+.customer-table tbody tr:last-child td { border-bottom: 0; }
+.customer-table td a { text-decoration: underline; }
+.customer-actions { display: flex; gap: 16px; }
+.customer-detail-actions { display: flex; align-items: center; gap: 10px; }
+.customer-details { padding: 24px; border: 1px solid var(--line); }
+.customer-details dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 0; }
+.customer-details dt { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
+.customer-details dd { margin: 6px 0 0; overflow-wrap: anywhere; }
+.customer-notice,
+.customer-error,
+.customer-note { padding: 12px 16px; background: var(--soft); }
+.customer-error { color: var(--accent); }
+.customer-note { margin: 20px 0 0; }
+
 .filter-toggle { display: none; padding: 8px 16px; }
 
 /* ---------- Responsive ---------- */
@@ -519,6 +540,10 @@ button { font: inherit; cursor: pointer; }
   .dashboard-card strong { font-size: 21px; }
   .dashboard-panel { padding: 16px; }
   .dashboard-chart { height: 240px; }
+  .customer-detail-actions { align-items: flex-start; flex-direction: column; }
+  .customer-details dl { grid-template-columns: 1fr; gap: 18px; }
+  .customer-table th,
+  .customer-table td { padding: 12px; }
   .footer__grid { grid-template-columns: 1fr; }
   .variant-row { gap: 10px; grid-template-columns: 1fr auto; }
   .variant-row a { grid-column: 1 / -1; }

@@ -37,5 +37,8 @@
 <script nonce="<?= htmlspecialchars((string) $cspNonce, ENT_QUOTES, 'UTF-8') ?>" src="/assets/js/chart.js" defer></script>
 <script nonce="<?= htmlspecialchars((string) $cspNonce, ENT_QUOTES, 'UTF-8') ?>" src="/assets/js/dashboard.js" defer></script>
 <?php endif; ?>
+<?php if (str_starts_with($page, 'customer/')): ?>
+<script nonce="<?= htmlspecialchars((string) $cspNonce, ENT_QUOTES, 'UTF-8') ?>" src="/assets/js/customer.js" defer></script>
+<?php endif; ?>
 </body>
 </html>

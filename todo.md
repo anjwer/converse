@@ -99,11 +99,14 @@ gestion de rôles
   - [ ] Actions réservées à l'employé
   - [ ] Actions réservées au gestionnaire
   - [ ] Actions réservées à l'administrateur
-- [ ] Gestion des clients
-  - [ ] Liste
-  - [ ] Détail
-  - [ ] Formulaire (ajout / modification)
-  - [ ] Suppression
+- [x] Gestion des clients
+  - [x] Liste
+  - [x] Pagination
+  - [x] Détail
+  - [x] Page 404 pour un identifiant inexistant
+  - [x] Formulaire de création avec validation côté serveur
+  - [x] Modification
+  - [x] Suppression avec confirmation
 
 ### Niveau 2
 - [ ] Commande
