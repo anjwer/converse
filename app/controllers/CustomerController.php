@@ -113,8 +113,8 @@ class CustomerController {
 		if ($data['name'] === '' || mb_strlen($data['name']) > 120) {
 			$errors['name'] = 'Le nom est requis (120 caractères maximum).';
 		}
-		if (mb_strlen($data['contact']) > 60) {
-			$errors['contact'] = '60 caractères maximum.';
+		if (mb_strlen($data['contact']) > 11) {
+			$errors['contact'] = '11 caractères maximum.';
 		}
 		if ($data['email'] !== '') {
 			if (filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false) {

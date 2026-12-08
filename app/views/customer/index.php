@@ -6,18 +6,18 @@ $canWrite = Auth::hasRole([Auth::ROLE_EMPLOYEE]);
 <main class="container page-block">
   <div class="page-head">
     <div>
-      <h1 class="page-title">Clients</h1>
+      <h1 class="page-title">Customer</h1>
       <p class="page-sub"><?= (int) $customers['total'] ?> client(s)</p>
     </div>
     <?php if ($canWrite): ?>
-      <a href="/clients/nouveau" class="btn">Nouveau client</a>
+      <a href="/clients/nouveau" class="btn">New customer</a>
     <?php endif; ?>
   </div>
 
   <div class="table-wrap">
     <table class="table">
       <thead>
-        <tr><th>Nom</th><th>Contact</th><th>E-mail</th><th class="table__actions">Actions</th></tr>
+        <tr><th>Name</th><th>Contact</th><th>E-mail</th><th class="table__actions">Actions</th></tr>
       </thead>
       <tbody>
         <?php if (!$customers['items']): ?>
@@ -29,13 +29,13 @@ $canWrite = Auth::hasRole([Auth::ROLE_EMPLOYEE]);
           <td><?= H::e($c->contact ?? '—') ?></td>
           <td><?= H::e($c->email ?? '—') ?></td>
           <td class="table__actions">
-            <a href="/clients/<?= (int) $c->id ?>">Voir</a>
+            <a href="/clients/<?= (int) $c->id ?>">More</a>
             <?php if ($canWrite): ?>
-              <a href="/clients/<?= (int) $c->id ?>/modifier">Modifier</a>
+              <a href="/clients/<?= (int) $c->id ?>/modifier">Update</a>
               <form method="post" action="/clients/<?= (int) $c->id ?>/supprimer" class="inline-form"
                     data-confirm="Supprimer le client « <?= H::e($c->name) ?> » ?">
                 <input type="hidden" name="csrf" value="<?= H::e(Auth::csrfToken()) ?>">
-                <button type="submit" class="link-btn link-btn--danger">Supprimer</button>
+                <button type="submit" class="link-btn link-btn--danger">Delete</button>
               </form>
             <?php endif; ?>
           </td>
