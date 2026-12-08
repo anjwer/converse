@@ -1,6 +1,8 @@
 <?php
+
 use app\helpers\Auth;
 use app\helpers\Html as H;
+
 $e = fn($value) => H::e($value);
 $lineValues = array_values($values['items'] ?? []);
 if (!$lineValues) {
@@ -55,6 +57,7 @@ if (!$lineValues) {
                 <option value="">Select a product</option>
                 <?php foreach ($products as $product): ?>
                   <option value="<?= (int) $product['id'] ?>"
+                    data-price="<?= $e((string) (float) $product['price']) ?>"
                     <?= (string) ($line['product_id'] ?? '') === (string) $product['id'] ? 'selected' : '' ?>>
                     <?= $e($product['model_name']) ?> · <?= $e($product['color_name']) ?> ·
                     <?= $e($product['size']) ?> · <?= number_format((float) $product['price'], 2, ',', ' ') ?> €
@@ -73,6 +76,28 @@ if (!$lineValues) {
       </div>
     </section>
 
+    <?php
+    // Calcul serveur : au premier rendu, ou en cas d'erreur de validation
+    $productsById = [];
+    foreach ($products as $product) {
+      $productsById[(int) $product['id']] = (float) $product['price'];
+    }
+    $initialTotal = 0.0;
+    foreach ($lineValues as $line) {
+      $pid = (int) ($line['product_id'] ?? 0);
+      $qty = max(1, (int) ($line['quantity'] ?? 1));
+      if (isset($productsById[$pid])) {
+        $initialTotal += $productsById[$pid] * $qty;
+      }
+    }
+    ?>
+    <aside class="summary order-form-summary" data-order-summary>
+      <h2>Summary</h2>
+      <div class="row"><span>Subtotal</span><span data-order-subtotal><?= number_format($initialTotal, 2, ',', ' ') ?> €</span></div>
+      <div class="row"><span>Shipping</span><span>Free</span></div>
+      <div class="row total"><span>Total</span><span data-order-total><?= number_format($initialTotal, 2, ',', ' ') ?> €</span></div>
+    </aside>
+
     <div class="form__actions">
       <button type="submit" class="btn">Create order</button>
       <a href="/cart" class="btn btn--outline">Cancel</a>
@@ -86,7 +111,8 @@ if (!$lineValues) {
         <select id="product-__INDEX__" name="items[__INDEX__][product_id]" required>
           <option value="">Select a product</option>
           <?php foreach ($products as $product): ?>
-            <option value="<?= (int) $product['id'] ?>">
+            <option value="<?= (int) $product['id'] ?>"
+              data-price="<?= $e((string) (float) $product['price']) ?>">
               <?= $e($product['model_name']) ?> · <?= $e($product['color_name']) ?> ·
               <?= $e($product['size']) ?> · <?= number_format((float) $product['price'], 2, ',', ' ') ?> €
             </option>

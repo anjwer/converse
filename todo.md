@@ -168,15 +168,15 @@ gestion de rôles
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | … | … |
-| Création d'une commande avec plusieurs lignes | [x] | … | … |
-| Prix unitaire copié dans la ligne (`unit_price`) | [x] | … | … |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
-| Liste et détail d'une commande avec le client et les lignes | [x] | … | … |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
-| Un utilisateur ne consulte que ses propres commandes | [x] | … | … |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | ETU 1 | 08/12/26 |
+| Création d'une commande avec plusieurs lignes | [x] | ETU 1 | 08/12/26 |
+| Prix unitaire copié dans la ligne (`unit_price`) | [x] | ETU 1 | 08/12/26 |
+| Total de la commande recalculé à chaque modification des lignes | [x] | ETU 1 | 08/12/26 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [WIP] | ETU 1 | 08/12/26 |
+| Liste et détail d'une commande avec le client et les lignes | [x] | ETU 1 | 08/12/26 |
+| Un utilisateur ne modifie que ses propres commandes | [ ] | ETU 1 | 08/12/26 |
+| Un utilisateur ne consulte que ses propres commandes | [x] | ETU 1 | 08/12/26 |
+| Annulation d'une commande par le gestionnaire | [ ] | ETU 1 | 08/12/26 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
