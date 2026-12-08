@@ -2,6 +2,7 @@
 
 use app\controllers\ApiExampleController;
 use app\controllers\HomeController;
+use app\controllers\ProductController;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -15,11 +16,12 @@ use flight\net\Router;
 $router->group('', function(Router $router) use ($app) {
 
 	$router->get('/', function() use ($app) {
-		$app->render('welcome', ['message' => 'You are gonna do great things!' ]);
+		// $app->render('welcome', ['message' => 'You are gonna do great things!' ]);
+		(new HomeController($app))->index();
 	});
 
 	$router->get('/route-iray', function() use ($app) {
-		echo '<h1>route iray ve!</h1>';
+		echo '<h1>Test route</h1>';
 	});
 
 	$router->get('/hello-world/@name', function($name) {
@@ -36,28 +38,66 @@ $router->group('', function(Router $router) use ($app) {
 		(new HomeController($app))->index();
 	});
 
-	$router->get('/connexion', function() use ($app) {
+	$router->get('/sign-in', function() use ($app) {
 		(new HomeController($app))->connexion();
 	});
 
-	$router->get('/inscription', function() use ($app) {
+	$router->get('/sign-up', function() use ($app) {
 		(new HomeController($app))->inscription();
 	}); 
 	
-	$router->get('/page_error', function() use ($app) {
+	$router->get('/page-error', function() use ($app) {
 		(new HomeController($app))->page_error();
 	}); 
 
-	$router->get('/panier', function() use ($app) {
+	$router->get('/cart', function() use ($app) {
 		(new HomeController($app))->panier();
 	});
 
-	$router->get('/produits', function() use ($app) {
-		(new HomeController($app))->produits();
+	$router->group('/products', function(Router $router) use ($app) {
+		$router->get('', function() use ($app) {
+			(new ProductController($app))->index();
+		});
+		$router->get('/catalog', function() use ($app) {
+			(new ProductController($app))->catalog();
+		});
+		$router->get('/create', function() use ($app) {
+			(new ProductController($app))->createForm();
+		});
+		$router->post('', function() use ($app) {
+			(new ProductController($app))->store();
+		});
+		$router->get('/model/@id:[0-9]+', function($id) use ($app) {
+			(new ProductController($app))->show($id);
+		});
+		$router->get('/@id:[0-9]+/edit', function($id) use ($app) {
+			(new ProductController($app))->editForm($id);
+		});
+		$router->post('/@id:[0-9]+', function($id) use ($app) {
+			(new ProductController($app))->update($id);
+		});
 	});
 
+	$router->get('/connexion', function() use ($app) {
+		$app->redirect('/sign-in');
+	});
+	$router->get('/inscription', function() use ($app) {
+		$app->redirect('/sign-up');
+	});
+	$router->get('/page_error', function() use ($app) {
+		$app->redirect('/page-error');
+	});
+	$router->get('/panier', function() use ($app) {
+		$app->redirect('/cart');
+	});
+	$router->get('/produits', function() use ($app) {
+		$app->redirect('/products');
+	});
+	$router->get('/produit/@id:[0-9]+', function($id) use ($app) {
+		$app->redirect('/products/model/' . $id);
+	});
 	$router->get('/produit', function() use ($app) {
-		(new HomeController($app))->produit();
+		$app->redirect('/products');
 	});
 	
 }, [ SecurityHeadersMiddleware::class ]);

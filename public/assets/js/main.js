@@ -1,19 +1,35 @@
-// STRIDE — JS minimal (menu mobile, sélection taille/couleur, panier simple)
+// STRIDE — mobile menu, size/color selection, and a simple cart counter
 (function () {
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+
+  function shoePlaceholder() {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "shoe-ph");
+    svg.setAttribute("viewBox", "0 0 240 150");
+    const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+    use.setAttribute("href", "#shoe");
+    svg.append(use);
+    return svg;
+  }
+
+  $$(".product-card__media img, .gallery img").forEach((image) => {
+    const showPlaceholder = () => image.replaceWith(shoePlaceholder());
+    image.addEventListener("error", showPlaceholder, { once: true });
+    if (image.complete && image.naturalWidth === 0) showPlaceholder();
+  });
 
   /* --- Menu mobile --- */
   const toggle = $(".menu-toggle");
   const nav = $(".nav");
   if (toggle && nav) toggle.addEventListener("click", () => nav.classList.toggle("open"));
 
-  /* --- Filtres (mobile) --- */
+  /* --- Mobile filters --- */
   const filterBtn = $("#toggle-filters");
   const filters = $(".filters");
   if (filterBtn && filters) filterBtn.addEventListener("click", () => filters.classList.toggle("open"));
 
-  /* --- Sélection exclusive (taille, couleur) --- */
+  /* --- Exclusive selection (size, color) --- */
   function selectable(container, itemSel) {
     $$(container).forEach((group) => {
       group.addEventListener("click", (e) => {
@@ -30,7 +46,7 @@
   selectable(".size-grid", "button");
   selectable(".color-options", "button");
 
-  /* --- Galerie fiche produit --- */
+  /* --- Product gallery --- */
   const thumbs = $$(".gallery__thumbs button");
   const main = $(".gallery__main");
   thumbs.forEach((t) =>
@@ -41,7 +57,7 @@
     })
   );
 
-  /* --- Favoris --- */
+  /* --- Favorites --- */
   $$(".fav").forEach((b) =>
     b.addEventListener("click", (e) => {
       e.preventDefault();
@@ -49,7 +65,7 @@
     })
   );
 
-  /* --- Panier (compteur en localStorage) --- */
+  /* --- Cart counter (localStorage) --- */
   const KEY = "stride_cart_count";
   const badge = $("#cart-count");
   const get = () => parseInt(localStorage.getItem(KEY) || "0", 10);
@@ -60,15 +76,23 @@
   if (add) {
     add.addEventListener("click", () => {
       const size = $(".size-options .selected");
-      if (!size) { alert("Choisissez une taille."); return; }
+      if (!size) { alert("Choose a size."); return; }
       localStorage.setItem(KEY, get() + 1);
       render();
-      add.textContent = "Ajouté ✓";
-      setTimeout(() => (add.textContent = "Ajouter au panier"), 1500);
+      add.textContent = "Added ✓";
+      setTimeout(() => (add.textContent = "Add to cart"), 1500);
     });
   }
 
-  /* --- Quantités dans le panier --- */
+  const newsletter = $("#newsletter-form");
+  if (newsletter) {
+    newsletter.addEventListener("submit", (event) => {
+      event.preventDefault();
+      newsletter.innerHTML = "<strong>Thank you!</strong>";
+    });
+  }
+
+  /* --- Cart quantities --- */
   $$(".cart-item").forEach((item) => {
     const out = $(".qty span", item);
     item.addEventListener("click", (e) => {
@@ -84,7 +108,7 @@
   function updateTotal() {
     const sub = $$(".cart-item").reduce(
       (s, i) => s + parseFloat(i.dataset.price) * +$(".qty span", i).textContent, 0);
-    const fmt = (n) => n.toFixed(2).replace(".", ",") + " €";
+    const fmt = (n) => new Intl.NumberFormat("en-US", { style: "currency", currency: "EUR" }).format(n);
     const subEl = $("#subtotal"), totEl = $("#total");
     if (subEl) subEl.textContent = fmt(sub);
     if (totEl) totEl.textContent = fmt(sub);

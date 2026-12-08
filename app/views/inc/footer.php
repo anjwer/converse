@@ -3,12 +3,12 @@
     <div class="footer__grid">
       <div>
         <div class="logo" style="color:#fff;font-size:22px">Stride</div>
-        <p style="max-width:280px;margin-top:12px">Template e-commerce fictif pour projet. Remplacez textes, images et marque par les vôtres.</p>
+        <p style="max-width:280px;margin-top:12px">A sample e-commerce project. Replace the copy, images, and brand with your own.</p>
       </div>
-      <div><h4>Aide</h4><ul><li><a href="#">Livraison</a></li><li><a href="#">Retours</a></li><li><a href="#">Guide des tailles</a></li><li><a href="#">Contact</a></li></ul></div>
-      <div><h4>Boutique</h4><ul><li><a href="/produits">Hommes</a></li><li><a href="/produits">Femmes</a></li><li><a href="/produits">Enfants</a></li><li><a href="/produits">Soldes</a></li></ul></div>
-      <div><h4>Société</h4><ul><li><a href="#">À propos</a></li><li><a href="#">Carrières</a></li><li><a href="#">Mentions légales</a></li><li><a href="#">CGV</a></li></ul></div>
+      <div><h4>Help</h4><ul><li><a href="#">Shipping</a></li><li><a href="#">Returns</a></li><li><a href="#">Size guide</a></li><li><a href="#">Contact</a></li></ul></div>
+      <div><h4>Shop</h4><ul><li><a href="/products">Men</a></li><li><a href="/products">Women</a></li><li><a href="/products">Kids</a></li><li><a href="/products">Sale</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="#">About us</a></li><li><a href="#">Careers</a></li><li><a href="#">Legal notice</a></li><li><a href="#">Terms and conditions</a></li></ul></div>
     </div>
-    <div class="footer__bottom">© 2026 Stride — marque fictive, template d'exemple.</div>
+    <div class="footer__bottom">© 2026 Stride — fictional brand and sample template.</div>
   </div>
 </footer>

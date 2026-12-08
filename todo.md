@@ -66,13 +66,13 @@ gestion de rôles
 
 ### Niveau 2
 - [ ] Produit
-  - [ ] Liste
-    - [ ] Tri
-    - [ ] Recherche
-    - [ ] Filtre
-    - [ ] Pagination
-  - [ ] Détail
-  - [ ] Formulaire (ajout / modification)
+  - [x] Liste
+    - [x] Tri
+    - [x] Recherche
+    - [x] Filtre
+    - [x] Pagination
+  - [x] Détail
+  - [x] Formulaire (ajout / modification)
   - [ ] Suppression
 - [ ] Tableau de bord
   - [ ] Meilleures ventes filtrables par période

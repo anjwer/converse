@@ -1,30 +1,30 @@
 
 <main class="auth">
   <div class="auth__box">
-    <h1>Connexion</h1>
-    <p class="auth__sub">Heureux de vous revoir. Connectez-vous pour suivre vos commandes.</p>
+    <h1>Sign in</h1>
+    <p class="auth__sub">Welcome back. Sign in to track your orders.</p>
     <form class="form" id="login-form" novalidate>
       <div class="field">
-        <label for="email">Adresse e-mail</label>
-        <input type="email" id="email" name="email" placeholder="vous@exemple.com" required autocomplete="email">
-        <small class="error-msg">Saisissez une adresse e-mail valide.</small>
+        <label for="email">Email address</label>
+        <input type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email">
+        <small class="error-msg">Enter a valid email address.</small>
       </div>
       <div class="field">
-        <label for="password">Mot de passe</label>
+        <label for="password">Password</label>
         <div class="pw">
           <input type="password" id="password" name="password" required minlength="6" autocomplete="current-password">
-          <button type="button" class="pw__toggle" aria-label="Afficher le mot de passe">Afficher</button>
+          <button type="button" class="pw__toggle" aria-label="Show password">Show</button>
         </div>
-        <small class="error-msg">Le mot de passe doit contenir au moins 6 caractères.</small>
+        <small class="error-msg">Password must be at least 6 characters.</small>
       </div>
       <div class="form__row">
-        <label class="check"><input type="checkbox"> Se souvenir de moi</label>
-        <a href="#" class="link-arrow">Mot de passe oublié ?</a>
+        <label class="check"><input type="checkbox"> Remember me</label>
+        <a href="#" class="link-arrow">Forgot password?</a>
       </div>
-      <button type="submit" class="btn btn--block">Se connecter</button>
+      <button type="submit" class="btn btn--block">Sign in</button>
     </form>
-    <div class="divider"><span>ou</span></div>
-    <button class="btn btn--outline btn--block" type="button">Continuer avec Google</button>
-    <p class="auth__foot">Pas encore de compte ? <a href="inscription.html"><b>Créer un compte</b></a></p>
+    <div class="divider"><span>or</span></div>
+    <button class="btn btn--outline btn--block" type="button">Continue with Google</button>
+    <p class="auth__foot">New to Stride? <a href="/sign-up"><b>Create an account</b></a></p>
   </div>
 </main>
