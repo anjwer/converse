@@ -1,6 +1,7 @@
 <?php
 
 use app\controllers\ApiExampleController;
+use app\controllers\CustomerController;
 use app\controllers\DashboardController;
 use app\controllers\HomeController;
 use app\controllers\ProductController;
@@ -60,6 +61,30 @@ $router->group('', function(Router $router) use ($app) {
 	});
 	$router->get('/dashboard/stats', function() use ($app) {
 		(new DashboardController($app))->stats();
+	});
+
+	$router->group('/customers', function(Router $router) use ($app) {
+		$router->get('', function() use ($app) {
+			(new CustomerController($app))->index();
+		});
+		$router->get('/create', function() use ($app) {
+			(new CustomerController($app))->createForm();
+		});
+		$router->post('', function() use ($app) {
+			(new CustomerController($app))->store();
+		});
+		$router->get('/@id:[0-9]+', function($id) use ($app) {
+			(new CustomerController($app))->show($id);
+		});
+		$router->get('/@id:[0-9]+/edit', function($id) use ($app) {
+			(new CustomerController($app))->editForm($id);
+		});
+		$router->post('/@id:[0-9]+', function($id) use ($app) {
+			(new CustomerController($app))->update($id);
+		});
+		$router->post('/@id:[0-9]+/delete', function($id) use ($app) {
+			(new CustomerController($app))->delete($id);
+		});
 	});
 
 	$router->group('/products', function(Router $router) use ($app) {
