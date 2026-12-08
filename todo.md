@@ -62,7 +62,7 @@ gestion de rôles
 ## To-Do détaillée — A
 
 ### Niveau 1
-- [ ] Création des models sur Flight (`role`, `user`, `customer`, `category`, `color`, `model`, `product`, `orders`, `order_line`)
+- [x] Création des models sur Flight (`role`, `user`, `customer`, `category`, `color`, `model`, `product`, `orders`, `order_line`)
 
 ### Niveau 2
 - [ ] Produit
