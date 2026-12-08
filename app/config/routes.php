@@ -22,26 +22,6 @@ $app->map('notFound', function() use ($app) {
 
 // This wraps all routes in the group with the SecurityHeadersMiddleware
 $router->group('', function(Router $router) use ($app) {
-
-	$router->get('/', function() use ($app) {
-		// $app->render('welcome', ['message' => 'You are gonna do great things!' ]);
-		(new HomeController($app))->index();
-	});
-
-	$router->get('/route-iray', function() use ($app) {
-		echo '<h1>Test route</h1>';
-	});
-
-	$router->get('/hello-world/@name', function($name) {
-		echo '<h1>Hello world! Oh hey '.$name.'!</h1>';
-	});
-
-	$router->group('/api', function() use ($router) {
-		$router->get('/users', [ ApiExampleController::class, 'getUsers' ]);
-		$router->get('/users/@id:[0-9]', [ ApiExampleController::class, 'getUser' ]);
-		$router->post('/users/@id:[0-9]', [ ApiExampleController::class, 'updateUser' ]);
-	});
-
 	/* ---------- Pages publiques (visiteur) ---------- */
 
 	$router->get('/converse', function() use ($app) {
@@ -52,15 +32,17 @@ $router->group('', function(Router $router) use ($app) {
 		(new HomeController($app))->page_error();
 	});
   
-  $router->get('/sign-in', function() use ($app) {
-		(new HomeController($app))->connexion();
+	$router->get('/sign-in', function() use ($app) {
+		$app->redirect('/connexion');
 	});
 
 	$router->get('/sign-up', function() use ($app) {
-		(new HomeController($app))->inscription();
+		$app->redirect('/inscription');
 	}); 
 	
 	$router->get('/page-error', function() use ($app) {
+		(new HomeController($app))->page_error();
+	});
 
 	$router->get('/cart', function() use ($app) {
 		(new HomeController($app))->panier();
@@ -71,30 +53,6 @@ $router->group('', function(Router $router) use ($app) {
 	});
 	$router->get('/dashboard/stats', function() use ($app) {
 		(new DashboardController($app))->stats();
-	});
-
-	$router->group('/customers', function(Router $router) use ($app) {
-		$router->get('', function() use ($app) {
-			(new CustomerController($app))->index();
-		});
-		$router->get('/create', function() use ($app) {
-			(new CustomerController($app))->createForm();
-		});
-		$router->post('', function() use ($app) {
-			(new CustomerController($app))->store();
-		});
-		$router->get('/@id:[0-9]+', function($id) use ($app) {
-			(new CustomerController($app))->show($id);
-		});
-		$router->get('/@id:[0-9]+/edit', function($id) use ($app) {
-			(new CustomerController($app))->editForm($id);
-		});
-		$router->post('/@id:[0-9]+', function($id) use ($app) {
-			(new CustomerController($app))->update($id);
-		});
-		$router->post('/@id:[0-9]+/delete', function($id) use ($app) {
-			(new CustomerController($app))->delete($id);
-		});
 	});
 
 	$router->group('/products', function(Router $router) use ($app) {
@@ -121,12 +79,6 @@ $router->group('', function(Router $router) use ($app) {
 		});
 	});
 
-	$router->get('/connexion', function() use ($app) {
-		$app->redirect('/sign-in');
-	});
-	$router->get('/inscription', function() use ($app) {
-		$app->redirect('/sign-up');
-	});
 	$router->get('/page_error', function() use ($app) {
 		$app->redirect('/page-error');
 	});

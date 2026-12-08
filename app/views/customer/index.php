@@ -7,23 +7,23 @@ $canWrite = Auth::hasRole([Auth::ROLE_EMPLOYEE]);
   <div class="page-head">
     <div>
       <h1 class="page-title">Clients</h1>
-      <p class="page-sub"><?= count($customers) ?> client(s)</p>
+      <p class="page-sub"><?= (int) $customers['total'] ?> client(s)</p>
     </div>
     <?php if ($canWrite): ?>
       <a href="/clients/nouveau" class="btn">Nouveau client</a>
     <?php endif; ?>
   </div>
 
-  <?php if (!$customers): ?>
-    <p>Aucun client pour le moment.</p>
-  <?php else: ?>
   <div class="table-wrap">
     <table class="table">
       <thead>
         <tr><th>Nom</th><th>Contact</th><th>E-mail</th><th class="table__actions">Actions</th></tr>
       </thead>
       <tbody>
-        <?php foreach ($customers as $c): ?>
+        <?php if (!$customers['items']): ?>
+        <tr><td colspan="4">Aucun client pour le moment.</td></tr>
+        <?php else: ?>
+        <?php foreach ($customers['items'] as $c): ?>
         <tr>
           <td><a href="/clients/<?= (int) $c->id ?>"><b><?= H::e($c->name) ?></b></a></td>
           <td><?= H::e($c->contact ?? '—') ?></td>
@@ -41,8 +41,20 @@ $canWrite = Auth::hasRole([Auth::ROLE_EMPLOYEE]);
           </td>
         </tr>
         <?php endforeach; ?>
+        <?php endif; ?>
       </tbody>
     </table>
   </div>
+
+  <?php if ($customers['pages'] > 1): ?>
+    <nav class="pagination" aria-label="Pages clients">
+      <?php for ($page = 1; $page <= $customers['pages']; $page++): ?>
+        <a href="/clients?page=<?= $page ?>"
+          class="<?= $page === $customers['page'] ? 'active' : '' ?>"
+          <?= $page === $customers['page'] ? 'aria-current="page"' : '' ?>>
+          <?= $page ?>
+        </a>
+      <?php endfor; ?>
+    </nav>
   <?php endif; ?>
 </main>

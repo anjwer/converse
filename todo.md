@@ -93,7 +93,7 @@ gestion de rôles
   - [x] Connexion
   - [x] Inscription
   - [x] Déconnexion
-  - [ ] Réinitialisation du mot de passe
+  - [x] Réinitialisation du mot de passe
 - [x] Autorisation (contrôle d'accès aux pages)
   - [x] Actions réservées au visiteur
   - [x] Actions réservées à l'employé

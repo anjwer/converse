@@ -18,7 +18,8 @@ class CustomerController {
 	/* ---------------- Lecture (employé + gestionnaire) ---------------- */
 
 	public function index() {
-		$customers = (new Customer($this->app->db()))->findAll();
+		$page = isset($_GET['page']) && is_scalar($_GET['page']) ? (int) $_GET['page'] : 1;
+		$customers = (new Customer($this->app->db()))->paginate($page);
 		$this->view('customer/index', 'Clients', compact('customers'));
 	}
 
@@ -119,8 +120,8 @@ class CustomerController {
 			if (filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false) {
 				$errors['email'] = 'Adresse e-mail invalide.';
 			} else {
-				$other = (new Customer($this->app->db()))->findByEmail($data['email']);
-				if ($other && (!$current || (int) $other->id !== (int) $current->id)) {
+				$exceptId = $current ? (int) $current->id : null;
+				if ((new Customer($this->app->db()))->emailExists($data['email'], $exceptId)) {
 					$errors['email'] = 'Un autre client utilise déjà cette adresse e-mail.';
 				}
 			}
