@@ -321,6 +321,8 @@ button { font: inherit; cursor: pointer; }
 .filter-group h4 { margin: 0 0 12px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; }
 .filter-group label { display: flex; align-items: center; gap: 10px; font-size: 14px; margin-bottom: 8px; cursor: pointer; }
 .filter-group input[type=search] { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); font: inherit; }
+.filter-group input[type=number],
+.filter-group select { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); font: inherit; background: #fff; }
 .filters form > .btn { display: block; width: 100%; margin-top: 10px; text-align: center; }
 .size-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .size-grid button,

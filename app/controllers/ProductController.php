@@ -2,11 +2,12 @@
 
 namespace app\controllers;
 
-use app\models\Category;
 use app\models\Color;
+use app\models\Category;
 use app\models\Model as ProductModel;
 use app\models\Product;
 use flight\Engine;
+use RuntimeException;
 
 class ProductController {
 
@@ -18,62 +19,57 @@ class ProductController {
 
 	public function index() {
 		$db = $this->app->db();
-		$productModel = new Product($db);
+		$product = new Product($db);
+		$models = new ProductModel($db);
 
 		$this->app->render('modal', [
 			'title' => 'Products — MyConverse',
 			'page' => 'product/list',
-			'catalog' => $productModel->catalog($_GET),
-			'models' => (new ProductModel($db))->findAll(),
+			'catalog' => $product->filtrer($_GET),
+			'filters' => $_GET,
 			'categories' => (new Category($db))->findAll(),
+			'models' => $models->findAll(),
 			'colors' => (new Color($db))->findAll(),
-			'sizes' => $productModel->findAvailableSizes(),
+			'sizes' => $product->findAvailableSizes(),
 		]);
 	}
 
 	public function catalog() {
-		$this->app->json((new Product($this->app->db()))->catalog($_GET));
+		$this->app->json((new Product($this->app->db()))->filtrer($_GET));
 	}
 
 	public function show($id) {
-		$productModel = new Product($this->app->db());
-		$product = $productModel->findModelDetails((int) $id);
-		$variants = $product ? $productModel->findVariantsByModel((int) $id) : [];
+		$product = new Product($this->app->db());
+		$model = $product->findModelDetails((int) $id);
 
-		if (!$product || !$variants) {
+		if (!$model) {
 			$this->notFound();
 			return;
 		}
 
 		$this->app->render('modal', [
-			'title' => $product['model_name'] . ' — MyConverse',
+			'title' => $model['model_name'] . ' — MyConverse',
 			'page' => 'product/detail',
-			'product' => $product,
-			'variants' => $variants,
-			'relatedProducts' => $productModel->findRelatedModels((int) $id),
+			'product' => $model,
+			'variants' => $product->findVariantsByModel((int) $id),
 		]);
 	}
 
 	public function createForm() {
-		$this->renderForm('Add product', 'Create product', [], [], null);
+		$modelId = isset($_GET['id_model']) && is_scalar($_GET['id_model']) ? (int) $_GET['id_model'] : '';
+		$this->renderForm(['id_model' => $modelId], [], null);
 	}
 
 	public function editForm($id) {
-		$product = (new Product($this->app->db()))->findById((int) $id);
-		if (!$product) {
+		$product = new Product($this->app->db());
+		$values = $product->findById((int) $id);
+
+		if (!$values) {
 			$this->notFound();
 			return;
 		}
 
-		$values = [
-			'id_model' => $product->id_model,
-			'size' => $product->size,
-			'id_color' => $product->id_color,
-			'description' => $product->description,
-			'price' => $product->price,
-			'image_url' => $product->image_url,
-		];
-		$this->renderForm('Edit product', 'Save changes', $values, [], (int) $id);
+		$this->renderForm($values, [], (int) $id);
 	}
 
 	public function store() {
@@ -87,27 +83,30 @@ class ProductController {
 	private function saveProduct(?int $productId) {
 		$db = $this->app->db();
 		$productModel = new Product($db);
-		$existing = $productId !== null ? $productModel->findById($productId) : null;
+		$existing = $productId === null ? null : $productModel->findById($productId);
 
 		if ($productId !== null && !$existing) {
 			$this->notFound();
 			return;
 		}
 
+		$read = static fn($key) => isset($_POST[$key]) && is_scalar($_POST[$key])
+			? trim((string) $_POST[$key])
+			: '';
 		$values = [
-			'id_model' => $this->postValue('id_model'),
-			'size' => $this->postValue('size'),
-			'id_color' => $this->postValue('id_color'),
-			'description' => $this->postValue('description'),
-			'price' => $this->postValue('price'),
-			'image_url' => $this->postValue('image_url'),
+			'id_model' => $read('id_model'),
+			'size' => $read('size'),
+			'id_color' => $read('id_color'),
+			'description' => $read('description'),
+			'price' => $read('price'),
+			'image_url' => $read('image_url'),
 		];
-		$errors = [];
 
 		$modelId = filter_var($values['id_model'], FILTER_VALIDATE_INT);
 		$colorId = filter_var($values['id_color'], FILTER_VALIDATE_INT);
 		$size = is_numeric($values['size']) ? (float) $values['size'] : 0;
 		$price = is_numeric($values['price']) ? (float) $values['price'] : -1;
+		$errors = [];
 
 		if ($modelId === false || $modelId < 1 || !(new ProductModel($db))->findById($modelId)) {
 			$errors['id_model'] = 'Choose a valid model.';
@@ -127,20 +126,13 @@ class ProductController {
 		if (strlen($values['image_url']) > 2048 || !$this->isValidImagePath($values['image_url'])) {
 			$errors['image_url'] = 'Enter a local image path starting with /.';
 		}
-
 		if (!$errors && $productModel->variantExists($modelId, $size, $colorId, $productId)) {
 			$errors['variant'] = 'A product with this model, size, and color already exists.';
 		}
 
 		if ($errors) {
 			$this->app->response()->status(422);
-			$this->renderForm(
-				$productId === null ? 'Add product' : 'Edit product',
-				$productId === null ? 'Create product' : 'Save changes',
-				$values,
-				$errors,
-				$productId
-			);
+			$this->renderForm($values, $errors, $productId);
 			return;
 		}
 
@@ -150,28 +142,32 @@ class ProductController {
 		$product->id_color = $colorId;
 		$product->description = $values['description'];
 		$product->price = $price;
-		$product->image_url = $values['image_url'] !== '' ? $values['image_url'] : null;
+		$product->image_url = $values['image_url'] ?: null;
 		if ($productId !== null) {
 			$product->id = $productId;
-			$product->update();
+			$saved = $product->update();
 		} else {
-			$product->create();
+			$saved = $product->create();
+		}
+
+		if (!$saved) {
+			throw new RuntimeException('Product could not be saved.');
 		}
 
 		$this->app->redirect('/products/model/' . $modelId);
 	}
 
-	private function renderForm(string $title, string $submitLabel, array $values, array $errors, ?int $productId) {
+	private function renderForm(array $values, array $errors, ?int $productId) {
 		$db = $this->app->db();
-		$action = $productId === null ? '/products' : '/products/' . $productId;
-		$cancelModelId = isset($values['id_model']) ? (int) $values['id_model'] : 0;
+		$title = $productId === null ? 'Add product' : 'Edit product';
+		$cancelModelId = (int) ($values['id_model'] ?? 0);
 
 		$this->app->render('modal', [
 			'title' => $title . ' — MyConverse',
 			'page' => 'product/form',
 			'formTitle' => $title,
-			'submitLabel' => $submitLabel,
-			'action' => $action,
+			'submitLabel' => $productId === null ? 'Create product' : 'Save changes',
+			'action' => $productId === null ? '/products' : '/products/' . $productId,
 			'productId' => $productId,
 			'values' => $values,
 			'errors' => $errors,
@@ -181,14 +177,10 @@ class ProductController {
 		]);
 	}
 
-	private function postValue(string $key): string {
-		return isset($_POST[$key]) && is_string($_POST[$key]) ? trim($_POST[$key]) : '';
-	}
-
 	private function isValidImagePath(string $value): bool {
 		return $value === ''
-			|| (substr($value, 0, 1) === '/'
-				&& substr($value, 0, 2) !== '//'
+			|| (str_starts_with($value, '/')
+				&& !str_starts_with($value, '//')
 				&& preg_match('/[\x00-\x20]/', $value) !== 1);
 	}
 
