@@ -1,0 +1,69 @@
+<?php
+
+namespace app\controllers;
+
+use app\models\Orders;
+use DateTimeImmutable;
+use flight\Engine;
+
+class DashboardController {
+
+	protected Engine $app;
+
+	public function __construct($app) {
+		$this->app = $app;
+	}
+
+	public function index() {
+		$today = new DateTimeImmutable('today');
+		$defaultTo = $today->format('Y-m-d');
+		$defaultFrom = $today->modify('-29 days')->format('Y-m-d');
+		$from = $this->validDate($_GET['from'] ?? null);
+		$to = $this->validDate($_GET['to'] ?? null);
+		$error = null;
+		$period = '30';
+
+		if ($from && $to && $from <= $to) {
+			$period = 'custom';
+		} else {
+			if (isset($_GET['from']) || isset($_GET['to'])) {
+				$error = 'Choose a valid date range.';
+			}
+			$from = $defaultFrom;
+			$to = $defaultTo;
+		}
+
+		$stats = (new Orders($this->app->db()))->getDashboardStats($from, $to);
+		$this->app->render('modal', [
+			'title' => 'Dashboard — MyConverse',
+			'page' => 'dashboard/index',
+			'from' => $from,
+			'to' => $to,
+			'period' => $period,
+			'error' => $error,
+			'stats' => $stats,
+		]);
+	}
+
+	public function stats() {
+		$from = $this->validDate($_GET['from'] ?? null);
+		$to = $this->validDate($_GET['to'] ?? null);
+
+		if (!$from || !$to || $from > $to) {
+			$this->app->response()->status(422);
+			$this->app->json(['error' => 'Choose a valid date range.']);
+			return;
+		}
+
+		$this->app->json((new Orders($this->app->db()))->getDashboardStats($from, $to));
+	}
+
+	private function validDate($value): ?string {
+		if (!is_string($value)) {
+			return null;
+		}
+
+		$date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+		return $date && $date->format('Y-m-d') === $value ? $value : null;
+	}
+}

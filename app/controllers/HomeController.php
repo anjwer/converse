@@ -2,7 +2,6 @@
 
 namespace app\controllers;
 
-use Flight;
 use flight\Engine;
 
 class HomeController {
@@ -13,38 +12,39 @@ class HomeController {
 		$this->app = $app;
 	}
 
+	public function connexion(){
+		$this->app->render('modal', [
+			'title' => 'Sign in — MyConverse',
+			'page' => 'connexion'
+		]);
+	}
+
+	public function inscription(){
+		$this->app->render('modal', [
+			'title' => 'Sign up — MyConverse',
+			'page' => 'inscription'
+		]);
+	}
+
 	public function page_error(){
 		$this->app->render('modal', [
-			'title' => 'Erreur 404 — MyConverse',
+			'title' => 'Page not found — MyConverse',
 			'page' => 'page_error'
 		]);
 	}
 
 	public function index(){
 		$this->app->render('modal', [
-			'title' => 'Accueil — MyConverse',
+			'title' => 'Home — MyConverse',
 			'page' => 'index'
 		]);
 	}
 
 	public function panier(){
 		$this->app->render('modal', [
-			'title' => 'Panier — MyConverse',
+			'title' => 'Cart — MyConverse',
 			'page' => 'panier'
 		]);
 	}
 
-	public function produits(){
-		$this->app->render('modal', [
-			'title' => 'Produits — MyConverse',
-			'page' => 'produits'
-		]);
-	}
-
-	public function produit(){
-		$this->app->render('modal', [
-			'title' => 'Produit — MyConverse',
-			'page' => 'produit'
-		]);
-	}
 }

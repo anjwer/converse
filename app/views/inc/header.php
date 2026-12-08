@@ -6,7 +6,7 @@ $authUser = Auth::user();
 <header class="header">
   <div class="container header__inner">
     <button class="icon-btn menu-toggle" aria-label="Menu">☰</button>
-    <a href="/converse" class="logo">Stride</a>
+    <a href="/" class="logo">Stride</a>
     <nav class="nav">
       <a href="/produits" class="">Hommes</a>
       <a href="/produits" class="">Femmes</a>

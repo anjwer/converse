@@ -62,21 +62,21 @@ gestion de rôles
 ## To-Do détaillée — A
 
 ### Niveau 1
-- [ ] Création des models sur Flight (`role`, `user`, `customer`, `category`, `color`, `model`, `product`, `orders`, `order_line`)
+- [x] Création des models sur Flight (`role`, `user`, `customer`, `category`, `color`, `model`, `product`, `orders`, `order_line`)
 
 ### Niveau 2
 - [ ] Produit
-  - [ ] Liste
-    - [ ] Tri
-    - [ ] Recherche
-    - [ ] Filtre
-    - [ ] Pagination
-  - [ ] Détail
-  - [ ] Formulaire (ajout / modification)
+  - [x] Liste
+    - [x] Tri
+    - [x] Recherche
+    - [x] Filtre
+    - [x] Pagination
+  - [x] Détail
+  - [x] Formulaire (ajout / modification)
   - [ ] Suppression
-- [ ] Tableau de bord
-  - [ ] Meilleures ventes filtrables par période
-  - [ ] Évolution du CA filtrable par période
+- [x] Tableau de bord
+  - [x] Meilleures ventes filtrables par période
+  - [x] Évolution du CA filtrable par période
 - [ ] Profil
   - [ ] Mise à jour du profil
 
@@ -99,11 +99,14 @@ gestion de rôles
   - [ ] Actions réservées à l'employé
   - [ ] Actions réservées au gestionnaire
   - [ ] Actions réservées à l'administrateur
-- [ ] Gestion des clients
-  - [ ] Liste
-  - [ ] Détail
-  - [ ] Formulaire (ajout / modification)
-  - [ ] Suppression
+- [x] Gestion des clients
+  - [x] Liste
+  - [x] Pagination
+  - [x] Détail
+  - [x] Page 404 pour un identifiant inexistant
+  - [x] Formulaire de création avec validation côté serveur
+  - [x] Modification
+  - [x] Suppression avec confirmation
 
 ### Niveau 2
 - [ ] Commande

@@ -21,11 +21,54 @@ class Customer {
     return $stmt->fetchAll();
   }
 
+  public function paginate(int $page, int $perPage = 10): array {
+    $perPage = max(1, $perPage);
+    $total = (int) $this->db->query('SELECT COUNT(*) FROM customer')->fetchColumn();
+    $pages = max(1, (int) ceil($total / $perPage));
+    $page = min(max(1, $page), $pages);
+
+    $stmt = $this->db->prepare(
+      'SELECT id, name, contact, email
+       FROM customer
+       ORDER BY name
+       LIMIT ? OFFSET ?'
+    );
+    $stmt->execute([$perPage, ($page - 1) * $perPage]);
+    $stmt->setFetchMode(PDO::FETCH_CLASS, Customer::class, [$this->db]);
+
+    return [
+      'items' => $stmt->fetchAll(),
+      'total' => $total,
+      'page' => $page,
+      'pages' => $pages,
+    ];
+  }
+
   public function findById(int $id) {
     $stmt = $this->db->prepare('SELECT id, name, contact, email FROM customer WHERE id = ?');
     $stmt->execute([$id]);
     $stmt->setFetchMode(PDO::FETCH_CLASS, Customer::class, [$this->db]);
     return $stmt->fetch();
+  }
+
+  public function emailExists(string $email, ?int $exceptId = null): bool {
+    $sql = 'SELECT COUNT(*) FROM customer WHERE LOWER(email) = LOWER(?)';
+    $params = [$email];
+
+    if ($exceptId !== null) {
+      $sql .= ' AND id != ?';
+      $params[] = $exceptId;
+    }
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute($params);
+    return (int) $stmt->fetchColumn() > 0;
+  }
+
+  public function countOrders(int $id): int {
+    $stmt = $this->db->prepare('SELECT COUNT(*) FROM orders WHERE id_customer = ?');
+    $stmt->execute([$id]);
+    return (int) $stmt->fetchColumn();
   }
 
   public function create(): bool {
