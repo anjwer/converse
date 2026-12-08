@@ -25,6 +25,6 @@
     </form>
     <div class="divider"><span>or</span></div>
     <button class="btn btn--outline btn--block" type="button">Continue with Google</button>
-    <p class="auth__foot">New to Stride? <a href="/sign-up"><b>Create an account</b></a></p>
+    <p class="auth__foot">New to Konversa? <a href="/sign-up"><b>Create an account</b></a></p>
   </div>
 </main>

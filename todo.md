@@ -65,16 +65,16 @@ gestion de rôles
 - [x] Création des models sur Flight (`role`, `user`, `customer`, `category`, `color`, `model`, `product`, `orders`, `order_line`)
 
 #### Nettoyage affichage 
-- [ ] header 
-  - [ ] enlever la banière de free shipping
-  - [ ] mettre les bonnes catégories  
-- [ ] body 
-  - [ ] remplacer new arrivals par produit limit 4
-  - [ ] commenter best sellers 
-  - [ ] commenter les free shipping ...
-- [ ] footer
-  - [ ] commeter newsletter
-  - [ ] changer le copyright 
+- [x] header 
+  - [x] enlever la banière de free shipping
+  - [x] mettre les bonnes catégories  
+- [x] body 
+  - [x] remplacer new arrivals par produit limit 4
+  - [x] commenter best sellers 
+  - [x] commenter les free shipping ...
+- [x] footer
+  - [x] commeter newsletter
+  - [x] changer le copyright 
 
 ### Niveau 2
 - [ ] Produit
@@ -91,6 +91,15 @@ gestion de rôles
   - [x] Évolution du CA filtrable par période
 - [ ] Profil
   - [ ] Mise à jour du profil
+
+- [ ] Produit
+  - [ ] ajouter colonne stock 
+- [ ] Tableau de bord
+  - [ ] KPI : commandes du jour 
+  - [ ] Chiffre d'affaire 
+  - [ ] Commandes en attente 
+  - [ ] Choix de la période 
+
 
 ### Niveau 3
 - [ ] Corbeille

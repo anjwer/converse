@@ -2,6 +2,7 @@
 
 namespace app\controllers;
 
+use app\models\Product;
 use flight\Engine;
 
 class HomeController {
@@ -36,7 +37,8 @@ class HomeController {
 	public function index(){
 		$this->app->render('modal', [
 			'title' => 'Home — MyConverse',
-			'page' => 'index'
+			'page' => 'index',
+			'products' => (new Product($this->app->db()))->filtrer([], 4)['items'],
 		]);
 	}
 

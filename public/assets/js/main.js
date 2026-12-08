@@ -1,4 +1,4 @@
-// STRIDE — mobile menu, size/color selection, and a simple cart counter
+// Konversa — mobile menu, size/color selection, and a simple cart counter
 (function () {
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -66,7 +66,7 @@
   );
 
   /* --- Cart counter (localStorage) --- */
-  const KEY = "stride_cart_count";
+  const KEY = "Konversa_cart_count";
   const badge = $("#cart-count");
   const get = () => parseInt(localStorage.getItem(KEY) || "0", 10);
   const render = () => { if (badge) badge.textContent = get(); };

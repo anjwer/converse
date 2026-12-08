@@ -1,18 +1,25 @@
 <?php
 use app\helpers\Auth;
 use app\helpers\Html as H;
+
+use app\models\Category;
+use app\models\Product;
+
+
 $authUser = Auth::user();
+
+$categories = (new Category(Flight::db()))->findAll();
+
 ?>
 <header class="header">
   <div class="container header__inner">
     <button class="icon-btn menu-toggle" aria-label="Menu">☰</button>
-    <a href="/" class="logo">Stride</a>
+    <a href="/" class="logo">Konversa</a>
     <nav class="nav">
-      <a href="/produits" class="">Hommes</a>
-      <a href="/produits" class="">Femmes</a>
-      <a href="/produits">Enfants</a>
-      <a href="/produits">Nouveautés</a>
-      <a href="/produits" style="color:var(--accent)">Soldes</a>
+     <?php foreach ($categories as $cat): ?>
+        <a href="/produits?categorie=<?= $cat->id ?>"><?= $cat->label ?></a>
+      <?php endforeach; ?>
+
       <?php if (Auth::hasRole([Auth::ROLE_EMPLOYEE, Auth::ROLE_MANAGER])): ?>
         <a href="/clients">Clients</a>
       <?php endif; ?>
