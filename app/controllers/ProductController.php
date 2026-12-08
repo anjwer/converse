@@ -2,6 +2,7 @@
 
 namespace app\controllers;
 
+use app\helpers\Audit;
 use app\models\Color;
 use app\models\Category;
 use app\models\Model as ProductModel;
@@ -154,6 +155,7 @@ class ProductController {
 			throw new RuntimeException('Product could not be saved.');
 		}
 
+		Audit::log($productId !== null ? 'product.update' : 'product.create', 'product', (int) $product->id);
 		$this->app->redirect('/products/model/' . $modelId);
 	}
 

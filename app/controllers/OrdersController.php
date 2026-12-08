@@ -2,6 +2,7 @@
 
 namespace app\controllers;
 
+use app\helpers\Audit;
 use app\helpers\Auth;
 use app\models\Customer;
 use app\models\Orders;
@@ -182,6 +183,7 @@ class OrdersController {
 			$quantities
 		);
 
+		Audit::log('order.create', 'order', (int) $orderId);
 		Auth::flash('success', 'Order created.');
 		$this->app->redirect('/cart/' . $orderId);
 	}
@@ -293,6 +295,7 @@ class OrdersController {
 
 		$orders->updateWithItems($id, $this->userId(), (int) $customerId, $quantities);
 
+		Audit::log('order.update', 'order', $id);
 		Auth::flash('success', 'Order updated.');
 		$this->app->redirect('/cart/' . $id);
 	}
@@ -323,6 +326,7 @@ class OrdersController {
 			return;
 		}
 
+		Audit::log('order.' . $newStatus, 'order', $id);
 		Auth::flash('success', $newStatus === 'paid'
 			? 'Order marked as paid.'
 			: 'Order cancelled.');

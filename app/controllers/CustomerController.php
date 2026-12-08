@@ -2,6 +2,7 @@
 
 namespace app\controllers;
 
+use app\helpers\Audit;
 use app\helpers\Auth;
 use app\models\Customer;
 use flight\Engine;
@@ -47,6 +48,7 @@ class CustomerController {
 		$c->contact = $data['contact'];
 		$c->email   = $data['email'];
 		$c->create();
+		Audit::log('customer.create', 'customer', (int) $c->id, $c->name);
 
 		Auth::flash('success', 'Client créé.');
 		Auth::redirect('/clients/' . $c->id);
@@ -74,6 +76,7 @@ class CustomerController {
 		$customer->contact = $data['contact'];
 		$customer->email   = $data['email'];
 		$customer->update();
+		Audit::log('customer.update', 'customer', (int) $customer->id, $customer->name);
 
 		Auth::flash('success', 'Client modifié.');
 		Auth::redirect('/clients/' . $customer->id);
@@ -85,6 +88,7 @@ class CustomerController {
 
 		try {
 			$customer->delete();
+			Audit::log('customer.delete', 'customer', $id, $customer->name);
 			Auth::flash('success', 'Client supprimé.');
 		} catch (PDOException $e) {
 			Auth::flash('error', 'Impossible de supprimer ce client : il a des commandes.');

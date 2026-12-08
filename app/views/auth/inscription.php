@@ -39,7 +39,7 @@ $old = $old ?? [];
         <label for="password">Mot de passe</label>
         <div class="pw">
           <input type="password" id="password" name="password" required minlength="8" autocomplete="new-password">
-          <button type="button" class="pw__toggle" aria-label="Afficher le mot de passe">Afficher</button>
+          <button type="button" class="pw__toggle" data-show="Afficher" data-hide="Masquer" aria-label="Afficher le mot de passe">Afficher</button>
         </div>
         <small class="error-msg"><?= H::e($errors['password'] ?? '8 caractères minimum.') ?></small>
       </div>
