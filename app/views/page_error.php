@@ -6,12 +6,12 @@ $text    = $text ?? "La page que vous cherchez n'existe pas ou a été déplacé
 ?>
 <main class="error-page">
   <div class="container">
-    <p class="error-page__code"><?= (int) $code ?></p>
-    <h1><?= H::e($heading) ?></h1>
-    <p><?= H::e($text) ?></p>
+    <p class="error-page__code">404</p>
+    <h1>Oops, this page got lost</h1>
+    <p>The page you are looking for does not exist or has moved. Go back home or browse our products.</p>
     <div class="error-page__actions">
-      <a href="/converse" class="btn">Retour à l'accueil</a>
-      <a href="/produits" class="btn btn--outline">Voir les produits</a>
+      <a href="/" class="btn">Back to home</a>
+      <a href="/products" class="btn btn--outline">Browse products</a>
     </div>
   </div>
 </main>

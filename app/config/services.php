@@ -121,3 +121,11 @@ $app->register(
 // $app->register('redis', Redis::class, [ $config['redis']['host'], $config['redis']['port'] ]);
 
 // Add more service registrations below as needed
+
+/**********************************************
+ *                 Session                    *
+ **********************************************/
+// Nécessaire à l'authentification (voir app/helpers/Auth.php)
+if (php_sapi_name() !== 'cli') {
+	\app\helpers\Auth::start();
+}
