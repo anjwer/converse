@@ -47,4 +47,56 @@ class Orders {
     $stmt = $this->db->prepare('DELETE FROM orders WHERE id = ?');
     return $stmt->execute([$this->id]);
   }
+
+  public function getDashboardStats(string $from, string $to): array {
+    $summaryStmt = $this->db->prepare(
+      'SELECT COUNT(DISTINCT o.id) AS orders,
+              COALESCE(SUM(ol.quantity * ol.unit_price), 0) AS revenue,
+              COALESCE(SUM(ol.quantity), 0) AS units
+       FROM orders o
+       LEFT JOIN order_line ol ON ol.id_order = o.id
+       WHERE date(o.date_order) BETWEEN ? AND ?'
+    );
+    $summaryStmt->execute([$from, $to]);
+    $summary = $summaryStmt->fetch(PDO::FETCH_ASSOC);
+
+    $chartStmt = $this->db->prepare(
+      'SELECT date(o.date_order) AS date,
+              COALESCE(SUM(ol.quantity * ol.unit_price), 0) AS revenue
+       FROM orders o
+       LEFT JOIN order_line ol ON ol.id_order = o.id
+       WHERE date(o.date_order) BETWEEN ? AND ?
+       GROUP BY date(o.date_order)
+       ORDER BY date(o.date_order)'
+    );
+    $chartStmt->execute([$from, $to]);
+
+    $sellersStmt = $this->db->prepare(
+      'SELECT m.label AS model, SUM(ol.quantity) AS quantity,
+              SUM(ol.quantity * ol.unit_price) AS revenue
+       FROM orders o
+       JOIN order_line ol ON ol.id_order = o.id
+       JOIN product p ON p.id = ol.id_product
+       JOIN model m ON m.id = p.id_model
+       WHERE date(o.date_order) BETWEEN ? AND ?
+       GROUP BY m.id
+       ORDER BY quantity DESC, m.label
+       LIMIT 5'
+    );
+    $sellersStmt->execute([$from, $to]);
+
+    $orders = (int) $summary['orders'];
+    $revenue = (float) $summary['revenue'];
+
+    return [
+      'summary' => [
+        'orders' => $orders,
+        'revenue' => $revenue,
+        'units' => (int) $summary['units'],
+        'average_order' => $orders > 0 ? $revenue / $orders : 0.0,
+      ],
+      'chart' => $chartStmt->fetchAll(PDO::FETCH_ASSOC),
+      'best_sellers' => $sellersStmt->fetchAll(PDO::FETCH_ASSOC),
+    ];
+  }
 }

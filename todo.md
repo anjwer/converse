@@ -74,9 +74,9 @@ gestion de rôles
   - [x] Détail
   - [x] Formulaire (ajout / modification)
   - [ ] Suppression
-- [ ] Tableau de bord
-  - [ ] Meilleures ventes filtrables par période
-  - [ ] Évolution du CA filtrable par période
+- [x] Tableau de bord
+  - [x] Meilleures ventes filtrables par période
+  - [x] Évolution du CA filtrable par période
 - [ ] Profil
   - [ ] Mise à jour du profil
 
