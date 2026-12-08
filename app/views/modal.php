@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?=  $title; ?></title>
+<title><?= htmlspecialchars((string) $title, ENT_QUOTES, 'UTF-8'); ?></title>
 <link rel="icon" type="image/png" href="/assets/image/logo.png">
 <link rel="stylesheet" href="/assets/css/style.css">
 </head>
@@ -17,17 +17,21 @@
     </symbol>
   </defs>
 </svg>
-<div class="promo-bar">Livraison offerte dès 60 € d'achat · Retours gratuits sous 30 jours</div>
+<div class="promo-bar">Free shipping on orders over €60 · Free returns within 30 days</div>
 
 <!-- header -->
 <?php include __DIR__. '/inc/header.php'; ?>
 
 <!-- main -->
-<?php include __DIR__. '/' . $page . '.php'; ?>
+<?php include __DIR__ . '/' . $page . '.php'; ?>
 
 <!-- footer -->
 <?php include __DIR__. '/inc/footer.php'; ?>
 
-<script src="/assets/js/main.js"></script>
+<?php $cspNonce = Flight::get('csp_nonce'); ?>
+<script nonce="<?= htmlspecialchars((string) $cspNonce, ENT_QUOTES, 'UTF-8') ?>" src="/assets/js/main.js" defer></script>
+<?php if ($page === 'product/list'): ?>
+<script nonce="<?= htmlspecialchars((string) $cspNonce, ENT_QUOTES, 'UTF-8') ?>" src="/assets/js/product/list.js" defer></script>
+<?php endif; ?>
 </body>
 </html>
