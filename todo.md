@@ -161,8 +161,14 @@ gestion de rôles
     - [ ] Pagination
   - [x] Détail en lecture seule
   - [x] Formulaire d'ajout avec lignes de commande
-  - [ ] Formulaire de modification des commandes
+  - [x] Formulaire de modification des commandes
   - [ ] Suppression
+**more**
+* CRUD
+  - C = ok
+  - R = ok
+  - U = ok
+  - D = wip
 
 #### Étape 2 : Commandes et lignes de commande
 
@@ -174,7 +180,7 @@ gestion de rôles
 | Total de la commande recalculé à chaque modification des lignes | [x] | ETU 1 | 08/12/26 |
 | Statuts (draft, validated, delivered, cancelled) et changements de statut | [WIP] | ETU 1 | 08/12/26 |
 | Liste et détail d'une commande avec le client et les lignes | [x] | ETU 1 | 08/12/26 |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | ETU 1 | 08/12/26 |
+| Un utilisateur ne modifie que ses propres commandes | [x] | ETU 1 | 08/12/26 |
 | Un utilisateur ne consulte que ses propres commandes | [x] | ETU 1 | 08/12/26 |
 | Annulation d'une commande par le gestionnaire | [ ] | ETU 1 | 08/12/26 |
 

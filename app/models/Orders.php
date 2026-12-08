@@ -118,6 +118,49 @@ class Orders {
     }
   }
 
+  public function updateWithItems(int $orderId, int $userId, int $customerId, array $quantities): void {
+    if ($quantities === []) {
+      throw new \InvalidArgumentException('An order must contain at least one item.');
+    }
+
+    $this->db->beginTransaction();
+
+    try {
+      $check = $this->db->prepare('SELECT status FROM orders WHERE id = ? AND id_user = ?');
+      $check->execute([$orderId, $userId]);
+      $order = $check->fetch(PDO::FETCH_ASSOC);
+      if (!$order || $order['status'] !== 'pending') {
+        throw new \RuntimeException('Order is not editable.');
+      }
+
+      $update = $this->db->prepare(
+        'UPDATE orders SET id_customer = ? WHERE id = ? AND id_user = ?'
+      );
+      $update->execute([$customerId, $orderId, $userId]);
+
+      $deleteLines = $this->db->prepare('DELETE FROM order_line WHERE id_order = ?');
+      $deleteLines->execute([$orderId]);
+
+      $insertLine = $this->db->prepare(
+        'INSERT INTO order_line (id_order, id_product, quantity, unit_price)
+         SELECT ?, id, ?, price FROM product WHERE id = ?'
+      );
+      foreach ($quantities as $productId => $quantity) {
+        $insertLine->execute([$orderId, $quantity, $productId]);
+        if ($insertLine->rowCount() !== 1) {
+          throw new \RuntimeException('A selected product is no longer available.');
+        }
+      }
+
+      $this->db->commit();
+    } catch (\Throwable $error) {
+      if ($this->db->inTransaction()) {
+        $this->db->rollBack();
+      }
+      throw $error;
+    }
+  }
+
   // date_order est rempli automatiquement par la base (datetime('now'))
   public function create(): bool {
     $stmt = $this->db->prepare('INSERT INTO orders (id_customer, id_user, status) VALUES (?, ?, ?)');

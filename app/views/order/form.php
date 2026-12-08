@@ -10,7 +10,11 @@ if (!$lineValues) {
 }
 ?>
 <main class="container page-block">
-  <nav class="breadcrumb"><a href="/converse">Home</a> / <a href="/cart">My orders</a> / <span>New cart</span></nav>
+  <nav class="breadcrumb">
+    <a href="/converse">Home</a> /
+    <a href="/cart">My orders</a> /
+    <span><?= $e($formTitle) ?></span>
+  </nav>
 
   <div class="page-head">
     <div>
@@ -99,7 +103,7 @@ if (!$lineValues) {
     </aside>
 
     <div class="form__actions">
-      <button type="submit" class="btn">Create order</button>
+      <button type="submit" class="btn"><?= $e($submitLabel ?? 'Create order') ?></button>
       <a href="/cart" class="btn btn--outline">Cancel</a>
     </div>
   </form>

@@ -21,6 +21,11 @@ $orderDate = new DateTimeImmutable($order['date_order']);
         </span>
       </p>
     </div>
+    <?php if ($order['status'] === 'pending'): ?>
+      <div class="page-head__actions">
+        <a class="btn" href="/cart/<?= (int) $order['id'] ?>/edit">Edit order</a>
+      </div>
+    <?php endif; ?>
   </div>
 
   <div class="cart order-detail">

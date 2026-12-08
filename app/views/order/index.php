@@ -39,12 +39,19 @@ $statusLabels = [
               <td>#<?= (int) $order['id'] ?></td>
               <td><?= $e((new DateTimeImmutable($order['date_order']))->format('d/m/Y H:i')) ?></td>
               <td><?= $e($order['customer_name']) ?></td>
-              <td><span class="order-status order-status--<?= $e($order['status']) ?>">
-                <?= $e($statusLabels[$order['status']] ?? $order['status']) ?>
-              </span></td>
+              <td>
+                <span class="order-status order-status--<?= $e($order['status']) ?>">
+                  <?= $e($statusLabels[$order['status']] ?? $order['status']) ?>
+                </span>
+              </td>
               <td><?= (int) $order['line_count'] ?></td>
               <td><?= number_format((float) $order['total'], 2, ',', ' ') ?> €</td>
-              <td class="table__actions"><a href="/cart/<?= (int) $order['id'] ?>">Read</a></td>
+              <td class="table__actions">
+                <a href="/cart/<?= (int) $order['id'] ?>">Read</a>
+                <?php if ($order['status'] === 'pending'): ?>
+                  · <a href="/cart/<?= (int) $order['id'] ?>/edit">Edit</a>
+                <?php endif; ?>
+              </td>
             </tr>
           <?php endforeach; ?>
         </tbody>

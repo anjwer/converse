@@ -59,6 +59,12 @@ $router->group('', function(Router $router) use ($app) {
 		$router->get('/@id:[0-9]+', function($id) use ($app) {
 			(new OrdersController($app))->show((int) $id);
 		});
+		$router->get('/@id:[0-9]+/edit', function($id) use ($app) {
+			(new OrdersController($app))->editForm($id);
+		});
+		$router->post('/@id:[0-9]+/edit', function($id) use ($app) {
+			(new OrdersController($app))->update((int) $id);
+		});
 	}, [ new RoleMiddleware($app, ['employe']) ]);
 
 	$router->get('/dashboard', function() use ($app) {
