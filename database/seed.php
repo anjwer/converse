@@ -52,6 +52,8 @@ try {
             'active' => 1,
             'id_role' => 3,
         ],
+        // nampoina : haha1234!
+
     ] as $user) {
         $stmtUser->execute($user);
     }

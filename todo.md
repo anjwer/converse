@@ -111,24 +111,27 @@ gestion de rôles
   - [x] Actions réservées à l'employé
   - [x] Actions réservées au gestionnaire
   - [x] Actions réservées à l'administrateur
-- [ ] Gestion des clients
-  - [ ] Liste
-  - [ ] Détail
-  - [ ] Formulaire (ajout / modification)
-  - [ ] Suppression
-
+- [x] Gestion des clients
+  - [x] Liste
+  - [x] Détail
+  - [x] Formulaire (ajout / modification)
+  - [x] Suppression
+##### more
+[wip] * le contact mbola tsy mety tsara fa mandray rehetra: atao misy format: +261 XX XXX XX fa tonga de le XX fotsiny no ampidirina
+[ok] * le CSS mba atao tsaratsara svp
+[ok] * atao en anglais le page CLIENTS
 
 ## Étape 6 : Première entité de bout en bout (clients)
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Liste | [x] | ETU 1 | 07/12/26 |
-| Pagination | [ ] | ETU 1 | … |
-| Détail | [ ] | ETU 1 | … |
-| Page 404 pour un identifiant inexistant | [] |  |  |
-| Formulaire de création avec validation côté serveur | [ ] | … | … |
-| Modification | [ ] | … | … |
-| Suppression avec confirmation | [ ] | … | … |
+| Pagination | [x] | ETU 1 | 07/12/26 |
+| Détail | [x] | ETU 1 | 07/12/26 |
+| Page 404 pour un identifiant inexistant | [x] | ETU 1 | 07/12/26 |
+| Formulaire de création avec validation côté serveur | [wip] | ETU 1 | 07/12/26 | 
+| Modification | [x] | ETU 1 | 07/12/26 |
+| Suppression avec confirmation | [X] | ETU 1 | 07/12/26 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
@@ -140,11 +143,11 @@ gestion de rôles
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [ ] | … | … |
-| Connexion avec mot de passe haché | [ ] | … | … |
-| Déconnexion | [ ] | … | … |
-| Protection des pages selon le rôle | [ ] | … | … |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Inscription | [x] | ETU 1 | 07/12/26 |
+| Connexion avec mot de passe haché | [X] | ETU 1 | 07/12/26 |
+| Déconnexion | [X] | ETU 1 | 07/12/26 |
+| Protection des pages selon le rôle | [X] | ETU 1 | 07/12/26 |
+| Contrôle des droits sur chaque route | [X] | ETU 1 | 07/12/26 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
