@@ -47,6 +47,74 @@ class Orders {
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
+  public function paginateForUser(int $userId, array $filters = [], int $perPage = 10): array {
+    $perPage = max(1, $perPage);
+    $where = ['o.id_user = ?'];
+    $params = [$userId];
+
+    $search = isset($filters['search']) && is_scalar($filters['search'])
+      ? trim((string) $filters['search'])
+      : '';
+    if ($search !== '') {
+      $where[] = '(LOWER(c.name) LIKE LOWER(?) OR CAST(o.id AS TEXT) LIKE ?)';
+      $pattern = '%' . $search . '%';
+      $params[] = $pattern;
+      $params[] = $pattern;
+    }
+
+    $status = isset($filters['status']) && is_string($filters['status'])
+      ? $filters['status']
+      : '';
+    if (in_array($status, ['pending', 'paid', 'cancelled'], true)) {
+      $where[] = 'o.status = ?';
+      $params[] = $status;
+    }
+
+    $from = 'FROM orders o JOIN customer c ON c.id = o.id_customer';
+    $whereSql = ' WHERE ' . implode(' AND ', $where);
+
+    $count = $this->db->prepare('SELECT COUNT(*) ' . $from . $whereSql);
+    $count->execute($params);
+    $total = (int) $count->fetchColumn();
+
+    $pages = max(1, (int) ceil($total / $perPage));
+    $requestedPage = isset($filters['page']) && is_scalar($filters['page'])
+      ? filter_var($filters['page'], FILTER_VALIDATE_INT)
+      : 1;
+    $page = $requestedPage === false ? 1 : min(max(1, $requestedPage), $pages);
+
+    $sort = isset($filters['sort']) && is_string($filters['sort'])
+      ? $filters['sort']
+      : 'date_desc';
+    $orderBy = [
+      'date_desc' => 'o.date_order DESC, o.id DESC',
+      'date_asc' => 'o.date_order ASC, o.id ASC',
+      'total_desc' => 'total DESC, o.date_order DESC, o.id DESC',
+      'total_asc' => 'total ASC, o.date_order ASC, o.id ASC',
+    ][$sort] ?? 'o.date_order DESC, o.id DESC';
+
+    $stmt = $this->db->prepare(
+      'SELECT o.id, o.id_customer, o.id_user, o.date_order, o.status,
+              c.name AS customer_name,
+              COUNT(ol.id) AS line_count,
+              COALESCE(SUM(ol.quantity * ol.unit_price), 0) AS total
+       ' . $from . '
+       LEFT JOIN order_line ol ON ol.id_order = o.id' . $whereSql . '
+       GROUP BY o.id
+       ORDER BY ' . $orderBy . '
+       LIMIT ? OFFSET ?'
+    );
+    $stmt->execute(array_merge($params, [$perPage, ($page - 1) * $perPage]));
+
+    return [
+      'items' => $stmt->fetchAll(PDO::FETCH_ASSOC),
+      'total' => $total,
+      'page' => $page,
+      'pages' => $pages,
+      'perPage' => $perPage,
+    ];
+  }
+
   public function findDetailsForUser(int $id, int $userId): ?array {
     $stmt = $this->db->prepare(
       'SELECT o.id, o.id_customer, o.id_user, o.date_order, o.status,
