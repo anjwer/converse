@@ -25,6 +25,17 @@ class Product {
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
+  public function findOrderVariants(): array {
+    $stmt = $this->db->query(
+      'SELECT p.id, p.size, p.price, m.label AS model_name, co.label AS color_name
+       FROM product p
+       JOIN model m ON m.id = p.id_model
+       JOIN color co ON co.id = p.id_color
+       ORDER BY m.label, p.size, co.label'
+    );
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+
   public function findById(int $id) {
     $stmt = $this->db->prepare('SELECT * FROM product WHERE id = ?');
     $stmt->execute([$id]);

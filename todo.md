@@ -163,35 +163,40 @@ gestion de rôles
 
 ### Niveau 2
 - [ ] Commande
-  - [ ] Liste
+  - [x] Liste des commandes de l'employé connecté
     - [ ] Tri
     - [ ] Recherche
     - [ ] Filtre
     - [ ] Pagination
-  - [ ] Détail
-  - [ ] Formulaire (ajout / modification avec lignes de commande)
+  - [x] Détail en lecture seule
+  - [x] Formulaire d'ajout avec lignes de commande
+  - [x] Formulaire de modification des commandes
   - [ ] Suppression
 
 #### Étape 2 : Commandes et lignes de commande
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | … | … |
-| Création d'une commande avec plusieurs lignes | [ ] | … | … |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | ETU 1 | 08/12/26 |
+| Création d'une commande avec plusieurs lignes | [x] | ETU 1 | 08/12/26 |
+| Prix unitaire copié dans la ligne (`unit_price`) | [x] | ETU 1 | 08/12/26 |
+| Total de la commande recalculé à chaque modification des lignes | [x] | ETU 1 | 08/12/26 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | ETU 1 | 08/12/26 |
+| Liste et détail d'une commande avec le client et les lignes | [x] | ETU 1 | 08/12/26 |
+| Un utilisateur ne modifie que ses propres commandes | [x] | ETU 1 | 08/12/26 |
+| Un utilisateur ne consulte que ses propres commandes | [x] | ETU 1 | 08/12/26 |
+| Annulation d'une commande par le gestionnaire | [ ] | ETU 1 | 08/12/26 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
-…
+Le total est la somme de `quantity × unit_price` pour toutes les lignes de commande.
+Lors de la création, `unit_price` est copié depuis le prix courant du produit.
+Le montant historique reste ainsi inchangé si le prix du produit évolue.
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
-…
+La commande de l'utilisateur 4 n'est pas retournée à l'utilisateur 3 (résultat `null`, donc 404).
+L'utilisateur 3 peut lire sa propre commande.
 
 
 ### Niveau 3
