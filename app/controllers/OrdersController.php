@@ -267,6 +267,38 @@ class OrdersController {
 		$this->app->redirect('/cart/' . $id);
 	}
 
+	public function updateStatus(int $id): void {
+		if (!Auth::verifyCsrf()) {
+			Auth::flash('error', 'Your session expired. Please try again.');
+			$this->app->redirect('/cart/' . $id);
+			return;
+		}
+
+		$newStatus = isset($_POST['status']) && is_scalar($_POST['status'])
+			? trim((string) $_POST['status'])
+			: '';
+
+		if (!in_array($newStatus, ['paid', 'cancelled'], true)) {
+			Auth::flash('error', 'Invalid status.');
+			$this->app->redirect('/cart/' . $id);
+			return;
+		}
+
+		$updated = (new Orders($this->app->db()))
+			->updateStatus($id, $this->userId(), $newStatus);
+
+		if (!$updated) {
+			Auth::flash('error', 'This order can no longer be updated.');
+			$this->app->redirect('/cart/' . $id);
+			return;
+		}
+
+		Auth::flash('success', $newStatus === 'paid'
+			? 'Order marked as paid.'
+			: 'Order cancelled.');
+		$this->app->redirect('/cart/' . $id);
+	}
+
 	public function show(int $id): void {
 		$details = (new Orders($this->app->db()))->findDetailsForUser($id, $this->userId());
 		if (!$details) {

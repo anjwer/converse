@@ -50,6 +50,19 @@ $statusLabels = [
                 <a href="/cart/<?= (int) $order['id'] ?>">Read</a>
                 <?php if ($order['status'] === 'pending'): ?>
                   · <a href="/cart/<?= (int) $order['id'] ?>/edit">Edit</a>
+                  ·
+                  <form class="inline-form" method="post" action="/cart/<?= (int) $order['id'] ?>/status">
+                    <input type="hidden" name="csrf" value="<?= $e(\app\helpers\Auth::csrfToken()) ?>">
+                    <input type="hidden" name="status" value="paid">
+                    <button type="submit" class="link-btn">Mark paid</button>
+                  </form>
+                  ·
+                  <form class="inline-form" method="post" action="/cart/<?= (int) $order['id'] ?>/status"
+                    data-confirm="Cancel this order?">
+                    <input type="hidden" name="csrf" value="<?= $e(\app\helpers\Auth::csrfToken()) ?>">
+                    <input type="hidden" name="status" value="cancelled">
+                    <button type="submit" class="link-btn link-btn--danger">Cancel</button>
+                  </form>
                 <?php endif; ?>
               </td>
             </tr>

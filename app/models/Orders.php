@@ -161,6 +161,20 @@ class Orders {
     }
   }
 
+  public function updateStatus(int $orderId, int $userId, string $newStatus): bool {
+      if (!in_array($newStatus, ['paid', 'cancelled'], true)) {
+          throw new \InvalidArgumentException('Invalid status transition.');
+      }
+
+      $stmt = $this->db->prepare(
+          "UPDATE orders SET status = ?
+          WHERE id = ? AND id_user = ? AND status = 'pending'"
+      );
+      $stmt->execute([$newStatus, $orderId, $userId]);
+
+      return $stmt->rowCount() === 1;
+  }
+
   // date_order est rempli automatiquement par la base (datetime('now'))
   public function create(): bool {
     $stmt = $this->db->prepare('INSERT INTO orders (id_customer, id_user, status) VALUES (?, ?, ?)');

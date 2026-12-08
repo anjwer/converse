@@ -6,6 +6,7 @@ $statusLabels = [
   'cancelled' => 'Cancelled',
 ];
 $orderDate = new DateTimeImmutable($order['date_order']);
+use app\helpers\Auth;
 ?>
 <main class="container page-block">
   <nav class="breadcrumb">
@@ -23,7 +24,20 @@ $orderDate = new DateTimeImmutable($order['date_order']);
     </div>
     <?php if ($order['status'] === 'pending'): ?>
       <div class="page-head__actions">
-        <a class="btn" href="/cart/<?= (int) $order['id'] ?>/edit">Edit order</a>
+        <a class="btn btn--outline" href="/cart/<?= (int) $order['id'] ?>/edit">Edit order</a>
+
+        <form class="inline-form" method="post" action="/cart/<?= (int) $order['id'] ?>/status">
+          <input type="hidden" name="csrf" value="<?= $e(Auth::csrfToken()) ?>">
+          <input type="hidden" name="status" value="paid">
+          <button type="submit" class="btn">Mark as paid</button>
+        </form>
+
+        <form class="inline-form" method="post" action="/cart/<?= (int) $order['id'] ?>/status"
+          data-confirm="Cancel this order? This cannot be undone.">
+          <input type="hidden" name="csrf" value="<?= $e(Auth::csrfToken()) ?>">
+          <input type="hidden" name="status" value="cancelled">
+          <button type="submit" class="btn btn--outline link-btn--danger">Cancel order</button>
+        </form>
       </div>
     <?php endif; ?>
   </div>
