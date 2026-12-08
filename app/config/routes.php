@@ -1,6 +1,7 @@
 <?php
 
 use app\controllers\ApiExampleController;
+use app\controllers\DashboardController;
 use app\controllers\HomeController;
 use app\controllers\ProductController;
 use app\middlewares\SecurityHeadersMiddleware;
@@ -52,6 +53,13 @@ $router->group('', function(Router $router) use ($app) {
 
 	$router->get('/cart', function() use ($app) {
 		(new HomeController($app))->panier();
+	});
+
+	$router->get('/dashboard', function() use ($app) {
+		(new DashboardController($app))->index();
+	});
+	$router->get('/dashboard/stats', function() use ($app) {
+		(new DashboardController($app))->stats();
 	});
 
 	$router->group('/products', function(Router $router) use ($app) {
