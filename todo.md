@@ -117,6 +117,38 @@ gestion de rôles
   - [ ] Formulaire (ajout / modification)
   - [ ] Suppression
 
+
+## Étape 6 : Première entité de bout en bout (clients)
+
+| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+|---|---|---|---|
+| Liste | [x] | ETU 1 | 07/12/26 |
+| Pagination | [ ] | ETU 1 | … |
+| Détail | [ ] | ETU 1 | … |
+| Page 404 pour un identifiant inexistant | [] |  |  |
+| Formulaire de création avec validation côté serveur | [ ] | … | … |
+| Modification | [ ] | … | … |
+| Suppression avec confirmation | [ ] | … | … |
+
+**Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
+
+…
+
+---
+
+## Étape 7 : Authentification et rôles
+
+| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+|---|---|---|---|
+| Inscription | [ ] | … | … |
+| Connexion avec mot de passe haché | [ ] | … | … |
+| Déconnexion | [ ] | … | … |
+| Protection des pages selon le rôle | [ ] | … | … |
+| Contrôle des droits sur chaque route | [ ] | … | … |
+
+**Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
+
+
 ### Niveau 2
 - [ ] Commande
   - [ ] Liste
