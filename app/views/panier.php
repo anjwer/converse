@@ -7,7 +7,7 @@
       <div class="cart-item" data-price="59.99">
   <div class="cart-item__img"><svg class="shoe-ph" style="color:#2b3a55" viewBox="0 0 240 150"><use href="#shoe"/></svg></div>
   <div>
-    <h3>Stride Classic Low</h3><p>Navy · Size 42</p>
+    <h3>Konversa Classic Low</h3><p>Navy · Size 42</p>
     <div class="qty"><button data-act="minus">−</button><span>1</span><button data-act="plus">+</button></div>
     <button class="remove">Remove</button>
   </div>
@@ -16,7 +16,7 @@
       <div class="cart-item" data-price="89.99">
   <div class="cart-item__img"><svg class="shoe-ph" style="color:#c0392b" viewBox="0 0 240 150"><use href="#shoe"/></svg></div>
   <div>
-    <h3>Stride Platform</h3><p>Red · Size 38</p>
+    <h3>Konversa Platform</h3><p>Red · Size 38</p>
     <div class="qty"><button data-act="minus">−</button><span>1</span><button data-act="plus">+</button></div>
     <button class="remove">Remove</button>
   </div>

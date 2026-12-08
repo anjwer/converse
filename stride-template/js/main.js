@@ -1,4 +1,4 @@
-// STRIDE — JS minimal (menu mobile, sélection taille/couleur, panier simple)
+// Konversa — JS minimal (menu mobile, sélection taille/couleur, panier simple)
 (function () {
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -50,7 +50,7 @@
   );
 
   /* --- Panier (compteur en localStorage) --- */
-  const KEY = "stride_cart_count";
+  const KEY = "Konversa_cart_count";
   const badge = $("#cart-count");
   const get = () => parseInt(localStorage.getItem(KEY) || "0", 10);
   const render = () => { if (badge) badge.textContent = get(); };

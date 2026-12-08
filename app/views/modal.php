@@ -17,7 +17,7 @@
     </symbol>
   </defs>
 </svg>
-<div class="promo-bar">Free shipping on orders over €60 · Free returns within 30 days</div>
+<!-- <div class="promo-bar">Free shipping on orders over €60 · Free returns within 30 days</div> -->
 
 <!-- header -->
 <?php include __DIR__. '/inc/header.php'; ?>
