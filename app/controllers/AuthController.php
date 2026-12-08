@@ -2,7 +2,10 @@
 
 namespace app\controllers;
 
+use app\helpers\Audit;
 use app\helpers\Auth;
+use app\helpers\Mailer;
+use app\models\PasswordReset;
 use app\models\Role;
 use app\models\User;
 use flight\Engine;
@@ -12,6 +15,10 @@ class AuthController {
 	// Statut d'un compte créé via /inscription.
 	// 1 = actif tout de suite ; 0 = en attente (un administrateur devra l'activer).
 	const REGISTER_ACTIVE = 1;
+
+	// Mot de passe oublié
+	const RESET_TTL_MINUTES = 60;  // durée de validité du lien
+	const RESET_MAX_PER_HOUR = 3; // demandes max par compte et par heure
 
 	protected Engine $app;
 
@@ -65,6 +72,10 @@ class AuthController {
 		}
 
 		if ($errors) {
+			if (isset($errors['global'])) {
+				Audit::log('auth.login_failed', null, null, 'email: ' . $email,
+					$user ? ['id' => (int) $user->id, 'name' => $user->name] : null);
+			}
 			$this->app->response()->status(422);
 			return $this->showLoginWithErrors($errors, ['email' => $email]);
 		}
@@ -75,6 +86,7 @@ class AuthController {
 			'email' => $user->email,
 			'role'  => $role->label,
 		]);
+		Audit::log('auth.login');
 		Auth::flash('success', 'Bienvenue ' . $user->name . ' !');
 		Auth::redirect(Auth::pullNext() ?? '/converse');
 	}
@@ -151,6 +163,7 @@ class AuthController {
 		$u->active   = self::REGISTER_ACTIVE;
 		$u->id_role  = $roleId;
 		$u->create();
+		Audit::log('auth.register', 'user', (int) $u->id, null, ['id' => (int) $u->id, 'name' => $u->name]);
 
 		Auth::flash('success', self::REGISTER_ACTIVE
 			? 'Compte créé. Vous pouvez vous connecter.'
@@ -164,6 +177,7 @@ class AuthController {
 		if (!Auth::verifyCsrf()) {
 			Auth::redirect('/converse');
 		}
+		Audit::log('auth.logout'); // avant logout() : la session contient encore l'utilisateur
 		Auth::logout();
 		Auth::flash('success', 'Vous êtes déconnecté.');
 		Auth::redirect('/connexion');
@@ -211,8 +225,200 @@ class AuthController {
 
 		$user->password = password_hash($new, PASSWORD_DEFAULT);
 		$user->update();
+		Audit::log('auth.password_change');
 		Auth::flash('success', 'Votre mot de passe a été modifié.');
 		Auth::redirect('/converse');
+	}
+
+
+	/* ---------------- Mot de passe oublié (par e-mail) ---------------- */
+
+	public function showForgot() {
+		if (Auth::check()) {
+			Auth::redirect('/mot-de-passe');
+		}
+		$this->view('auth/mot_de_passe_oublie', 'Mot de passe oublié', ['errors' => [], 'old' => []]);
+	}
+
+	public function sendReset() {
+		if (Auth::check()) {
+			Auth::redirect('/mot-de-passe');
+		}
+		if (!Auth::verifyCsrf()) {
+			Auth::flash('error', 'Session expirée, veuillez réessayer.');
+			Auth::redirect('/mot-de-passe-oublie');
+		}
+
+		$email = strtolower(trim((string) ($_POST['email'] ?? '')));
+		if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+			$this->app->response()->status(422);
+			return $this->view('auth/mot_de_passe_oublie', 'Mot de passe oublié', [
+				'errors' => ['email' => 'Saisissez une adresse e-mail valide.'],
+				'old'    => ['email' => $email],
+			]);
+		}
+
+		$this->issueResetLink($email);
+
+		// Même réponse que le compte existe ou non : on ne révèle pas qui est inscrit.
+		Auth::flash('success', "Si un compte correspond à cette adresse, un e-mail contenant un lien de réinitialisation vient d'être envoyé (valable " . self::RESET_TTL_MINUTES . ' minutes).');
+		Auth::redirect('/connexion');
+	}
+
+	public function showReset(string $token) {
+		if (Auth::check()) {
+			Auth::redirect('/mot-de-passe');
+		}
+		$this->noReferrer();
+
+		$valid = $this->findValidReset($token) !== null;
+		if (!$valid) {
+			$this->app->response()->status(400);
+		}
+		$this->view('auth/reinitialisation', 'Nouveau mot de passe', [
+			'token'  => $token,
+			'valid'  => $valid,
+			'errors' => [],
+		]);
+	}
+
+	public function resetPassword() {
+		if (Auth::check()) {
+			Auth::redirect('/mot-de-passe');
+		}
+		if (!Auth::verifyCsrf()) {
+			Auth::flash('error', 'Session expirée, veuillez réessayer.');
+			Auth::redirect('/mot-de-passe-oublie');
+		}
+		$this->noReferrer();
+
+		$token = (string) ($_POST['token'] ?? '');
+		$found = $this->findValidReset($token);
+		if (!$found) {
+			Auth::flash('error', 'Ce lien est invalide ou a expiré. Demandez-en un nouveau.');
+			Auth::redirect('/mot-de-passe-oublie');
+		}
+
+		$password  = (string) ($_POST['password'] ?? '');
+		$password2 = (string) ($_POST['password2'] ?? '');
+		$errors = [];
+		if (mb_strlen($password) < 8) {
+			$errors['password'] = '8 caractères minimum.';
+		}
+		if ($password !== $password2) {
+			$errors['password2'] = 'Les mots de passe ne correspondent pas.';
+		}
+		if ($errors) {
+			$this->app->response()->status(422);
+			return $this->view('auth/reinitialisation', 'Nouveau mot de passe', [
+				'token'  => $token,
+				'valid'  => true,
+				'errors' => $errors,
+			]);
+		}
+
+		$db = $this->app->db();
+		$user = $found['user'];
+		$resets = new PasswordReset($db);
+
+		$db->beginTransaction();
+		try {
+			$user->password = password_hash($password, PASSWORD_DEFAULT);
+			$user->update();
+			$resets->markUsed((int) $found['reset']['id']);
+			$resets->invalidateForUser((int) $user->id); // les autres liens en attente deviennent inutilisables
+			$db->commit();
+		} catch (\Throwable $e) {
+			$db->rollBack();
+			throw $e;
+		}
+
+		Audit::log('auth.password_reset', 'user', (int) $user->id, null, ['id' => (int) $user->id, 'name' => $user->name]);
+		Auth::flash('success', 'Mot de passe modifié. Vous pouvez vous connecter.');
+		Auth::redirect('/connexion');
+	}
+
+	/** Crée le jeton et envoie l'e-mail, si un compte actif existe. Ne révèle rien à l'appelant. */
+	private function issueResetLink(string $email): void {
+		$db = $this->app->db();
+		$user = (new User($db))->findByEmail($email);
+
+		if (!$user || (int) $user->active !== 1) {
+			Audit::log('auth.password_reset_request', null, null, 'no active account: ' . $email);
+			return;
+		}
+
+		$actor = ['id' => (int) $user->id, 'name' => $user->name];
+		$resets = new PasswordReset($db);
+		$resets->purgeOlderThan(date('Y-m-d H:i:s', time() - 7 * 86400));
+
+		// Limite : évite d'inonder la boîte mail d'un utilisateur
+		if ($resets->countSince((int) $user->id, date('Y-m-d H:i:s', time() - 3600)) >= self::RESET_MAX_PER_HOUR) {
+			Audit::log('auth.password_reset_throttled', 'user', (int) $user->id, null, $actor);
+			return;
+		}
+
+		$resets->invalidateForUser((int) $user->id); // un seul lien valide à la fois
+		$token = bin2hex(random_bytes(32));          // 256 bits ; seule son empreinte va en base
+		$resets->create(
+			(int) $user->id,
+			hash('sha256', $token),
+			date('Y-m-d H:i:s', time() + self::RESET_TTL_MINUTES * 60)
+		);
+
+		$link = $this->baseUrl() . '/reinitialisation/' . $token;
+		$body = "Bonjour " . $user->name . ",\n\n"
+			. "Vous avez demandé à réinitialiser votre mot de passe.\n"
+			. "Cliquez sur ce lien (valable " . self::RESET_TTL_MINUTES . " minutes, utilisable une seule fois) :\n\n"
+			. $link . "\n\n"
+			. "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message : votre mot de passe ne changera pas.\n";
+
+		try {
+			$sent = Mailer::send($this->app->get('mail') ?: [], $user->email, 'Réinitialisation de votre mot de passe', $body);
+		} catch (\Throwable $e) {
+			error_log('[mailer] ' . $e->getMessage());
+			$sent = false;
+		}
+
+		Audit::log($sent ? 'auth.password_reset_request' : 'auth.password_reset_mail_failed', 'user', (int) $user->id, null, $actor);
+	}
+
+	/** @return array{reset: array, user: User}|null */
+	private function findValidReset(string $token): ?array {
+		if (preg_match('/^[a-f0-9]{64}$/', $token) !== 1) {
+			return null;
+		}
+		$db = $this->app->db();
+		$reset = (new PasswordReset($db))->findValidByHash(hash('sha256', $token));
+		if (!$reset) {
+			return null;
+		}
+		$user = (new User($db))->findById((int) $reset['id_user']);
+		if (!$user || (int) $user->active !== 1) {
+			return null;
+		}
+		return ['reset' => $reset, 'user' => $user];
+	}
+
+	/** URL du site pour le lien envoyé par e-mail : config 'mail.base_url' si définie. */
+	private function baseUrl(): string {
+		$cfg = $this->app->get('mail') ?: [];
+		if (!empty($cfg['base_url'])) {
+			return rtrim((string) $cfg['base_url'], '/');
+		}
+		// Repli (développement) : l'en-tête Host vient du client, donc on le filtre.
+		// En production, renseignez 'base_url' pour ne pas dépendre de cet en-tête.
+		$host = (string) ($_SERVER['HTTP_HOST'] ?? '');
+		if (preg_match('/^[a-z0-9.\-]+(:\d+)?$/i', $host) !== 1) {
+			$host = 'localhost';
+		}
+		$https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+		return ($https ? 'https' : 'http') . '://' . $host;
+	}
+
+	/** Le jeton est dans l'URL : on empêche qu'il parte dans l'en-tête Referer. */
+	private function noReferrer(): void {
+		$this->app->response()->header('Referrer-Policy', 'no-referrer');
 	}
 
 	/* ---------------- Utilitaires ---------------- */

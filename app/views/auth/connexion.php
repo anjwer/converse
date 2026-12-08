@@ -31,6 +31,8 @@ $old = $old ?? [];
         <small class="error-msg"><?= H::e($errors['password'] ?? 'Saisissez votre mot de passe.') ?></small>
       </div>
 
+      <div class="form__row"><span></span><a href="/mot-de-passe-oublie" class="link-arrow">Mot de passe oublié ?</a></div>
+
       <button type="submit" class="btn btn--block">Se connecter</button>
     </form>
 

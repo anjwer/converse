@@ -123,6 +123,13 @@ $app->register(
 // Add more service registrations below as needed
 
 /**********************************************
+ *                  E-mail                    *
+ **********************************************/
+// Réglages d'envoi (clé 'mail' de config.php), lus par app/helpers/Mailer.php et AuthController.
+// Sans cette clé, le driver 'log' est utilisé : les e-mails sont écrits dans app/log/mail.log.
+$app->set('mail', $config['mail'] ?? []);
+
+/**********************************************
  *                 Session                    *
  **********************************************/
 // Nécessaire à l'authentification (voir app/helpers/Auth.php)
