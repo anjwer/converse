@@ -2,9 +2,10 @@
 
 namespace app\controllers;
 
+use app\helpers\Auth;
 use app\models\Customer;
 use flight\Engine;
-use RuntimeException;
+use PDOException;
 
 class CustomerController {
 
@@ -14,162 +15,142 @@ class CustomerController {
 		$this->app = $app;
 	}
 
+	/* ---------------- Lecture (employé + gestionnaire) ---------------- */
+
 	public function index() {
-		$page = isset($_GET['page']) && is_scalar($_GET['page']) ? (int) $_GET['page'] : 1;
-		$customers = (new Customer($this->app->db()))->paginate($page);
-
-		$this->app->render('modal', [
-			'title' => 'Customers — MyConverse',
-			'page' => 'customer/list',
-			'customers' => $customers,
-			'deleted' => isset($_GET['deleted']) && $_GET['deleted'] === '1',
-		]);
+		$customers = (new Customer($this->app->db()))->findAll();
+		$this->view('customer/index', 'Clients', compact('customers'));
 	}
 
-	public function show($id) {
-		$customer = (new Customer($this->app->db()))->findById((int) $id);
-		if (!$customer) {
-			$this->notFound();
-			return;
-		}
-
-		$this->renderDetail($customer);
+	public function show(int $id) {
+		$customer = $this->findOr404($id);
+		$this->view('customer/show', $customer->name, compact('customer'));
 	}
 
-	public function createForm() {
-		$this->renderForm(['name' => '', 'contact' => '', 'email' => ''], [], null);
-	}
+	/* ---------------- Écriture (employé) ---------------- */
 
-	public function editForm($id) {
-		$customer = (new Customer($this->app->db()))->findById((int) $id);
-		if (!$customer) {
-			$this->notFound();
-			return;
-		}
-
-		$this->renderForm([
-			'name' => $customer->name,
-			'contact' => $customer->contact ?? '',
-			'email' => $customer->email ?? '',
-		], [], (int) $id);
+	public function create() {
+		$this->form(null, [], []);
 	}
 
 	public function store() {
-		$this->saveCustomer(null);
-	}
-
-	public function update($id) {
-		$this->saveCustomer((int) $id);
-	}
-
-	public function delete($id) {
-		$customerModel = new Customer($this->app->db());
-		$customer = $customerModel->findById((int) $id);
-		if (!$customer) {
-			$this->notFound();
-			return;
-		}
-
-		$orderCount = $customerModel->countOrders((int) $id);
-		if ($orderCount > 0) {
-			$this->renderDetail($customer, 'This customer has orders and cannot be deleted.');
-			return;
-		}
-
-		$customer->id = (int) $id;
-		if (!$customer->delete()) {
-			throw new RuntimeException('Customer could not be deleted.');
-		}
-
-		$this->app->redirect('/customers?deleted=1');
-	}
-
-	private function saveCustomer(?int $customerId) {
-		$customerModel = new Customer($this->app->db());
-		$existing = $customerId === null ? null : $customerModel->findById($customerId);
-		if ($customerId !== null && !$existing) {
-			$this->notFound();
-			return;
-		}
-
-		$read = static fn($key) => isset($_POST[$key]) && is_scalar($_POST[$key])
-			? trim((string) $_POST[$key])
-			: '';
-		$values = [
-			'name' => $read('name'),
-			'contact' => $read('contact'),
-			'email' => $read('email'),
-		];
-		$email = $values['email'] === '' ? null : $values['email'];
-		$errors = [];
-
-		if ($values['name'] === '' || strlen($values['name']) > 100) {
-			$errors['name'] = 'Enter a name of 1 to 100 characters.';
-		}
-		if (strlen($values['contact']) > 100) {
-			$errors['contact'] = 'Contact details must be 100 characters or fewer.';
-		}
-		if ($email !== null && (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL))) {
-			$errors['email'] = 'Enter a valid email address.';
-		} elseif ($email !== null && $customerModel->emailExists($email, $customerId)) {
-			$errors['email'] = 'A customer with this email already exists.';
-		}
+		$this->checkCsrf('/clients/nouveau');
+		[$data, $errors] = $this->validate(null);
 
 		if ($errors) {
+			return $this->form(null, $errors, $data);
+		}
+
+		$c = new Customer($this->app->db());
+		$c->name    = $data['name'];
+		$c->contact = $data['contact'];
+		$c->email   = $data['email'];
+		$c->create();
+
+		Auth::flash('success', 'Client créé.');
+		Auth::redirect('/clients/' . $c->id);
+	}
+
+	public function edit(int $id) {
+		$customer = $this->findOr404($id);
+		$this->form($customer, [], [
+			'name'    => $customer->name,
+			'contact' => (string) $customer->contact,
+			'email'   => (string) $customer->email,
+		]);
+	}
+
+	public function update(int $id) {
+		$this->checkCsrf('/clients/' . $id . '/modifier');
+		$customer = $this->findOr404($id);
+		[$data, $errors] = $this->validate($customer);
+
+		if ($errors) {
+			return $this->form($customer, $errors, $data);
+		}
+
+		$customer->name    = $data['name'];
+		$customer->contact = $data['contact'];
+		$customer->email   = $data['email'];
+		$customer->update();
+
+		Auth::flash('success', 'Client modifié.');
+		Auth::redirect('/clients/' . $customer->id);
+	}
+
+	public function delete(int $id) {
+		$this->checkCsrf('/clients');
+		$customer = $this->findOr404($id);
+
+		try {
+			$customer->delete();
+			Auth::flash('success', 'Client supprimé.');
+		} catch (PDOException $e) {
+			Auth::flash('error', 'Impossible de supprimer ce client : il a des commandes.');
+		}
+		Auth::redirect('/clients');
+	}
+
+	/* ---------------- Utilitaires ---------------- */
+
+	private function findOr404(int $id): Customer {
+		$customer = (new Customer($this->app->db()))->findById($id);
+		if (!$customer) {
+			(new ErrorController($this->app))->show(404);
+		}
+		return $customer;
+	}
+
+	private function validate(?Customer $current): array {
+		$data = [
+			'name'    => trim((string) ($_POST['name'] ?? '')),
+			'contact' => trim((string) ($_POST['contact'] ?? '')),
+			'email'   => strtolower(trim((string) ($_POST['email'] ?? ''))),
+		];
+		$errors = [];
+
+		if ($data['name'] === '' || mb_strlen($data['name']) > 120) {
+			$errors['name'] = 'Le nom est requis (120 caractères maximum).';
+		}
+		if (mb_strlen($data['contact']) > 60) {
+			$errors['contact'] = '60 caractères maximum.';
+		}
+		if ($data['email'] !== '') {
+			if (filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false) {
+				$errors['email'] = 'Adresse e-mail invalide.';
+			} else {
+				$other = (new Customer($this->app->db()))->findByEmail($data['email']);
+				if ($other && (!$current || (int) $other->id !== (int) $current->id)) {
+					$errors['email'] = 'Un autre client utilise déjà cette adresse e-mail.';
+				}
+			}
+		}
+
+		// Colonnes facultatives : NULL plutôt que chaîne vide (l'e-mail est UNIQUE)
+		$data['contact'] = $data['contact'] === '' ? null : $data['contact'];
+		$data['email']   = $data['email'] === '' ? null : $data['email'];
+
+		return [$data, $errors];
+	}
+
+	private function form(?Customer $customer, array $errors, array $old) {
+		if ($errors) {
 			$this->app->response()->status(422);
-			$this->renderForm($values, $errors, $customerId);
-			return;
 		}
-
-		$customer = $existing ?: new Customer($this->app->db());
-		$customer->name = $values['name'];
-		$customer->contact = $values['contact'] !== '' ? $values['contact'] : null;
-		$customer->email = $email;
-		if ($customerId !== null) {
-			$customer->id = $customerId;
-			$saved = $customer->update();
-		} else {
-			$saved = $customer->create();
-		}
-
-		if (!$saved) {
-			throw new RuntimeException('Customer could not be saved.');
-		}
-
-		$this->app->redirect('/customers/' . $customer->id . '?saved=1');
+		$this->view('customer/form', $customer ? 'Modifier le client' : 'Nouveau client', compact('customer', 'errors', 'old'));
 	}
 
-	private function renderDetail($customer, ?string $error = null) {
-		$customerModel = new Customer($this->app->db());
-		$this->app->render('modal', [
-			'title' => $customer->name . ' — Customers',
-			'page' => 'customer/detail',
-			'customer' => $customer,
-			'orderCount' => $customerModel->countOrders((int) $customer->id),
-			'error' => $error,
-			'saved' => isset($_GET['saved']) && $_GET['saved'] === '1',
-		]);
+	private function checkCsrf(string $backTo): void {
+		if (!Auth::verifyCsrf()) {
+			Auth::flash('error', 'Session expirée, veuillez réessayer.');
+			Auth::redirect($backTo);
+		}
 	}
 
-	private function renderForm(array $values, array $errors, ?int $customerId) {
-		$title = $customerId === null ? 'Add customer' : 'Edit customer';
-		$this->app->render('modal', [
+	private function view(string $page, string $title, array $data = []) {
+		$this->app->render('modal', array_merge([
 			'title' => $title . ' — MyConverse',
-			'page' => 'customer/form',
-			'formTitle' => $title,
-			'submitLabel' => $customerId === null ? 'Create customer' : 'Save changes',
-			'action' => $customerId === null ? '/customers' : '/customers/' . $customerId,
-			'values' => $values,
-			'errors' => $errors,
-			'cancelUrl' => $customerId === null ? '/customers' : '/customers/' . $customerId,
-		]);
-	}
-
-	private function notFound() {
-		$this->app->response()->status(404);
-		$this->app->render('modal', [
-			'title' => 'Page not found — MyConverse',
-			'page' => 'page_error',
-		]);
+			'page'  => $page,
+		], $data));
 	}
 }

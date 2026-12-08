@@ -1,4 +1,9 @@
-
+<?php
+use app\helpers\Html as H;
+$code    = $code ?? 404;
+$heading = $heading ?? "Oups, cette page s'est perdue";
+$text    = $text ?? "La page que vous cherchez n'existe pas ou a été déplacée. Retournez à l'accueil ou parcourez nos produits.";
+?>
 <main class="error-page">
   <div class="container">
     <p class="error-page__code">404</p>
@@ -10,4 +15,3 @@
     </div>
   </div>
 </main>
-

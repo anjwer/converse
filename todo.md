@@ -89,24 +89,21 @@ gestion de rôles
 ## To-Do détaillée — N
 
 ### Niveau 1
-- [ ] Authentification
-  - [ ] Connexion
-  - [ ] Inscription
-  - [ ] Déconnexion
+- [x] Authentification
+  - [x] Connexion
+  - [x] Inscription
+  - [x] Déconnexion
   - [ ] Réinitialisation du mot de passe
-- [ ] Autorisation (contrôle d'accès aux pages)
-  - [ ] Actions réservées au visiteur
-  - [ ] Actions réservées à l'employé
-  - [ ] Actions réservées au gestionnaire
-  - [ ] Actions réservées à l'administrateur
-- [x] Gestion des clients
-  - [x] Liste
-  - [x] Pagination
-  - [x] Détail
-  - [x] Page 404 pour un identifiant inexistant
-  - [x] Formulaire de création avec validation côté serveur
-  - [x] Modification
-  - [x] Suppression avec confirmation
+- [x] Autorisation (contrôle d'accès aux pages)
+  - [x] Actions réservées au visiteur
+  - [x] Actions réservées à l'employé
+  - [x] Actions réservées au gestionnaire
+  - [x] Actions réservées à l'administrateur
+- [ ] Gestion des clients
+  - [ ] Liste
+  - [ ] Détail
+  - [ ] Formulaire (ajout / modification)
+  - [ ] Suppression
 
 ### Niveau 2
 - [ ] Commande

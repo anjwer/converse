@@ -51,6 +51,11 @@ class Customer {
     return $stmt->fetch();
   }
 
+  public function findByEmail(string $email) {
+    $stmt = $this->db->prepare('SELECT id, name, contact, email FROM customer WHERE email = ?');
+    $stmt->execute([$email]);
+    $stmt->setFetchMode(PDO::FETCH_CLASS, Customer::class, [$this->db]);
+    return $stmt->fetch();
   public function emailExists(string $email, ?int $exceptId = null): bool {
     $sql = 'SELECT COUNT(*) FROM customer WHERE LOWER(email) = LOWER(?)';
     $params = [$email];
