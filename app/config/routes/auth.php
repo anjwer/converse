@@ -26,6 +26,20 @@ $router->post('/inscription', function() use ($app) {
 	(new AuthController($app))->register();
 });
 
+// Mot de passe oublié (visiteurs) : demande du lien, puis choix du nouveau mot de passe
+$router->get('/mot-de-passe-oublie', function() use ($app) {
+	(new AuthController($app))->showForgot();
+});
+$router->post('/mot-de-passe-oublie', function() use ($app) {
+	(new AuthController($app))->sendReset();
+});
+$router->get('/reinitialisation/@token:[a-f0-9]{64}', function($token) use ($app) {
+	(new AuthController($app))->showReset($token);
+});
+$router->post('/reinitialisation', function() use ($app) {
+	(new AuthController($app))->resetPassword();
+});
+
 // Réservé aux utilisateurs connectés (tous rôles)
 $router->group('', function(Router $router) use ($app) {
 

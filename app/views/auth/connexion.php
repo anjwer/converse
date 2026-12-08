@@ -26,10 +26,12 @@ $old = $old ?? [];
         <label for="password">Mot de passe</label>
         <div class="pw">
           <input type="password" id="password" name="password" required autocomplete="current-password">
-          <button type="button" class="pw__toggle" aria-label="Afficher le mot de passe">Afficher</button>
+          <button type="button" class="pw__toggle" data-show="Afficher" data-hide="Masquer" aria-label="Afficher le mot de passe">Afficher</button>
         </div>
         <small class="error-msg"><?= H::e($errors['password'] ?? 'Saisissez votre mot de passe.') ?></small>
       </div>
+
+      <div class="form__row"><span></span><a href="/mot-de-passe-oublie" class="link-arrow">Mot de passe oublié ?</a></div>
 
       <button type="submit" class="btn btn--block">Se connecter</button>
     </form>

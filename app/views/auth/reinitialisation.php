@@ -1,0 +1,40 @@
+<?php
+use app\helpers\Auth;
+use app\helpers\Html as H;
+$errors = $errors ?? [];
+$valid = $valid ?? false;
+?>
+<main class="auth">
+  <div class="auth__box">
+    <h1>Nouveau mot de passe</h1>
+
+    <?php if (!$valid): ?>
+      <div class="flash flash--error">Ce lien est invalide ou a expiré. Les liens sont valables 60 minutes et ne servent qu'une seule fois.</div>
+      <a href="/mot-de-passe-oublie" class="btn btn--block">Demander un nouveau lien</a>
+    <?php else: ?>
+      <p class="auth__sub">Choisissez un nouveau mot de passe (8 caractères minimum).</p>
+
+      <form class="form" id="form-reset" method="post" action="/reinitialisation" data-validate novalidate>
+        <input type="hidden" name="csrf" value="<?= H::e(Auth::csrfToken()) ?>">
+        <input type="hidden" name="token" value="<?= H::e($token) ?>">
+
+        <div class="field <?= isset($errors['password']) ? 'invalid' : '' ?>">
+          <label for="password">Nouveau mot de passe</label>
+          <div class="pw">
+            <input type="password" id="password" name="password" required minlength="8" autocomplete="new-password">
+            <button type="button" class="pw__toggle" data-show="Afficher" data-hide="Masquer" aria-label="Afficher le mot de passe">Afficher</button>
+          </div>
+          <small class="error-msg"><?= H::e($errors['password'] ?? '8 caractères minimum.') ?></small>
+        </div>
+
+        <div class="field <?= isset($errors['password2']) ? 'invalid' : '' ?>">
+          <label for="password2">Confirmer le mot de passe</label>
+          <input type="password" id="password2" name="password2" data-match="#password" required autocomplete="new-password">
+          <small class="error-msg"><?= H::e($errors['password2'] ?? 'Les mots de passe ne correspondent pas.') ?></small>
+        </div>
+
+        <button type="submit" class="btn btn--block">Enregistrer le mot de passe</button>
+      </form>
+    <?php endif; ?>
+  </div>
+</main>

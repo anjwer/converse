@@ -204,13 +204,13 @@ L'utilisateur 3 peut lire sa propre commande.
 - [ ] Journal des actions
 
 ### Détails & Transverse
-- [ ] Navigation
-  - [ ] Menu personnalisé par rôle
-  - [ ] Page 404
-- [ ] Suppression
-  - [ ] Ajouter une confirmation avant suppression
-- [ ] Retour utilisateur
-  - [ ] Messages d'erreurs / succès
+- [x] Navigation
+  - [x] Menu personnalisé par rôle
+  - [x] Page 404
+- [x] Suppression
+  - [x] Ajouter une confirmation avant suppression
+- [x] Retour utilisateur
+  - [x] Messages d'erreurs / succès
 
 ---
 

@@ -1,9 +1,23 @@
-// STRIDE — validation des formulaires + confirmation avant suppression
-// (l'affichage/masquage du mot de passe reste géré par main.js)
+// Formulaires : afficher/masquer le mot de passe, validation, confirmation avant suppression.
+// Chargé par modal.php sur les pages auth/*, customer/form et les pages order/*.
 (function () {
-  // Formulaires marqués data-validate : on bloque l'envoi seulement si un champ est invalide.
+  // --- Bouton "Afficher / Masquer" du mot de passe (.pw > input + .pw__toggle) ---
+  document.querySelectorAll('.pw__toggle').forEach(function (btn) {
+    var showLabel = btn.dataset.show || btn.textContent.trim();
+    var hideLabel = btn.dataset.hide || 'Hide';
+    btn.addEventListener('click', function () {
+      var input = btn.parentElement.querySelector('input');
+      if (!input) return;
+      var reveal = input.type === 'password';
+      input.type = reveal ? 'text' : 'password';
+      btn.textContent = reveal ? hideLabel : showLabel;
+      btn.setAttribute('aria-pressed', reveal ? 'true' : 'false');
+    });
+  });
+
+  // --- Formulaires marques data-validate : on bloque l'envoi seulement si un champ est invalide.
   // Quand tout est valide, le formulaire part normalement (POST) vers le serveur,
-  // qui revalide de son côté.
+  // qui revalide de son cote.
   document.querySelectorAll('form[data-validate]').forEach(function (form) {
     form.addEventListener('submit', function (e) {
       var ok = true;
@@ -22,7 +36,7 @@
     });
   });
 
-  // <form data-confirm="Message ?"> : demande confirmation avant d'envoyer
+  // <form data-confirm="Message ?"> : demande confirmation avant d'envoyer 
   document.addEventListener('submit', function (e) {
     var msg = e.target.dataset && e.target.dataset.confirm;
     if (msg && !window.confirm(msg)) e.preventDefault();
