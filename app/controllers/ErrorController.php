@@ -22,7 +22,7 @@ class ErrorController {
 
 		ob_start();
 		$this->app->render('modal', [
-			'title'   => "Erreur $code — MyConverse",
+			'title'   => "Erreur $code — MyKonversa",
 			'page'    => 'page_error',
 			'code'    => $code,
 			'heading' => $heading,

@@ -94,6 +94,8 @@ gestion de rôles
 
 - [ ] Produit
   - [ ] ajouter colonne stock 
+  - [ ] rendre le chemin d'ajout inaccessible pour les visiteurs 
+  - [ ] séparation de produit et de modèle 
 - [ ] Tableau de bord
   - [ ] KPI : commandes du jour 
   - [ ] Chiffre d'affaire 

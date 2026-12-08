@@ -23,7 +23,7 @@ class ProductController {
 		$models = new ProductModel($db);
 
 		$this->app->render('modal', [
-			'title' => 'Products — MyConverse',
+			'title' => 'Products — MyKonversa',
 			'page' => 'product/list',
 			'catalog' => $product->filtrer($_GET),
 			'filters' => $_GET,
@@ -48,7 +48,7 @@ class ProductController {
 		}
 
 		$this->app->render('modal', [
-			'title' => $model['model_name'] . ' — MyConverse',
+			'title' => $model['model_name'] . ' — MyKonversa',
 			'page' => 'product/detail',
 			'product' => $model,
 			'variants' => $product->findVariantsByModel((int) $id),
@@ -163,7 +163,7 @@ class ProductController {
 		$cancelModelId = (int) ($values['id_model'] ?? 0);
 
 		$this->app->render('modal', [
-			'title' => $title . ' — MyConverse',
+			'title' => $title . ' — MyKonversa',
 			'page' => 'product/form',
 			'formTitle' => $title,
 			'submitLabel' => $productId === null ? 'Create product' : 'Save changes',
@@ -187,7 +187,7 @@ class ProductController {
 	private function notFound() {
 		$this->app->response()->status(404);
 		$this->app->render('modal', [
-			'title' => 'Page not found — MyConverse',
+			'title' => 'Page not found — MyKonversa',
 			'page' => 'page_error',
 		]);
 	}

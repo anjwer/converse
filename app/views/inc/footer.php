@@ -1,6 +1,6 @@
 <footer class="footer">
   <div class="container">
-    <div class="footer__grid">http://localhost:8000/products
+    <div class="footer__grid">
       <div>
         <div class="logo" style="color:#fff;font-size:22px">Konversa</div>
         <p style="max-width:280px;margin-top:12px">An e-commerce project made with ♡ .</p>

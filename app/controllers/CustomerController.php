@@ -150,7 +150,7 @@ class CustomerController {
 
 	private function view(string $page, string $title, array $data = []) {
 		$this->app->render('modal', array_merge([
-			'title' => $title . ' — MyConverse',
+			'title' => $title . ' — MyKonversa',
 			'page'  => $page,
 		], $data));
 	}
