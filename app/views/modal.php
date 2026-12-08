@@ -22,12 +22,18 @@
 <!-- header -->
 <?php include __DIR__. '/inc/header.php'; ?>
 
+<!-- messages flash (succès / erreur) -->
+<?php foreach (\app\helpers\Auth::pullFlash() as $flash): ?>
+  <div class="flash flash--<?= \app\helpers\Html::e($flash['type']) ?> flash--bar" role="alert"><?= \app\helpers\Html::e($flash['message']) ?></div>
+<?php endforeach; ?>
+
 <!-- main -->
 <?php include __DIR__. '/' . $page . '.php'; ?>
 
 <!-- footer -->
 <?php include __DIR__. '/inc/footer.php'; ?>
 
-<script src="/assets/js/main.js"></script>
+<script nonce="<?= \app\helpers\Html::e(Flight::get('csp_nonce')) ?>" src="/assets/js/main.js"></script>
+<script nonce="<?= \app\helpers\Html::e(Flight::get('csp_nonce')) ?>" src="/assets/js/forms.js"></script>
 </body>
 </html>

@@ -43,6 +43,7 @@ if (empty($app) === true) {
 
 // This autoloads your code in the app directory so you don't have to require_once everything
 // You'll need to namespace your classes with "app\folder\" to include them properly
+$ds = DIRECTORY_SEPARATOR;
 $app->path(__DIR__ . $ds . '..' . $ds . '..');
 
 // Core config variables
