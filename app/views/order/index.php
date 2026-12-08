@@ -5,6 +5,15 @@ $statusLabels = [
   'paid' => 'Paid',
   'cancelled' => 'Cancelled',
 ];
+$filterParams = [
+  'search' => $filters['search'],
+  'status' => $filters['status'],
+  'sort' => $filters['sort'],
+];
+$pageUrl = static fn(int $page): string => '/cart?' . http_build_query(array_merge($filterParams, ['page' => $page]));
+$hasFilters = $filters['search'] !== '' || $filters['status'] !== '';
+$firstResult = $orders['total'] === 0 ? 0 : (($orders['page'] - 1) * $orders['perPage']) + 1;
+$lastResult = min($orders['page'] * $orders['perPage'], $orders['total']);
 ?>
 <main class="container page-block">
   <nav class="breadcrumb"><a href="/converse">Home</a> / <span>Orders</span></nav>
@@ -17,8 +26,41 @@ $statusLabels = [
     <a class="btn" href="/cart/new">New cart</a>
   </div>
 
-  <?php if (!$orders): ?>
-    <p>You have not created any orders yet.</p>
+  <form class="dashboard-filters" method="get" action="/cart">
+    <div>
+      <label for="order-search">Search order or customer</label>
+      <input id="order-search" type="search" name="search" value="<?= $e($filters['search']) ?>">
+    </div>
+    <div>
+      <label for="order-status">Status</label>
+      <select id="order-status" name="status">
+        <option value="">All statuses</option>
+        <?php foreach ($statusLabels as $value => $label): ?>
+          <option value="<?= $e($value) ?>" <?= $filters['status'] === $value ? 'selected' : '' ?>>
+            <?= $e($label) ?>
+          </option>
+        <?php endforeach; ?>
+      </select>
+    </div>
+    <div>
+      <label for="order-sort">Sort by</label>
+      <select id="order-sort" name="sort">
+        <option value="date_desc" <?= $filters['sort'] === 'date_desc' ? 'selected' : '' ?>>Newest first</option>
+        <option value="date_asc" <?= $filters['sort'] === 'date_asc' ? 'selected' : '' ?>>Oldest first</option>
+        <option value="total_desc" <?= $filters['sort'] === 'total_desc' ? 'selected' : '' ?>>Highest total</option>
+        <option value="total_asc" <?= $filters['sort'] === 'total_asc' ? 'selected' : '' ?>>Lowest total</option>
+      </select>
+    </div>
+    <button class="btn" type="submit">Apply</button>
+    <a href="/cart">Clear</a>
+  </form>
+
+  <p class="catalog-status">
+    Showing <?= $firstResult ?>–<?= $lastResult ?> of <?= $orders['total'] ?> orders
+  </p>
+
+  <?php if (!$orders['items']): ?>
+    <p><?= $hasFilters ? 'No orders match these filters.' : 'You have not created any orders yet.' ?></p>
   <?php else: ?>
     <div class="table-wrap">
       <table class="table">
@@ -34,7 +76,7 @@ $statusLabels = [
           </tr>
         </thead>
         <tbody>
-          <?php foreach ($orders as $order): ?>
+          <?php foreach ($orders['items'] as $order): ?>
             <tr>
               <td>#<?= (int) $order['id'] ?></td>
               <td><?= $e((new DateTimeImmutable($order['date_order']))->format('d/m/Y H:i')) ?></td>
@@ -70,5 +112,23 @@ $statusLabels = [
         </tbody>
       </table>
     </div>
+  <?php endif; ?>
+
+  <?php if ($orders['pages'] > 1): ?>
+    <nav class="pagination" aria-label="Order pages">
+      <?php if ($orders['page'] > 1): ?>
+        <a href="<?= $e($pageUrl($orders['page'] - 1)) ?>" aria-label="Previous page">‹</a>
+      <?php endif; ?>
+      <?php for ($page = 1; $page <= $orders['pages']; $page++): ?>
+        <a href="<?= $e($pageUrl($page)) ?>"
+          class="<?= $page === $orders['page'] ? 'active' : '' ?>"
+          <?= $page === $orders['page'] ? 'aria-current="page"' : '' ?>>
+          <?= $page ?>
+        </a>
+      <?php endfor; ?>
+      <?php if ($orders['page'] < $orders['pages']): ?>
+        <a href="<?= $e($pageUrl($orders['page'] + 1)) ?>" aria-label="Next page">›</a>
+      <?php endif; ?>
+    </nav>
   <?php endif; ?>
 </main>

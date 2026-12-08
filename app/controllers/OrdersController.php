@@ -18,8 +18,38 @@ class OrdersController {
 	}
 
 	public function index(): void {
-		$orders = (new Orders($this->app->db()))->findForUser($this->userId());
-		$this->view('order/index', 'My orders', ['orders' => $orders]);
+		$search = isset($_GET['search']) && is_scalar($_GET['search'])
+			? trim((string) $_GET['search'])
+			: '';
+		$status = isset($_GET['status']) && is_scalar($_GET['status'])
+			? (string) $_GET['status']
+			: '';
+		if (!in_array($status, ['pending', 'paid', 'cancelled'], true)) {
+			$status = '';
+		}
+
+		$sort = isset($_GET['sort']) && is_scalar($_GET['sort'])
+			? (string) $_GET['sort']
+			: 'date_desc';
+		if (!in_array($sort, ['date_desc', 'date_asc', 'total_desc', 'total_asc'], true)) {
+			$sort = 'date_desc';
+		}
+
+		$page = isset($_GET['page']) && is_scalar($_GET['page'])
+			? filter_var($_GET['page'], FILTER_VALIDATE_INT)
+			: 1;
+		$filters = [
+			'search' => $search,
+			'status' => $status,
+			'sort' => $sort,
+			'page' => $page === false ? 1 : $page,
+		];
+
+		$orders = (new Orders($this->app->db()))->paginateForUser($this->userId(), $filters);
+		$this->view('order/index', 'My orders', [
+			'orders' => $orders,
+			'filters' => $filters,
+		]);
 	}
 
 	public function createForm(): void {

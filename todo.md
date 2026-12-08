@@ -164,10 +164,10 @@ gestion de rôles
 ### Niveau 2
 - [ ] Commande
   - [x] Liste des commandes de l'employé connecté
-    - [ ] Tri
-    - [ ] Recherche
-    - [ ] Filtre
-    - [ ] Pagination
+    - [x] Tri
+    - [x] Recherche
+    - [x] Filtre
+    - [x] Pagination
   - [x] Détail en lecture seule
   - [x] Formulaire d'ajout avec lignes de commande
   - [x] Formulaire de modification des commandes
