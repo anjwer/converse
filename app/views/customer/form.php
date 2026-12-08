@@ -1,44 +1,39 @@
 <?php
-$e = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
-$value = fn($key) => $e($values[$key] ?? '');
+use app\helpers\Auth;
+use app\helpers\Html as H;
+$errors = $errors ?? [];
+$old = $old ?? [];
+$isEdit = !empty($customer);
+$action = $isEdit ? '/clients/' . (int) $customer->id . '/modifier' : '/clients/nouveau';
 ?>
 <main class="auth">
   <div class="auth__box">
-    <h1><?= $e($formTitle) ?></h1>
-    <p class="auth__sub">Enter the customer's contact details.</p>
+    <h1><?= $isEdit ? 'Modifier le client' : 'Nouveau client' ?></h1>
 
-    <form class="form" method="post" action="<?= $e($action) ?>">
+    <form class="form" id="form-customer" method="post" action="<?= H::e($action) ?>" data-validate novalidate>
+      <input type="hidden" name="csrf" value="<?= H::e(Auth::csrfToken()) ?>">
+
       <div class="field <?= isset($errors['name']) ? 'invalid' : '' ?>">
-        <label for="customer-name">Name</label>
-        <input type="text" id="customer-name" name="name" maxlength="100"
-          value="<?= $value('name') ?>" required autocomplete="name">
-        <?php if (isset($errors['name'])): ?>
-          <small class="error-msg"><?= $e($errors['name']) ?></small>
-        <?php endif; ?>
-      </div>
-
-      <div class="field <?= isset($errors['email']) ? 'invalid' : '' ?>">
-        <label for="customer-email">Email address (optional)</label>
-        <input type="email" id="customer-email" name="email" maxlength="254"
-          value="<?= $value('email') ?>" autocomplete="email">
-        <?php if (isset($errors['email'])): ?>
-          <small class="error-msg"><?= $e($errors['email']) ?></small>
-        <?php endif; ?>
+        <label for="name">Nom</label>
+        <input type="text" id="name" name="name" value="<?= H::e($old['name'] ?? '') ?>" required maxlength="120">
+        <small class="error-msg"><?= H::e($errors['name'] ?? 'Le nom est requis.') ?></small>
       </div>
 
       <div class="field <?= isset($errors['contact']) ? 'invalid' : '' ?>">
-        <label for="customer-contact">Contact (optional)</label>
-        <input type="text" id="customer-contact" name="contact" maxlength="100"
-          value="<?= $value('contact') ?>" autocomplete="tel">
-        <?php if (isset($errors['contact'])): ?>
-          <small class="error-msg"><?= $e($errors['contact']) ?></small>
-        <?php endif; ?>
+        <label for="contact">Contact (téléphone)</label>
+        <input type="text" id="contact" name="contact" value="<?= H::e($old['contact'] ?? '') ?>" maxlength="60">
+        <small class="error-msg"><?= H::e($errors['contact'] ?? '60 caractères maximum.') ?></small>
       </div>
 
-      <div class="form__actions">
-        <button type="submit" class="btn"><?= $e($submitLabel) ?></button>
-        <a href="<?= $e($cancelUrl) ?>" class="btn btn--outline">Cancel</a>
+      <div class="field <?= isset($errors['email']) ? 'invalid' : '' ?>">
+        <label for="email">Adresse e-mail (facultatif)</label>
+        <input type="email" id="email" name="email" value="<?= H::e($old['email'] ?? '') ?>">
+        <small class="error-msg"><?= H::e($errors['email'] ?? 'Adresse e-mail invalide.') ?></small>
       </div>
+
+      <button type="submit" class="btn btn--block"><?= $isEdit ? 'Enregistrer' : 'Créer le client' ?></button>
     </form>
+
+    <p class="auth__foot"><a href="<?= $isEdit ? '/clients/' . (int) $customer->id : '/clients' ?>">Annuler</a></p>
   </div>
 </main>
