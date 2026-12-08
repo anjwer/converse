@@ -28,6 +28,13 @@ class Customer {
     return $stmt->fetch();
   }
 
+  public function findByEmail(string $email) {
+    $stmt = $this->db->prepare('SELECT id, name, contact, email FROM customer WHERE email = ?');
+    $stmt->execute([$email]);
+    $stmt->setFetchMode(PDO::FETCH_CLASS, Customer::class, [$this->db]);
+    return $stmt->fetch();
+  }
+
   public function create(): bool {
     $stmt = $this->db->prepare('INSERT INTO customer (name, contact, email) VALUES (?, ?, ?)');
     $ok = $stmt->execute([$this->name, $this->contact, $this->email]);

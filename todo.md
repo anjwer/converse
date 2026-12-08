@@ -89,16 +89,16 @@ gestion de rôles
 ## To-Do détaillée — N
 
 ### Niveau 1
-- [ ] Authentification
-  - [ ] Connexion
-  - [ ] Inscription
-  - [ ] Déconnexion
+- [x] Authentification
+  - [x] Connexion
+  - [x] Inscription
+  - [x] Déconnexion
   - [ ] Réinitialisation du mot de passe
-- [ ] Autorisation (contrôle d'accès aux pages)
-  - [ ] Actions réservées au visiteur
-  - [ ] Actions réservées à l'employé
-  - [ ] Actions réservées au gestionnaire
-  - [ ] Actions réservées à l'administrateur
+- [x] Autorisation (contrôle d'accès aux pages)
+  - [x] Actions réservées au visiteur
+  - [x] Actions réservées à l'employé
+  - [x] Actions réservées au gestionnaire
+  - [x] Actions réservées à l'administrateur
 - [ ] Gestion des clients
   - [ ] Liste
   - [ ] Détail
