@@ -2,7 +2,10 @@
 
 namespace app\controllers;
 
-use app\helpers\Auth;
+use app\helpers\Audit;
+use app\models\Color;
+use app\models\Category;
+use app\models\Model as ProductModel;
 use app\models\Product;
 use PDO;
 use PDOException;
@@ -214,6 +217,8 @@ class ProductController {
 			Auth::flash('error', 'Cannot delete this product because it is used in existing orders.');
 			$this->app->redirect('/products/' . $productId);
 		}
+		Audit::log($productId !== null ? 'product.update' : 'product.create', 'product', (int) $product->id);
+		$this->app->redirect('/products/model/' . $modelId);
 	}
 
 	private function renderForm(array $values, array $errors, ?int $productId): void {

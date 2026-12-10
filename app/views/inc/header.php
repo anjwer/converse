@@ -23,6 +23,9 @@ $headerCategories = Flight::db()
       <?php if (Auth::hasRole([Auth::ROLE_EMPLOYEE, Auth::ROLE_MANAGER])): ?>
         <a href="/clients">Customers</a>
       <?php endif; ?>
+      <?php if (Auth::hasRole([Auth::ROLE_ADMIN])): ?>
+        <a href="/journal">Journal</a>
+      <?php endif; ?>
     </nav>
     <div class="header__actions">
       <button class="icon-btn" aria-label="Search">⌕</button>

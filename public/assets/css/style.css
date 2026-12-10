@@ -415,6 +415,16 @@ button { font: inherit; cursor: pointer; }
 .cart-item__img .shoe-ph { width: 85%; }
 .cart-item h3 { margin: 0 0 4px; font-size: 16px; }
 .cart-item p { margin: 0; color: var(--muted); font-size: 14px; }
+.order-line-item { display: flex; justify-content: space-between; gap: 20px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.order-line-item h3 { margin: 0 0 4px; font-size: 16px; }
+.order-line-item p { margin: 4px 0; color: var(--muted); font-size: 14px; }
+.order-status { display: inline-block; padding: 4px 9px; border-radius: 999px; background: var(--soft); font-size: 12px; font-weight: 700; }
+.order-status--paid { color: #176b3a; background: #e7f5ec; }
+.order-status--cancelled { color: #9c2c2c; background: #fae9e9; }
+.order-form-lines { margin: 28px 0; }
+.order-form-line { display: grid; grid-template-columns: minmax(0, 1fr) 150px auto; gap: 16px; align-items: start; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.order-form-line .field { margin-bottom: 0; }
+.order-form-line > button { margin-top: 30px; }
 .qty { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius); margin-top: 12px; }
 .qty button { width: 36px; height: 36px; background: none; border: 0; font-size: 16px; }
 .qty span { width: 36px; display: grid; place-items: center; font-size: 14px; }
@@ -533,6 +543,8 @@ button { font: inherit; cursor: pointer; }
   .gallery__thumbs button { width: 64px; }
   .cart-item { grid-template-columns: 90px 1fr; }
   .cart-item > :last-child { grid-column: 2; }
+  .order-form-line { grid-template-columns: 1fr; gap: 8px; }
+  .order-form-line > button { margin-top: 0; justify-self: start; }
   .dashboard-filters { align-items: stretch; flex-direction: column; }
   .dashboard-filters input,
   .dashboard-filters select { width: 100%; }
