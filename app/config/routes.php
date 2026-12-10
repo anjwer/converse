@@ -90,7 +90,7 @@ $router->group('', function(Router $router) use ($app) {
 		$router->post('', function() use ($app) {
 			(new ProductController($app))->store();
 		});
-		$router->get('/model/@id:[0-9]+', function($id) use ($app) {
+		$router->get('/@id:[0-9]+', function($id) use ($app) {
 			(new ProductController($app))->show($id);
 		});
 		$router->get('/@id:[0-9]+/edit', function($id) use ($app) {
@@ -98,6 +98,57 @@ $router->group('', function(Router $router) use ($app) {
 		});
 		$router->post('/@id:[0-9]+', function($id) use ($app) {
 			(new ProductController($app))->update($id);
+		});
+		$router->post('/@id:[0-9]+/delete', function($id) use ($app) {
+			(new ProductController($app))->delete($id);
+		});
+	});
+
+	$router->group('/models', function(Router $router) use ($app) {
+		$router->get('', function() use ($app) {
+			(new ModelController($app))->index();
+		});
+		$router->get('/create', function() use ($app) {
+			(new ProductController($app))->createForm();
+		});
+		$router->post('', function() use ($app) {
+			(new ProductController($app))->store();
+		});
+		$router->get('/@id:[0-9]+', function($id) use ($app) {
+			(new ProductController($app))->show($id);
+		});
+		$router->get('/@id:[0-9]+/edit', function($id) use ($app) {
+			(new ProductController($app))->editForm($id);
+		});
+		$router->post('/@id:[0-9]+', function($id) use ($app) {
+			(new ProductController($app))->update($id);
+		});
+		$router->post('/@id:[0-9]+/delete', function($id) use ($app) {
+			(new ProductController($app))->delete($id);
+		});
+	});
+
+	$router->group('/profiles', function(Router $router) use ($app) {
+		$router->get('', function() use ($app) {
+			(new ModelController($app))->index();
+		});
+		$router->get('/create', function() use ($app) {
+			(new ProductController($app))->createForm();
+		});
+		$router->post('', function() use ($app) {
+			(new ProductController($app))->store();
+		});
+		$router->get('/@id:[0-9]+', function($id) use ($app) {
+			(new ProductController($app))->show($id);
+		});
+		$router->get('/@id:[0-9]+/edit', function($id) use ($app) {
+			(new ProductController($app))->editForm($id);
+		});
+		$router->post('/@id:[0-9]+', function($id) use ($app) {
+			(new ProductController($app))->update($id);
+		});
+		$router->post('/@id:[0-9]+/delete', function($id) use ($app) {
+			(new ProductController($app))->delete($id);
 		});
 	});
 

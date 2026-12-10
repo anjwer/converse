@@ -35,7 +35,7 @@ class DashboardController {
 
 		$stats = (new Orders($this->app->db()))->getDashboardStats($from, $to);
 		$this->app->render('modal', [
-			'title' => 'Dashboard — MyConverse',
+			'title' => 'Dashboard — MyKonversa',
 			'page' => 'dashboard/index',
 			'from' => $from,
 			'to' => $to,

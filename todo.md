@@ -94,11 +94,13 @@ gestion de rôles
 
 - [ ] Produit
   - [ ] ajouter colonne stock 
+  - [ ] rendre le chemin d'ajout inaccessible pour les visiteurs 
+  - [x] séparation de produit et de modèle 
 - [ ] Tableau de bord
-  - [ ] KPI : commandes du jour 
-  - [ ] Chiffre d'affaire 
+  - [x] KPI : commandes du jour 
+  - [x] Chiffre d'affaire 
   - [ ] Commandes en attente 
-  - [ ] Choix de la période 
+  - [x] Choix de la période 
 
 
 ### Niveau 3

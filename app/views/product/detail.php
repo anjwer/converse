@@ -1,18 +1,18 @@
 <?php
-$e = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
-$typeLabels = ['low' => 'Low-top', 'mid' => 'Mid-top', 'high' => 'High-top'];
-$image = $variants[0]['image_url'] ?? '';
+use app\helpers\Html as H;
+
+$image = $product['image_url'] ?? '';
 $hasImage = is_string($image) && str_starts_with($image, '/') && !str_starts_with($image, '//');
 ?>
 <main class="container">
   <nav class="breadcrumb">
-    <a href="/">Home</a> / <a href="/products">Products</a> / <span><?= $e($product['model_name']) ?></span>
+    <a href="/">Home</a> / <a href="/products">Products</a> / <span><?= H::e($product['model_name']) ?></span>
   </nav>
 
   <div class="pdp">
     <div class="gallery__main">
       <?php if ($hasImage): ?>
-        <img src="<?= $e($image) ?>" alt="<?= $e($product['model_name']) ?>"
+        <img src="<?= H::e($image) ?>" alt="<?= H::e($product['model_name']) ?>"
           style="width:100%;height:100%;object-fit:cover">
       <?php else: ?>
         <svg class="shoe-ph" viewBox="0 0 240 150" aria-hidden="true"><use href="#shoe"/></svg>
@@ -20,28 +20,23 @@ $hasImage = is_string($image) && str_starts_with($image, '/') && !str_starts_wit
     </div>
 
     <div class="pdp__info">
-      <h1><?= $e($product['model_name']) ?></h1>
+      <h1><?= H::e($product['model_name']) ?></h1>
       <p class="pdp__cat">
-        <?= $e($typeLabels[$product['top_type']] ?? $product['top_type']) ?> · <?= $e($product['category']) ?>
+        <?= H::e(TOP_TYPE_LABELS[$product['top_type']] ?? $product['top_type']) ?> · <?= H::e($product['category']) ?>
       </p>
-      <p class="pdp__price">From €<?= number_format((float) $product['min_price'], 2, '.', ',') ?></p>
-      <p><?= count($variants) ?> available variant<?= count($variants) === 1 ? '' : 's' ?>.</p>
-      <a href="/products/create?id_model=<?= (int) $product['model_id'] ?>" class="btn">Add a variant</a>
+      <p class="pdp__price">€<?= number_format((float) $product['price'], 2, '.', ',') ?></p>
+      <p>Color: <?= H::e($product['color']) ?></p>
+      <p>Size: <?= H::e($product['size']) ?></p>
+      <?php if ($product['description']): ?>
+        <p><?= H::e($product['description']) ?></p>
+      <?php endif; ?>
+
+      <div class="page-head__actions" style="margin-top: 1.5rem;">
+        <a href="/products/<?= (int) $product['id'] ?>/edit" class="btn btn--outline">Edit</a>
+        <form method="post" action="/products/<?= (int) $product['id'] ?>/delete" class="inline-form">
+          <button type="submit" class="btn btn--outline">Delete</button>
+        </form>
+      </div>
     </div>
   </div>
-
-  <section class="section variant-section">
-    <div class="section__head">
-      <h2 class="section__title">Available variants</h2>
-    </div>
-    <div class="variant-list">
-      <?php foreach ($variants as $variant): ?>
-        <div class="variant-row">
-          <span><?= $e($variant['color']) ?> · Size <?= $e($variant['size']) ?></span>
-          <span>€<?= number_format((float) $variant['price'], 2, '.', ',') ?></span>
-          <a href="/products/<?= (int) $variant['id'] ?>/edit">Edit</a>
-        </div>
-      <?php endforeach; ?>
-    </div>
-  </section>
 </main>

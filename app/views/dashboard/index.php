@@ -89,6 +89,4 @@ $initialStats = json_encode($stats, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG
       </ol>
     </section>
   </div>
-
-  <p class="dashboard-note">Each order is counted as a sale. Revenue is calculated from its order items.</p>
 </main>
