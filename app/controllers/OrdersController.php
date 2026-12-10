@@ -29,6 +29,9 @@ class OrdersController {
 			$status = '';
 		}
 
+		$dateFrom = $this->validatedDate($_GET['date_from'] ?? '');
+		$dateTo = $this->validatedDate($_GET['date_to'] ?? '');
+
 		$sort = isset($_GET['sort']) && is_scalar($_GET['sort'])
 			? (string) $_GET['sort']
 			: 'date_desc';
@@ -42,6 +45,8 @@ class OrdersController {
 		$filters = [
 			'search' => $search,
 			'status' => $status,
+			'date_from' => $dateFrom,
+			'date_to' => $dateTo,
 			'sort' => $sort,
 			'page' => $page === false ? 1 : $page,
 		];
@@ -51,6 +56,22 @@ class OrdersController {
 			'orders' => $orders,
 			'filters' => $filters,
 		]);
+	}
+
+	private function validatedDate($value): string {
+		if (!is_scalar($value)) {
+			return '';
+		}
+
+		$value = (string) $value;
+		$date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+		$errors = \DateTimeImmutable::getLastErrors();
+
+		return $date !== false
+			&& ($errors === false || ($errors['warning_count'] === 0 && $errors['error_count'] === 0))
+			&& $date->format('Y-m-d') === $value
+			? $value
+			: '';
 	}
 
 	public function createForm(): void {
