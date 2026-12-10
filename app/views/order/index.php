@@ -8,10 +8,13 @@ $statusLabels = [
 $filterParams = [
   'search' => $filters['search'],
   'status' => $filters['status'],
+  'date_from' => $filters['date_from'],
+  'date_to' => $filters['date_to'],
   'sort' => $filters['sort'],
 ];
 $pageUrl = static fn(int $page): string => '/cart?' . http_build_query(array_merge($filterParams, ['page' => $page]));
-$hasFilters = $filters['search'] !== '' || $filters['status'] !== '';
+$hasFilters = $filters['search'] !== '' || $filters['status'] !== ''
+  || $filters['date_from'] !== '' || $filters['date_to'] !== '';
 $firstResult = $orders['total'] === 0 ? 0 : (($orders['page'] - 1) * $orders['perPage']) + 1;
 $lastResult = min($orders['page'] * $orders['perPage'], $orders['total']);
 ?>
@@ -26,10 +29,19 @@ $lastResult = min($orders['page'] * $orders['perPage'], $orders['total']);
     <a class="btn" href="/cart/new">New cart</a>
   </div>
 
-  <form class="dashboard-filters" method="get" action="/cart">
+  <form id="order-filters" class="dashboard-filters" method="get" action="/cart">
     <div>
       <label for="order-search">Search order or customer</label>
-      <input id="order-search" type="search" name="search" value="<?= $e($filters['search']) ?>">
+      <input id="order-search" type="search" name="search" value="<?= $e($filters['search']) ?>"
+        autocomplete="off">
+    </div>
+    <div>
+      <label for="order-date-from">From</label>
+      <input id="order-date-from" type="date" name="date_from" value="<?= $e($filters['date_from']) ?>">
+    </div>
+    <div>
+      <label for="order-date-to">To</label>
+      <input id="order-date-to" type="date" name="date_to" value="<?= $e($filters['date_to']) ?>">
     </div>
     <div>
       <label for="order-status">Status</label>

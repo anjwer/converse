@@ -70,6 +70,16 @@ class Orders {
       $params[] = $status;
     }
 
+    foreach (['date_from' => '>=', 'date_to' => '<='] as $filter => $operator) {
+      $date = isset($filters[$filter]) && is_string($filters[$filter])
+        ? $filters[$filter]
+        : '';
+      if ($date !== '') {
+        $where[] = 'date(o.date_order) ' . $operator . ' ?';
+        $params[] = $date;
+      }
+    }
+
     $from = 'FROM orders o JOIN customer c ON c.id = o.id_customer';
     $whereSql = ' WHERE ' . implode(' AND ', $where);
 
