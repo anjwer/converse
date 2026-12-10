@@ -2,13 +2,13 @@
 use app\helpers\Auth;
 use app\helpers\Html as H;
 
-use app\models\Category;
-use app\models\Product;
 
 
 $authUser = Auth::user();
 
-$categories = (new Category(Flight::db()))->findAll();
+$headerCategories = Flight::db()
+  ->query('SELECT id, label FROM category ORDER BY label')
+  ->fetchAll(PDO::FETCH_ASSOC);
 
 ?>
 <header class="header">
@@ -16,26 +16,26 @@ $categories = (new Category(Flight::db()))->findAll();
     <button class="icon-btn menu-toggle" aria-label="Menu">☰</button>
     <a href="/" class="logo">Konversa</a>
     <nav class="nav">
-     <?php foreach ($categories as $cat): ?>
-        <a href="/produits?categorie=<?= $cat->id ?>"><?= $cat->label ?></a>
+     <?php foreach ($headerCategories as $category): ?>
+        <a href="/products?category=<?= (int) $category['id'] ?>"><?= H::e($category['label']) ?></a>
       <?php endforeach; ?>
 
       <?php if (Auth::hasRole([Auth::ROLE_EMPLOYEE, Auth::ROLE_MANAGER])): ?>
-        <a href="/clients">Clients</a>
+        <a href="/clients">Customers</a>
       <?php endif; ?>
     </nav>
     <div class="header__actions">
-      <button class="icon-btn" aria-label="Rechercher">⌕</button>
+      <button class="icon-btn" aria-label="Search">⌕</button>
       <?php if ($authUser): ?>
-        <a href="/mot-de-passe" class="header__user" title="Changer mon mot de passe"><?= H::e($authUser['name']) ?> · <?= H::e($authUser['role']) ?></a>
+        <a href="/mot-de-passe" class="header__user" title="Change password"><?= H::e($authUser['name']) ?> · <?= H::e($authUser['role']) ?></a>
         <form method="post" action="/deconnexion" class="inline-form">
           <input type="hidden" name="csrf" value="<?= H::e(Auth::csrfToken()) ?>">
-          <button type="submit" class="link-btn">Déconnexion</button>
+          <button type="submit" class="link-btn">Sign out</button>
         </form>
       <?php else: ?>
-        <a href="/connexion" class="icon-btn" aria-label="Connexion">☺</a>
+        <a href="/connexion" class="icon-btn" aria-label="Sign in">☺</a>
       <?php endif; ?>
-      <a href="/panier" class="icon-btn" aria-label="Panier">🛒<span class="badge" id="cart-count">0</span></a>
+      <a href="/panier" class="icon-btn" aria-label="Cart">🛒<span class="badge" id="cart-count">0</span></a>
     </div>
   </div>
 </header>

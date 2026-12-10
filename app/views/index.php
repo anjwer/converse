@@ -30,7 +30,7 @@ $e = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
  <section class="section section--soft">
   <div class="container">
     <div class="section__head">
-      <h2 class="section__title">Our products</h2>
+      <h2 class="section__title">Our models</h2>
       <a href="/products" class="link-arrow">See more</a>
     </div>
     <div class="product-grid">
