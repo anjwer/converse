@@ -8,6 +8,7 @@ $action = $isEdit ? '/clients/' . (int) $customer->id . '/modifier' : '/clients/
 ?>
 <main class="auth">
   <div class="auth__box">
+    <nav class="breadcrumb"><a href="/converse">Home</a> / <a href="/clients">Customers</a></nav>
     <h1><?= $isEdit ? 'Update customer' : 'New Customer' ?></h1>
 
     <form class="form" id="form-customer" method="post" action="<?= H::e($action) ?>">

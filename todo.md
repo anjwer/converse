@@ -168,10 +168,12 @@ gestion de rôles
     - [x] Recherche
     - [x] Filtre
     - [x] Pagination
+    - [ ] recherche textelle avec delai de declenchement 
   - [x] Détail en lecture seule
   - [x] Formulaire d'ajout avec lignes de commande
   - [x] Formulaire de modification des commandes
-  - [ ] Suppression
+  - [ ] Annulation (fa tsy suppression) par le gestionnaire
+    (ze commande tsy mbola payé ihany no afaka annuléna)
 
 #### Étape 2 : Commandes et lignes de commande
 
@@ -200,8 +202,8 @@ L'utilisateur 3 peut lire sa propre commande.
 
 
 ### Niveau 3
-- [ ] Mot de passe oublié par email
-- [ ] Journal des actions
+- [x] Mot de passe oublié par email
+- [x] Journal des actions
 
 ### Détails & Transverse
 - [x] Navigation
@@ -213,6 +215,65 @@ L'utilisateur 3 peut lire sa propre commande.
   - [x] Messages d'erreurs / succès
 
 ---
+
+### More todo
+À faire en premier (sécurité et cohérence, vite réglé)
+Protéger les routes : /dashboard (gestionnaire seul), /products/create, /products/@id/edit et les envois POST des produits (employé seul). 
+Masquer aussi « Add product » et « Edit » pour les autres rôles.
+seed.php : ajouter $ds = DIRECTORY_SEPARATOR; en tête et supprimer le fichier vide app/config....databasedatabase.sqlite.
+<!-- Formulaire client : finir la validation côté serveur et le format du contact (marqué « wip »). -->
+
+#### Étape 1 : Produits (A)
+Ajouter la colonne stock (avec CHECK (stock >= 0)) au schéma, au formulaire et à la liste.
+Suppression d'un produit : voir l'etape 5.
+
+#### Étape 2 : Commandes (N)
+Annulation d'une commande par le gestionnaire. Aujourd'hui seul le propriétaire peut annuler une commande en attente.
+Suppression d'une commande.
+
+#### Étape 3 : Tri, recherche, filtres (N et A)
+<!-- Délai de déclenchement sur la recherche, pour qu'elle parte à la frappe sans spammer le serveur. -->
+<!-- Filtre par date sur la liste des commandes. -->
+Test avec un grand nombre de lignes (nombre et temps) à noter dans le fichier.
+
+#### Étape 4 : Formulaires (N et A)
+Protection contre le double envoi (désactiver le bouton après le clic).
+
+#### Étape 5 : Suppression logique et définitive (A, en partie N)
+Ajouter deleted_at sur les entités concernées, remplir ce champ à la suppression normale, et faire ignorer les lignes supprimées par les listes et les recherches.
+Suppression définitive réservée à l'administrateur (c'est la Corbeille du todo, niveau 3 de A).
+Choisir et documenter la règle pour les données liées. Aujourd'hui, un client avec des commandes ne peut pas être supprimé.
+
+#### Étape 6 : Tableau de bord (A)
+Indicateurs « commandes du jour » et « commandes en attente ».
+Alerte baisse de ventes (dans votre todo de départ).
+Vérifier que les totaux sont identiques à ceux des listes. Le tableau de bord compte toutes les commandes, annulées comprises, alors que les listes sont filtrées par utilisateur.
+
+#### Étape 7 : Profil (A)
+Modifier son nom et son e-mail.
+N'accepter aucun champ « rôle » dans la requête, et noter le test dans le fichier.
+
+#### Étape 8 : Navigation et retours (N)
+<!-- Fil d'Ariane sur tous les détails et formulaires. Il manque sur le formulaire client. -->
+Message de succès ou d'erreur après chaque action. Il manque après la création ou la modification d'un produit.
+Indicateur de chargement après une action.
+Liste vide avec une consigne.
+Aucune trace technique visible.
+Test du retour arrière et du rafraîchissement sur les écrans principaux.
+
+#### Étape 9 : Design
+Charte d'une page (logo, couleurs, ton des messages), composants cohérents, contraste mesuré avec un outil, affichage sur téléphone.
+Test du parcours « prendre une commande » par une personne extérieure au binôme.
+
+#### Étape 10 : Jalon final
+Dépôt Git propre, README à jour, schema.sql et seed à jour (y compris level3.sql).
+Maquettes, charte et note de recherche (avec sources) dans le dépôt.
+Jouer le scénario de démonstration complet.
+Niveau 3 restant
+Corbeille (A) : voir l'étape 5.
+Historique (A) : le journal des actions (N) couvre déjà l'historique visible par l'administrateur. Vérifiez avec votre binôme si « Historique » est la même chose ou une autre fonction.
+À clarifier
+Pour l'administrateur, votre liste de rôles prévoit la liste et la fiche des comptes, le changement de droits et le CRUD profil. Aucun de ces points n'apparaît dans le todo, et l'administrateur n'a aujourd'hui que le journal.
 
 ## Conventions pour éviter les conflits Git
 - Séparer les routes par module (`routes/product.php`, `routes/dashboard.php`, `routes/auth.php`, `routes/order.php`, `routes/customer.php`).
