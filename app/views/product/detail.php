@@ -30,6 +30,13 @@ $hasImage = is_string($image) && str_starts_with($image, '/') && !str_starts_wit
       <?php if ($product['description']): ?>
         <p><?= H::e($product['description']) ?></p>
       <?php endif; ?>
+
+      <div class="page-head__actions" style="margin-top: 1.5rem;">
+        <a href="/products/<?= (int) $product['id'] ?>/edit" class="btn btn--outline">Edit</a>
+        <form method="post" action="/products/<?= (int) $product['id'] ?>/delete" class="inline-form">
+          <button type="submit" class="btn btn--outline">Delete</button>
+        </form>
+      </div>
     </div>
   </div>
 </main>

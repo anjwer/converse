@@ -77,6 +77,9 @@ $router->group('', function(Router $router) use ($app) {
 		$router->post('/@id:[0-9]+', function($id) use ($app) {
 			(new ProductController($app))->update($id);
 		});
+		$router->post('/@id:[0-9]+/delete', function($id) use ($app) {
+			(new ProductController($app))->delete($id);
+		});
 	});
 
 	$router->group('/models', function(Router $router) use ($app) {
@@ -98,6 +101,9 @@ $router->group('', function(Router $router) use ($app) {
 		$router->post('/@id:[0-9]+', function($id) use ($app) {
 			(new ProductController($app))->update($id);
 		});
+		$router->post('/@id:[0-9]+/delete', function($id) use ($app) {
+			(new ProductController($app))->delete($id);
+		});
 	});
 
 	$router->group('/profiles', function(Router $router) use ($app) {
@@ -118,6 +124,9 @@ $router->group('', function(Router $router) use ($app) {
 		});
 		$router->post('/@id:[0-9]+', function($id) use ($app) {
 			(new ProductController($app))->update($id);
+		});
+		$router->post('/@id:[0-9]+/delete', function($id) use ($app) {
+			(new ProductController($app))->delete($id);
 		});
 	});
 

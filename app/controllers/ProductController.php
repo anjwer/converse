@@ -2,8 +2,10 @@
 
 namespace app\controllers;
 
+use app\helpers\Auth;
 use app\models\Product;
 use PDO;
+use PDOException;
 
 class ProductController {
 
@@ -49,11 +51,7 @@ class ProductController {
         $product = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$product) {
-            $this->app->response()->status(404);
-            $this->app->render('modal', [
-                'title' => 'Page not found — MyKonversa',
-                'page' => 'page_error',
-            ]);
+            $this->notFound();
             return;
         }
 
@@ -164,10 +162,136 @@ class ProductController {
 		$this->saveProduct((int) $id);
 	}
 
-	private function saveProduct(?int $productId) {
+	private function saveProduct(?int $productId): void {
 		$db = $this->app->db();
 		$productModel = new Product($db);
-		$existing = $productId === null ? null : $productModel->findById($productId);
-    }
+
+		if ($productId !== null && !$productModel->findById($productId)) {
+			$this->notFound();
+			return;
+		}
+
+		[$values, $errors] = $this->validateProduct($db, $productModel, $productId);
+		if ($errors) {
+			$this->renderForm($values, $errors, $productId);
+			return;
+		}
+
+		$productModel->id_model    = (int) $values['id_model'];
+		$productModel->size        = (float) $values['size'];
+		$productModel->id_color    = (int) $values['id_color'];
+		$productModel->price       = (float) $values['price'];
+		$productModel->description = $values['description'] === '' ? null : $values['description'];
+		$productModel->image_url   = $values['image_url'] === '' ? null : $values['image_url'];
+
+		if ($productId === null) {
+			$productModel->create();
+			Auth::flash('success', 'Product created.');
+		} else {
+			$productModel->id = $productId;
+			$productModel->update();
+			Auth::flash('success', 'Product updated.');
+		}
+
+		$this->app->redirect('/products/' . $productModel->id);
+	}
+
+	public function delete($id): void {
+		$productId = (int) $id;
+		$productModel = new Product($this->app->db());
+
+		if (!$productModel->findById($productId)) {
+			$this->notFound();
+			return;
+		}
+
+		$productModel->id = $productId;
+		try {
+			$productModel->delete();
+			Auth::flash('success', 'Product deleted.');
+			$this->app->redirect('/products');
+		} catch (PDOException $e) {
+			Auth::flash('error', 'Cannot delete this product because it is used in existing orders.');
+			$this->app->redirect('/products/' . $productId);
+		}
+	}
+
+	private function renderForm(array $values, array $errors, ?int $productId): void {
+		if ($errors) {
+			$this->app->response()->status(422);
+		}
+
+		$db = $this->app->db();
+		$isEdit = $productId !== null;
+
+		$this->app->render('modal', [
+			'title' => ($isEdit ? 'Edit product' : 'Add product') . ' — MyKonversa',
+			'page' => 'product/form',
+			'formTitle' => $isEdit ? 'Edit product' : 'Add product',
+			'action' => $isEdit ? '/products/' . $productId : '/products',
+			'submitLabel' => $isEdit ? 'Save changes' : 'Create product',
+			'cancelUrl' => $isEdit ? '/products/' . $productId : '/products',
+			'values' => $values,
+			'errors' => $errors,
+			'models' => $db->query('SELECT id, label, top_type FROM model ORDER BY label')->fetchAll(PDO::FETCH_ASSOC),
+			'colors' => $db->query('SELECT id, label FROM color ORDER BY label')->fetchAll(PDO::FETCH_ASSOC),
+		]);
+	}
+
+	private function validateProduct(PDO $db, Product $productModel, ?int $productId): array {
+		$values = [
+			'id_model'    => trim((string) ($_POST['id_model'] ?? '')),
+			'size'        => trim((string) ($_POST['size'] ?? '')),
+			'id_color'    => trim((string) ($_POST['id_color'] ?? '')),
+			'price'       => trim((string) ($_POST['price'] ?? '')),
+			'description' => trim((string) ($_POST['description'] ?? '')),
+			'image_url'   => trim((string) ($_POST['image_url'] ?? '')),
+		];
+		$errors = [];
+
+		if ($values['id_model'] === '' || !ctype_digit($values['id_model']) || !$this->recordExists($db, 'model', (int) $values['id_model'])) {
+			$errors['id_model'] = 'Please select a valid model.';
+		}
+
+		if ($values['size'] === '' || !is_numeric($values['size']) || (float) $values['size'] < 0.5 || (float) $values['size'] > 100) {
+			$errors['size'] = 'Size must be between 0.5 and 100.';
+		}
+
+		if ($values['id_color'] === '' || !ctype_digit($values['id_color']) || !$this->recordExists($db, 'color', (int) $values['id_color'])) {
+			$errors['id_color'] = 'Please select a valid color.';
+		}
+
+		if ($values['price'] === '' || !is_numeric($values['price']) || (float) $values['price'] < 0 || (float) $values['price'] > 100000) {
+			$errors['price'] = 'Price must be between 0 and 100,000.';
+		}
+
+		if (mb_strlen($values['description']) > 2000) {
+			$errors['description'] = 'Description must be 2000 characters or fewer.';
+		}
+
+		if ($values['image_url'] !== '') {
+			if (mb_strlen($values['image_url']) > 2048) {
+				$errors['image_url'] = 'Image path must be 2048 characters or fewer.';
+			} elseif (!str_starts_with($values['image_url'], '/') || str_starts_with($values['image_url'], '//')) {
+				$errors['image_url'] = 'Image path must start with "/" (e.g. /assets/image/product.jpg).';
+			}
+		}
+
+		if (!isset($errors['id_model'], $errors['size'], $errors['id_color'])
+			&& $productModel->variantExists((int) $values['id_model'], (float) $values['size'], (int) $values['id_color'], $productId)) {
+			$errors['variant'] = 'A product with this model, size, and color already exists.';
+		}
+
+		return [$values, $errors];
+	}
+
+	private function recordExists(PDO $db, string $table, int $id): bool {
+		if ($id <= 0) {
+			return false;
+		}
+		$stmt = $db->prepare("SELECT 1 FROM {$table} WHERE id = ? LIMIT 1");
+		$stmt->execute([$id]);
+		return (bool) $stmt->fetchColumn();
+	}
 
 }
