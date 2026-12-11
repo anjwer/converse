@@ -10,7 +10,7 @@ CREATE TABLE user (
     name TEXT NOT NULL,
     active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)),
     id_role INTEGER NOT NULL,
-    deleted_at TEXT NOT NULL DEFAULT (datetime('now')),
+    deleted_at TEXT DEFAULT NULL,
     FOREIGN KEY (id_role) REFERENCES role(id)
 );
 
@@ -19,13 +19,13 @@ CREATE TABLE customer (
     name TEXT NOT NULL,
     contact TEXT,
     email TEXT UNIQUE,
-    deleted_at TEXT NOT NULL DEFAULT (datetime('now'))
+    deleted_at TEXT DEFAULT NULL
 );
 
 CREATE TABLE category (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     label TEXT NOT NULL UNIQUE,
-    deleted_at TEXT NOT NULL DEFAULT (datetime('now'))
+    deleted_at TEXT DEFAULT NULL
 );
 
 CREATE TABLE color (
@@ -38,7 +38,7 @@ CREATE TABLE model (
     label TEXT NOT NULL,
     top_type TEXT NOT NULL CHECK (top_type IN ('low', 'mid', 'high')),
     id_category INTEGER NOT NULL,
-    deleted_at TEXT NOT NULL DEFAULT (datetime('now')),
+    deleted_at TEXT DEFAULT NULL,
     FOREIGN KEY (id_category) REFERENCES category(id)
 );
 
@@ -51,7 +51,7 @@ CREATE TABLE product (
     price REAL NOT NULL CHECK (price >= 0),
     image_url TEXT,
     stock integer CHECK (stock >= 0),
-    deleted_at TEXT NOT NULL DEFAULT (datetime('now')),
+    deleted_at TEXT DEFAULT NULL,
     UNIQUE (id_model, size, id_color),
     FOREIGN KEY (id_model) REFERENCES model(id),
     FOREIGN KEY (id_color) REFERENCES color(id)
@@ -62,7 +62,7 @@ CREATE TABLE orders (
     id_customer INTEGER NOT NULL,
     id_user INTEGER NOT NULL,
     date_order TEXT NOT NULL DEFAULT (datetime('now')),
-    deleted_at TEXT NOT NULL DEFAULT (datetime('now')),
+    deleted_at TEXT DEFAULT NULL,
     status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'validated', 'delivered', 'cancelled')),
     FOREIGN KEY (id_customer) REFERENCES customer(id),
     FOREIGN KEY (id_user) REFERENCES user(id)

@@ -145,7 +145,7 @@ Le tri est choisi dans une table de correspondance (jamais recopié dans le SQL)
 
 **Règle choisie pour les données liées et justification :**
 
-À définir. État actuel : la suppression d'un client est refusée (message d'erreur) s'il a des commandes, grâce à la clé étrangère `orders.id_customer` ; la suppression des lignes d'une commande est en cascade (`ON DELETE CASCADE`). Aucune suppression logique n'est en place pour l'instant.
+La suppression normale remplit `deleted_at` et conserve les lignes liées : les commandes et lignes de commande ne sont pas supprimées en cascade lors de l'archivage d'un client ou d'un produit. Les suppressions physiques directes des entités métier ne sont pas exposées par les actions normales ; les clés étrangères bloquent l'effacement physique d'un client, produit ou utilisateur encore référencé. Les lignes de commande restent en cascade uniquement lors de la suppression physique de leur commande (`ON DELETE CASCADE`).
 
 
 ---

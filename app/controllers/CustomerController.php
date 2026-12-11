@@ -6,7 +6,6 @@ use app\helpers\Audit;
 use app\helpers\Auth;
 use app\models\Customer;
 use flight\Engine;
-use PDOException;
 
 class CustomerController {
 
@@ -86,13 +85,9 @@ class CustomerController {
 		$this->checkCsrf('/clients');
 		$customer = $this->findOr404($id);
 
-		try {
-			$customer->delete();
-			Audit::log('customer.delete', 'customer', $id, $customer->name);
-			Auth::flash('success', 'Client supprimé.');
-		} catch (PDOException $e) {
-			Auth::flash('error', 'Impossible de supprimer ce client : il a des commandes.');
-		}
+		$customer->delete();
+		Audit::log('customer.delete', 'customer', $id, $customer->name);
+		Auth::flash('success', 'Client déplacé dans la corbeille.');
 		Auth::redirect('/clients');
 	}
 

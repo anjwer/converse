@@ -12,19 +12,20 @@ class Orders {
   public $id_user;
   public $date_order;
   public $status;
+  public $deleted_at;
 
   public function __construct($db) {
     $this->db = $db;
   }
 
   public function findAll(): array {
-    $stmt = $this->db->query('SELECT id, id_customer, id_user, date_order, status FROM orders ORDER BY date_order DESC');
+    $stmt = $this->db->query('SELECT id, id_customer, id_user, date_order, status, deleted_at FROM orders WHERE deleted_at IS NULL ORDER BY date_order DESC');
     $stmt->setFetchMode(PDO::FETCH_CLASS, Orders::class, [$this->db]);
     return $stmt->fetchAll();
   }
 
   public function findById(int $id) {
-    $stmt = $this->db->prepare('SELECT id, id_customer, id_user, date_order, status FROM orders WHERE id = ?');
+    $stmt = $this->db->prepare('SELECT id, id_customer, id_user, date_order, status, deleted_at FROM orders WHERE id = ? AND deleted_at IS NULL');
     $stmt->execute([$id]);
     $stmt->setFetchMode(PDO::FETCH_CLASS, Orders::class, [$this->db]);
     return $stmt->fetch();
@@ -39,7 +40,7 @@ class Orders {
        FROM orders o
        JOIN customer c ON c.id = o.id_customer
        LEFT JOIN order_line ol ON ol.id_order = o.id
-       WHERE o.id_user = ?
+       WHERE o.id_user = ? AND o.deleted_at IS NULL AND c.deleted_at IS NULL
        GROUP BY o.id
        ORDER BY o.date_order DESC, o.id DESC'
     );
@@ -49,7 +50,7 @@ class Orders {
 
   public function paginateForUser(int $userId, array $filters = [], int $perPage = 10): array {
     $perPage = max(1, $perPage);
-    $where = ['o.id_user = ?'];
+    $where = ['o.id_user = ?', 'o.deleted_at IS NULL', 'c.deleted_at IS NULL'];
     $params = [$userId];
 
     $search = isset($filters['search']) && is_scalar($filters['search'])
@@ -134,7 +135,7 @@ class Orders {
        FROM orders o
        JOIN customer c ON c.id = o.id_customer
        LEFT JOIN order_line ol ON ol.id_order = o.id
-       WHERE o.id = ? AND o.id_user = ?
+       WHERE o.id = ? AND o.id_user = ? AND o.deleted_at IS NULL AND c.deleted_at IS NULL
        GROUP BY o.id'
     );
     $stmt->execute([$id, $userId]);
@@ -176,7 +177,7 @@ class Orders {
 
       $line = $this->db->prepare(
         'INSERT INTO order_line (id_order, id_product, quantity, unit_price)
-         SELECT ?, id, ?, price FROM product WHERE id = ?'
+         SELECT ?, id, ?, price FROM product WHERE id = ? AND deleted_at IS NULL'
       );
       $decrementStock = $this->db->prepare(
         'UPDATE product SET stock = COALESCE(stock, 0) - CAST(? AS INTEGER) WHERE id = ? AND COALESCE(stock, 0) >= CAST(? AS INTEGER)'
@@ -218,7 +219,7 @@ class Orders {
     $this->db->beginTransaction();
 
     try {
-      $check = $this->db->prepare('SELECT status FROM orders WHERE id = ? AND id_user = ?');
+      $check = $this->db->prepare('SELECT status FROM orders WHERE id = ? AND id_user = ? AND deleted_at IS NULL');
       $check->execute([$orderId, $userId]);
       $order = $check->fetch(PDO::FETCH_ASSOC);
       if (!$order || $order['status'] !== 'draft') {
@@ -248,7 +249,7 @@ class Orders {
 
       $insertLine = $this->db->prepare(
         'INSERT INTO order_line (id_order, id_product, quantity, unit_price)
-         SELECT ?, id, ?, price FROM product WHERE id = ?'
+         SELECT ?, id, ?, price FROM product WHERE id = ? AND deleted_at IS NULL'
       );
       $decrementStock = $this->db->prepare(
         'UPDATE product SET stock = COALESCE(stock, 0) - CAST(? AS INTEGER) WHERE id = ? AND COALESCE(stock, 0) >= CAST(? AS INTEGER)'
@@ -289,7 +290,7 @@ class Orders {
       try {
           $stmt = $this->db->prepare(
               "UPDATE orders SET status = ?
-              WHERE id = ? AND id_user = ? AND status = 'draft'"
+              WHERE id = ? AND id_user = ? AND status = 'draft' AND deleted_at IS NULL"
           );
           $stmt->execute([$newStatus, $orderId, $userId]);
 
@@ -336,7 +337,7 @@ class Orders {
   }
 
   public function delete(): bool {
-    $stmt = $this->db->prepare('DELETE FROM orders WHERE id = ?');
+    $stmt = $this->db->prepare("UPDATE orders SET deleted_at = datetime('now') WHERE id = ? AND deleted_at IS NULL");
     return $stmt->execute([$this->id]);
   }
 
@@ -346,7 +347,7 @@ class Orders {
     }
 
     $statusStmt = $this->db->prepare(
-      'SELECT COUNT(*) FROM orders WHERE status = ? AND date(date_order) BETWEEN ? AND ?'
+      'SELECT COUNT(*) FROM orders WHERE deleted_at IS NULL AND status = ? AND date(date_order) BETWEEN ? AND ?'
     );
     $statusStmt->execute([$status, $from, $to]);
     $statusOrders = (int) $statusStmt->fetchColumn();
@@ -356,7 +357,7 @@ class Orders {
               COALESCE(SUM(ol.quantity), 0) AS units
        FROM orders o
        LEFT JOIN order_line ol ON ol.id_order = o.id
-       WHERE date(o.date_order) BETWEEN ? AND ?'
+       WHERE o.deleted_at IS NULL AND date(o.date_order) BETWEEN ? AND ?'
     );
     $summaryStmt->execute([$from, $to]);
     $summary = $summaryStmt->fetch(PDO::FETCH_ASSOC);
@@ -366,7 +367,7 @@ class Orders {
               COALESCE(SUM(ol.quantity * ol.unit_price), 0) AS revenue
        FROM orders o
        LEFT JOIN order_line ol ON ol.id_order = o.id
-       WHERE date(o.date_order) BETWEEN ? AND ?
+       WHERE o.deleted_at IS NULL AND date(o.date_order) BETWEEN ? AND ?
        GROUP BY date(o.date_order)
        ORDER BY date(o.date_order)'
     );
@@ -379,7 +380,7 @@ class Orders {
        JOIN order_line ol ON ol.id_order = o.id
        JOIN product p ON p.id = ol.id_product
        JOIN model m ON m.id = p.id_model
-       WHERE date(o.date_order) BETWEEN ? AND ?
+       WHERE o.deleted_at IS NULL AND p.deleted_at IS NULL AND m.deleted_at IS NULL AND date(o.date_order) BETWEEN ? AND ?
        GROUP BY m.id
        ORDER BY quantity DESC, m.label
        LIMIT 5'

@@ -11,19 +11,20 @@ class Model {
   public $label;
   public $top_type;
   public $id_category;
+  public $deleted_at;
 
   public function __construct($db) {
     $this->db = $db;
   }
 
   public function findAll(): array {
-    $stmt = $this->db->query('SELECT id, label, top_type, id_category FROM model ORDER BY label');
+    $stmt = $this->db->query('SELECT id, label, top_type, id_category, deleted_at FROM model WHERE deleted_at IS NULL ORDER BY label');
     $stmt->setFetchMode(PDO::FETCH_CLASS, Model::class, [$this->db]);
     return $stmt->fetchAll();
   }
 
   public function findById(int $id) {
-    $stmt = $this->db->prepare('SELECT id, label, top_type, id_category FROM model WHERE id = ?');
+    $stmt = $this->db->prepare('SELECT id, label, top_type, id_category, deleted_at FROM model WHERE id = ? AND deleted_at IS NULL');
     $stmt->execute([$id]);
     $stmt->setFetchMode(PDO::FETCH_CLASS, Model::class, [$this->db]);
     return $stmt->fetch();
@@ -42,7 +43,7 @@ class Model {
   }
 
   public function delete(): bool {
-    $stmt = $this->db->prepare('DELETE FROM model WHERE id = ?');
+    $stmt = $this->db->prepare("UPDATE model SET deleted_at = datetime('now') WHERE id = ? AND deleted_at IS NULL");
     return $stmt->execute([$this->id]);
   }
 }
