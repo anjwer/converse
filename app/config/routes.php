@@ -186,7 +186,6 @@ $router->group('', function(Router $router) use ($app) {
 	require __DIR__ . '/routes/auth.php';      // connexion, inscription, déconnexion, mot de passe
 	require __DIR__ . '/routes/customer.php';  // clients
 	require __DIR__ . '/routes/journal.php';   // journal des actions (administrateur)
-	require __DIR__ . '/routes/journal.php';   // journal des actions (administrateur)
 
 	// Pour les autres modules, même principe avec RoleMiddleware :
 	//   gestionnaire  : new RoleMiddleware($app, ['gestionnaire'])           ex. /dashboard
