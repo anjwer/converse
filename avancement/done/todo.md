@@ -72,6 +72,7 @@ Légende : [x] fait · [ ] à faire · [wip] en cours · (A) / (N) = responsable
 - [x] (N) Le rôle est gardé en session : un changement de droits ne s'applique qu'à la reconnexion (relire le rôle en base à chaque requête, ou le documenter)
 - [x] (N) Limiter les tentatives de connexion (non fait)
   - [x] seul celui qui a dépassé le nombre de tentative ne peut plus se connecter
+  - [ ] ajouter le nombre de tentatives restants
 - [ ] (N) Interface : **=> Langue = anglais partout!!** choisir une langue (anglais pour les produits/commandes/dashboard, français pour clients/connexion/journal) ; sera nécessaire pour l'étape "langue" 
 
 ---
@@ -179,11 +180,12 @@ Légende : [x] fait · [ ] à faire · [wip] en cours · (A) / (N) = responsable
   - [x] Détail en lecture seule
   - [x] Formulaire d'ajout avec lignes de commande
   - [x] Formulaire de modification des commandes
-  - [ ] Annulation (pas suppression) par le gestionnaire : seules les commandes `draft` (non payées) peuvent être annulées
-    - [ ] Décider d'abord comment le gestionnaire voit les commandes : aujourd'hui `/cart` est réservé à l'employé et chaque employé ne voit que les siennes
-      - [ ] le gestionnaire accède à la liste des commandes par un menu 
-    - [ ] Étendre `Orders::updateStatus` (aujourd'hui `WHERE id_user = ?`)
-  - [ ] Suppression d'une commande (logique, par l'administrateur ou le gestionnaire ?)
+  - [x] Annulation (pas suppression) par le gestionnaire : seules les commandes `draft` (non payées) peuvent être annulées
+    - [x] Le gestionnaire accède aux commandes de tous les employés par `/orders`, sans changer le `/cart` réservé à chaque employé
+      - [x] Accès à la liste depuis le menu du gestionnaire
+      - [ ] seul les commandes annuler peuvent etre supprimer
+    - [x] Étendre `Orders::updateStatus` (aujourd'hui `WHERE id_user = ?`)
+  - [x] Suppression logique d'une commande par le gestionnaire
   - [ ] Test avec un grand nombre de lignes : fait pour la liste (100 000 commandes : 90 à 160 ms) ; à recopier avec l'accord du binôme
 
 #### Étape 4 : Formulaires

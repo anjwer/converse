@@ -15,16 +15,39 @@ class Orders {
 
   public function __construct($db) {
     $this->db = $db;
+    $this->ensureDeletionTable();
+  }
+
+  private function ensureDeletionTable(): void {
+    $this->db->exec(
+      'CREATE TABLE IF NOT EXISTS order_deletion (
+        order_id INTEGER PRIMARY KEY,
+        deleted_by INTEGER,
+        deleted_at TEXT NOT NULL,
+        FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+        FOREIGN KEY (deleted_by) REFERENCES user(id) ON DELETE SET NULL
+      )'
+    );
   }
 
   public function findAll(): array {
-    $stmt = $this->db->query('SELECT id, id_customer, id_user, date_order, status FROM orders ORDER BY date_order DESC');
+    $stmt = $this->db->query(
+      'SELECT o.id, o.id_customer, o.id_user, o.date_order, o.status
+       FROM orders o
+       WHERE NOT EXISTS (SELECT 1 FROM order_deletion d WHERE d.order_id = o.id)
+       ORDER BY o.date_order DESC'
+    );
     $stmt->setFetchMode(PDO::FETCH_CLASS, Orders::class, [$this->db]);
     return $stmt->fetchAll();
   }
 
   public function findById(int $id) {
-    $stmt = $this->db->prepare('SELECT id, id_customer, id_user, date_order, status FROM orders WHERE id = ?');
+    $stmt = $this->db->prepare(
+      'SELECT o.id, o.id_customer, o.id_user, o.date_order, o.status
+       FROM orders o
+       WHERE o.id = ?
+         AND NOT EXISTS (SELECT 1 FROM order_deletion d WHERE d.order_id = o.id)'
+    );
     $stmt->execute([$id]);
     $stmt->setFetchMode(PDO::FETCH_CLASS, Orders::class, [$this->db]);
     return $stmt->fetch();
@@ -40,6 +63,7 @@ class Orders {
        JOIN customer c ON c.id = o.id_customer
        LEFT JOIN order_line ol ON ol.id_order = o.id
        WHERE o.id_user = ?
+         AND NOT EXISTS (SELECT 1 FROM order_deletion d WHERE d.order_id = o.id)
        GROUP BY o.id
        ORDER BY o.date_order DESC, o.id DESC'
     );
@@ -47,10 +71,14 @@ class Orders {
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
-  public function paginateForUser(int $userId, array $filters = [], int $perPage = 10): array {
+  public function paginate(?int $userId, array $filters = [], int $perPage = 10): array {
     $perPage = max(1, $perPage);
-    $where = ['o.id_user = ?'];
-    $params = [$userId];
+    $where = ['NOT EXISTS (SELECT 1 FROM order_deletion d WHERE d.order_id = o.id)'];
+    $params = [];
+    if ($userId !== null) {
+      $where[] = 'o.id_user = ?';
+      $params[] = $userId;
+    }
 
     $search = isset($filters['search']) && is_scalar($filters['search'])
       ? trim((string) $filters['search'])
@@ -80,7 +108,8 @@ class Orders {
       }
     }
 
-    $from = 'FROM orders o JOIN customer c ON c.id = o.id_customer';
+    $from = 'FROM orders o JOIN customer c ON c.id = o.id_customer
+             JOIN user u ON u.id = o.id_user';
     $whereSql = ' WHERE ' . implode(' AND ', $where);
 
     $count = $this->db->prepare('SELECT COUNT(*) ' . $from . $whereSql);
@@ -105,6 +134,7 @@ class Orders {
 
     $stmt = $this->db->prepare(
       'SELECT o.id, o.id_customer, o.id_user, o.date_order, o.status,
+              u.name AS employee_name,
               c.name AS customer_name,
               COUNT(ol.id) AS line_count,
               COALESCE(SUM(ol.quantity * ol.unit_price), 0) AS total
@@ -125,19 +155,24 @@ class Orders {
     ];
   }
 
-  public function findDetailsForUser(int $id, int $userId): ?array {
+  public function findDetails(int $id, ?int $userId): ?array {
+    $userFilter = $userId === null ? '' : 'AND o.id_user = ?';
+    $params = $userId === null ? [$id] : [$id, $userId];
     $stmt = $this->db->prepare(
       'SELECT o.id, o.id_customer, o.id_user, o.date_order, o.status,
+              u.name AS employee_name,
               c.name AS customer_name, c.email AS customer_email,
               c.contact AS customer_contact,
               COALESCE(SUM(ol.quantity * ol.unit_price), 0) AS total
        FROM orders o
        JOIN customer c ON c.id = o.id_customer
+       JOIN user u ON u.id = o.id_user
        LEFT JOIN order_line ol ON ol.id_order = o.id
-       WHERE o.id = ? AND o.id_user = ?
+       WHERE o.id = ? ' . $userFilter . '
+         AND NOT EXISTS (SELECT 1 FROM order_deletion d WHERE d.order_id = o.id)
        GROUP BY o.id'
     );
-    $stmt->execute([$id, $userId]);
+    $stmt->execute($params);
     $order = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$order) {
@@ -218,7 +253,11 @@ class Orders {
     $this->db->beginTransaction();
 
     try {
-      $check = $this->db->prepare('SELECT status FROM orders WHERE id = ? AND id_user = ?');
+      $check = $this->db->prepare(
+        'SELECT status FROM orders
+         WHERE id = ? AND id_user = ?
+           AND NOT EXISTS (SELECT 1 FROM order_deletion d WHERE d.order_id = orders.id)'
+      );
       $check->execute([$orderId, $userId]);
       $order = $check->fetch(PDO::FETCH_ASSOC);
       if (!$order || $order['status'] !== 'draft') {
@@ -279,7 +318,7 @@ class Orders {
     }
   }
 
-  public function updateStatus(int $orderId, int $userId, string $newStatus): bool {
+  public function updateStatus(int $orderId, ?int $userId, string $newStatus): bool {
       if (!in_array($newStatus, ['validated', 'cancelled'], true)) {
           throw new \InvalidArgumentException('Invalid status transition.');
       }
@@ -287,11 +326,17 @@ class Orders {
       $this->db->beginTransaction();
 
       try {
+          $ownerFilter = $userId === null ? '' : 'AND id_user = ?';
+          $params = [$newStatus, $orderId];
+          if ($userId !== null) {
+              $params[] = $userId;
+          }
           $stmt = $this->db->prepare(
               "UPDATE orders SET status = ?
-              WHERE id = ? AND id_user = ? AND status = 'draft'"
+              WHERE id = ? $ownerFilter AND status = 'draft'
+                AND NOT EXISTS (SELECT 1 FROM order_deletion d WHERE d.order_id = orders.id)"
           );
-          $stmt->execute([$newStatus, $orderId, $userId]);
+          $stmt->execute($params);
 
           if ($stmt->rowCount() !== 1) {
               $this->db->rollBack();
@@ -335,9 +380,17 @@ class Orders {
     return $stmt->execute([$this->id_customer, $this->id_user, $this->status, $this->id]);
   }
 
-  public function delete(): bool {
-    $stmt = $this->db->prepare('DELETE FROM orders WHERE id = ?');
-    return $stmt->execute([$this->id]);
+  public function softDelete(int $orderId, int $userId): bool {
+    $stmt = $this->db->prepare(
+      "INSERT INTO order_deletion (order_id, deleted_by, deleted_at)
+       SELECT id, ?, ?
+       FROM orders
+       WHERE id = ?
+         AND status <> 'draft'
+         AND NOT EXISTS (SELECT 1 FROM order_deletion d WHERE d.order_id = orders.id)"
+    );
+    $stmt->execute([$userId, date('Y-m-d H:i:s'), $orderId]);
+    return $stmt->rowCount() === 1;
   }
 
   public function getDashboardStats(string $from, string $to, string $status = 'draft'): array {

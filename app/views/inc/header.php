@@ -29,6 +29,7 @@ $headerCategories = Flight::db()
       <?php endif; ?>
       <?php if (Auth::hasRole([Auth::ROLE_MANAGER])): ?>
         <a href="/dashboard">Dashboard</a>
+        <a href="/orders">Orders</a>
       <?php endif; ?>
       <?php if (Auth::hasRole([Auth::ROLE_EMPLOYEE, Auth::ROLE_MANAGER])): ?>
         <a href="/clients">Customers</a>

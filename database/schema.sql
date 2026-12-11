@@ -62,6 +62,15 @@ CREATE TABLE orders (
     FOREIGN KEY (id_user) REFERENCES user(id)
 );
 
+CREATE TABLE IF NOT EXISTS order_deletion (
+    order_id INTEGER PRIMARY KEY,
+    deleted_by INTEGER,
+    deleted_at TEXT NOT NULL,
+    FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+    FOREIGN KEY (deleted_by) REFERENCES user(id) ON DELETE SET NULL
+);
+CREATE INDEX IF NOT EXISTS idx_order_deletion_deleted_at ON order_deletion(deleted_at);
+
 CREATE TABLE order_line (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_order INTEGER NOT NULL,
