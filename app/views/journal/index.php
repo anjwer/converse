@@ -20,6 +20,10 @@ $actionLabels = [
   'order.cancelled'             => 'Order cancelled',
   'product.create'              => 'Product created',
   'product.update'              => 'Product updated',
+  'profile.create'              => 'Profile created',
+  'profile.update'              => 'Profile updated',
+  'profile.role_update'         => 'Profile permissions updated',
+  'profile.delete'              => 'Profile deleted',
 ];
 $label = static fn(string $a): string => $actionLabels[$a] ?? $a;
 

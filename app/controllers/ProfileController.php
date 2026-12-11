@@ -19,11 +19,7 @@ class ProfileController {
 	}
 
 	public function index(): void {
-		$sql = 'SELECT u.id, u.name, u.email, u.active, u.id_role, r.label AS role_label
-				FROM user u
-				JOIN role r ON r.id = u.id_role
-				ORDER BY u.name';
-		$profiles = $this->app->db()->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+		$profiles = (new User($this->app->db()))->findAllWithRole();
 
 		$this->view('profile/index', 'Profiles', [
 			'profiles' => $profiles,
@@ -53,7 +49,9 @@ class ProfileController {
 	}
 
 	public function store(): void {
-		$this->checkCsrf('/profiles/create');
+		if (!$this->checkCsrf('/profiles/create')) {
+			return;
+		}
 		[$values, $errors] = $this->validate(null);
 
 		if ($errors) {
@@ -90,7 +88,9 @@ class ProfileController {
 	}
 
 	public function update(int $id): void {
-		$this->checkCsrf('/profiles/' . $id . '/edit');
+		if (!$this->checkCsrf('/profiles/' . $id . '/edit')) {
+			return;
+		}
 		$user = (new User($this->app->db()))->findById($id);
 		if (!$user) {
 			(new ErrorController($this->app))->show(404);
@@ -118,7 +118,9 @@ class ProfileController {
 	}
 
 	public function updateRole(int $id): void {
-		$this->checkCsrf('/profiles/' . $id);
+		if (!$this->checkCsrf('/profiles/' . $id)) {
+			return;
+		}
 		$user = (new User($this->app->db()))->findById($id);
 		if (!$user) {
 			(new ErrorController($this->app))->show(404);
@@ -150,7 +152,9 @@ class ProfileController {
 	}
 
 	public function delete(int $id): void {
-		$this->checkCsrf('/profiles');
+		if (!$this->checkCsrf('/profiles')) {
+			return;
+		}
 		$user = (new User($this->app->db()))->findById($id);
 		if (!$user) {
 			(new ErrorController($this->app))->show(404);
@@ -175,14 +179,7 @@ class ProfileController {
 	}
 
 	private function findAccountOr404(int $id): ?array {
-		$stmt = $this->app->db()->prepare(
-			'SELECT u.id, u.name, u.email, u.active, u.id_role, r.label AS role_label
-			 FROM user u
-			 JOIN role r ON r.id = u.id_role
-			 WHERE u.id = ?'
-		);
-		$stmt->execute([$id]);
-		$profile = $stmt->fetch(PDO::FETCH_ASSOC);
+		$profile = (new User($this->app->db()))->findWithRoleById($id);
 
 		if (!$profile) {
 			(new ErrorController($this->app))->show(404);
@@ -245,11 +242,13 @@ class ProfileController {
 		return [$values, $errors];
 	}
 
-	private function checkCsrf(string $backTo): void {
+	private function checkCsrf(string $backTo): bool {
 		if (!Auth::verifyCsrf()) {
 			Auth::flash('error', 'Session expired, please try again.');
 			$this->app->redirect($backTo);
+			return false;
 		}
+		return true;
 	}
 
 	private function view(string $page, string $title, array $data = []): void {

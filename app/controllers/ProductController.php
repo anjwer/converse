@@ -13,7 +13,7 @@ use PDOException;
 class ProductController {
 
     private const SELECT_PRODUCTS = '
-        SELECT p.id, p.size, p.price, p.image_url, p.description,
+        SELECT p.id, p.size, p.price, p.stock, p.image_url, p.description,
                m.label AS model_name, m.top_type,
                c.label AS category,
                col.label AS color
@@ -184,6 +184,7 @@ class ProductController {
 		$productModel->size        = (float) $values['size'];
 		$productModel->id_color    = (int) $values['id_color'];
 		$productModel->price       = (float) $values['price'];
+		$productModel->stock       = (int) $values['stock'];
 		$productModel->description = $values['description'] === '' ? null : $values['description'];
 		$productModel->image_url   = $values['image_url'] === '' ? null : $values['image_url'];
 
@@ -249,6 +250,7 @@ class ProductController {
 			'size'        => trim((string) ($_POST['size'] ?? '')),
 			'id_color'    => trim((string) ($_POST['id_color'] ?? '')),
 			'price'       => trim((string) ($_POST['price'] ?? '')),
+			'stock'       => trim((string) ($_POST['stock'] ?? '0')),
 			'description' => trim((string) ($_POST['description'] ?? '')),
 			'image_url'   => trim((string) ($_POST['image_url'] ?? '')),
 		];
@@ -268,6 +270,10 @@ class ProductController {
 
 		if ($values['price'] === '' || !is_numeric($values['price']) || (float) $values['price'] < 0 || (float) $values['price'] > 100000) {
 			$errors['price'] = 'Price must be between 0 and 100,000.';
+		}
+
+		if ($values['stock'] === '' || !ctype_digit($values['stock']) || (int) $values['stock'] < 0) {
+			$errors['stock'] = 'Stock must be a whole number (0 or more).';
 		}
 
 		if (mb_strlen($values['description']) > 2000) {

@@ -8,6 +8,7 @@ use app\controllers\HomeController;
 use app\controllers\OrdersController;
 use app\controllers\ProductController;
 use app\controllers\ProfileController;
+use app\controllers\StockController;
 use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
@@ -139,6 +140,13 @@ $router->group('', function(Router $router) use ($app) {
 			(new ProductController($app))->delete($id);
 		});
 	});
+
+	/* ---------- Stock (employé + administrateur) ---------- */
+	$router->group('/stock', function(Router $router) use ($app) {
+		$router->get('', function() use ($app) {
+			(new StockController($app))->index();
+		});
+	}, [ new RoleMiddleware($app, ['employe', 'administrateur']) ]);
 
 	/* ---------- Profils / comptes (administrateur uniquement) ---------- */
 	$router->group('/profiles', function(Router $router) use ($app) {

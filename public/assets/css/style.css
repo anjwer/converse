@@ -240,6 +240,18 @@ button { font: inherit; cursor: pointer; }
   letter-spacing: .06em;
 }
 .tag--sale { background: var(--accent); }
+.stock-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  margin-top: 6px;
+}
+.stock-badge--in { background: #dcfce7; color: #15803d; }
+.stock-badge--out { background: #fee2e2; color: #b91c1c; }
 .fav {
   position: absolute;
   top: 8px;

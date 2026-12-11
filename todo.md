@@ -89,8 +89,8 @@ gestion de rôles
 - [x] Tableau de bord
   - [x] Meilleures ventes filtrables par période
   - [x] Évolution du CA filtrable par période
-- [ ] Profil
-  - [ ] Mise à jour du profil
+- [x] Profil
+  - [x] Mise à jour du profil
 
 - [ ] Produit
   - [ ] ajouter colonne stock 

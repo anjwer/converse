@@ -142,6 +142,12 @@ use app\helpers\Html as H;
             <p class="product-card__meta">
               <?= H::e($item['category']) ?> · <?= H::e($item['color']) ?> · Size <?= H::e($item['size']) ?>
             </p>
+            <?php $stock = (int) ($item['stock'] ?? 0); ?>
+            <p>
+              <span class="stock-badge <?= $stock > 0 ? 'stock-badge--in' : 'stock-badge--out' ?>">
+                <?= $stock > 0 ? 'In stock (' . $stock . ')' : 'Not available' ?>
+              </span>
+            </p>
             <p class="price">€<?= number_format((float) $item['price'], 2, '.', ',') ?></p>
           </a>
         <?php endforeach; ?>

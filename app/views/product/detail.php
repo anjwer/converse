@@ -26,6 +26,12 @@ $hasImage = is_string($image) && str_starts_with($image, '/') && !str_starts_wit
         <?= H::e(TOP_TYPE_LABELS[$product['top_type']] ?? $product['top_type']) ?> · <?= H::e($product['category']) ?>
       </p>
       <p class="pdp__price">€<?= number_format((float) $product['price'], 2, '.', ',') ?></p>
+      <?php $stock = (int) ($product['stock'] ?? 0); ?>
+      <p>
+        <span class="stock-badge <?= $stock > 0 ? 'stock-badge--in' : 'stock-badge--out' ?>">
+          <?= $stock > 0 ? 'In stock (' . $stock . ')' : 'Not available' ?>
+        </span>
+      </p>
       <p>Color: <?= H::e($product['color']) ?></p>
       <p>Size: <?= H::e($product['size']) ?></p>
       <?php if ($product['description']): ?>

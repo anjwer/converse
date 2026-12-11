@@ -14,6 +14,7 @@
       <div class="cat-grid">
         <a href="/profiles" class="cat-card"><span>Profiles</span></a>
         <a href="/journal" class="cat-card"><span>Actions</span></a>
+        <a href="/stock" class="cat-card"><span>Stock</span></a>
       </div>
     </div>
   </section>

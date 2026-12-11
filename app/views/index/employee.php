@@ -15,6 +15,7 @@
         <a href="/cart" class="cat-card"><span>Order</span></a>
         <a href="/products" class="cat-card"><span>Product</span></a>
         <a href="/clients" class="cat-card"><span>Customers</span></a>
+        <a href="/stock" class="cat-card"><span>Stock</span></a>
       </div>
     </div>
   </section>

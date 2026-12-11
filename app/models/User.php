@@ -23,6 +23,26 @@ class User {
     return $stmt->fetchAll();
   }
 
+  public function findAllWithRole(): array {
+    $sql = 'SELECT u.id, u.name, u.email, u.active, u.id_role, r.label AS role_label
+            FROM user u
+            JOIN role r ON r.id = u.id_role
+            ORDER BY u.name';
+    return $this->db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+  }
+
+  public function findWithRoleById(int $id): ?array {
+    $stmt = $this->db->prepare(
+      'SELECT u.id, u.name, u.email, u.active, u.id_role, r.label AS role_label
+       FROM user u
+       JOIN role r ON r.id = u.id_role
+       WHERE u.id = ?'
+    );
+    $stmt->execute([$id]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    return $row ?: null;
+  }
+
   public function findById(int $id) {
     $stmt = $this->db->prepare('SELECT id, email, password, name, active, id_role FROM user WHERE id = ?');
     $stmt->execute([$id]);

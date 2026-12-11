@@ -59,11 +59,18 @@
       `Size ${product.size}`,
     ].filter(Boolean).join(" · ");
 
+    const stockCount = Number(product.stock ?? 0);
+    const stockWrap = document.createElement("p");
+    const stockBadge = document.createElement("span");
+    stockBadge.className = `stock-badge ${stockCount > 0 ? "stock-badge--in" : "stock-badge--out"}`;
+    stockBadge.textContent = stockCount > 0 ? `In stock (${stockCount})` : "Not available";
+    stockWrap.append(stockBadge);
+
     const price = document.createElement("p");
     price.className = "price";
     price.textContent = currency.format(Number(product.price));
 
-    link.append(media, name, details, price);
+    link.append(media, name, details, stockWrap, price);
     return link;
   }
 
