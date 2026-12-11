@@ -9,10 +9,10 @@ $valid = $valid ?? false;
     <h1>Nouveau mot de passe</h1>
 
     <?php if (!$valid): ?>
-      <div class="flash flash--error">Ce lien est invalide ou a expiré. Les liens sont valables 60 minutes et ne servent qu'une seule fois.</div>
+      <div class="flash flash--error">This link is invalid or has expired. Reset links are valid for 60 minutes and can only be used once.</div>
       <a href="/mot-de-passe-oublie" class="btn btn--block">Demander un nouveau lien</a>
     <?php else: ?>
-      <p class="auth__sub">Choisissez un nouveau mot de passe (8 caractères minimum).</p>
+      <p class="auth__sub">Choose a new password (at least 8 characters).</p>
 
       <form class="form" id="form-reset" method="post" action="/reinitialisation" data-validate novalidate>
         <input type="hidden" name="csrf" value="<?= H::e(Auth::csrfToken()) ?>">
@@ -24,7 +24,7 @@ $valid = $valid ?? false;
             <input type="password" id="password" name="password" required minlength="8" autocomplete="new-password">
             <button type="button" class="pw__toggle" data-show="Afficher" data-hide="Masquer" aria-label="Afficher le mot de passe">Afficher</button>
           </div>
-          <small class="error-msg"><?= H::e($errors['password'] ?? '8 caractères minimum.') ?></small>
+          <small class="error-msg"><?= H::e($errors['password'] ?? 'Password must be at least 8 characters.') ?></small>
         </div>
 
         <div class="field <?= isset($errors['password2']) ? 'invalid' : '' ?>">

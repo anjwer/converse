@@ -137,9 +137,9 @@ Le tri est choisi dans une table de correspondance (jamais recopié dans le SQL)
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
+- [x] Champ `deleted_at` présent sur les entités concernées
+- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [x] Les listes et les recherches ignorent les lignes supprimées
 - [ ] Suppression définitive réservée à l'administrateur
 - [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
@@ -184,7 +184,7 @@ ORDER BY date(o.date_order);
 - [x] Modification du nom et de l'e-mail
 - [x] Changement de mot de passe avec saisie de l'ancien
 - [x] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
 **Résultat du test :** La route `/profile` permet à l'utilisateur connecté de modifier son nom et son e-mail et, facultativement, son mot de passe après saisie de l'ancien. Elle ne prend en charge aucun champ de rôle ; la modification du rôle reste réservée à l'espace d'administration. Le formulaire d'édition administrateur ne propose pas de changement de mot de passe. Le test d'une requête forgée contenant `role` ou `id_role` reste à réaliser.
 

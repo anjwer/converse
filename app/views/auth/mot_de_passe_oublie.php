@@ -6,7 +6,7 @@ $old = $old ?? [];
 ?>
 <main class="auth">
   <div class="auth__box">
-    <h1>Mot de passe oublié</h1>
+    <h1>Forgot password</h1>
     <p class="auth__sub">Saisissez l'adresse e-mail de votre compte : nous vous enverrons un lien pour choisir un nouveau mot de passe.</p>
 
     <form class="form" id="form-forgot" method="post" action="/mot-de-passe-oublie" data-validate novalidate>
@@ -21,6 +21,6 @@ $old = $old ?? [];
       <button type="submit" class="btn btn--block">Envoyer le lien</button>
     </form>
 
-    <p class="auth__foot"><a href="/connexion"><b>Retour à la connexion</b></a></p>
+    <p class="auth__foot"><a href="/connexion"><b>Back to sign in</b></a></p>
   </div>
 </main>

@@ -37,7 +37,7 @@ class AuthController {
 
 	public function login() {
 		if (!Auth::verifyCsrf()) {
-			Auth::flash('error', 'Session expirée, veuillez réessayer.');
+			Auth::flash('error', 'Your session expired. Please try again.');
 			Auth::redirect('/connexion');
 		}
 
@@ -46,10 +46,10 @@ class AuthController {
 		$errors = [];
 
 		if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-			$errors['email'] = 'Saisissez une adresse e-mail valide.';
+			$errors['email'] = 'Please enter a valid e-mail address.';
 		}
 		if ($password === '') {
-			$errors['password'] = 'Saisissez votre mot de passe.';
+			$errors['password'] = 'Please enter your password.';
 		}
 
 		$user = null;
@@ -62,11 +62,11 @@ class AuthController {
 			if (!$user || !password_verify($password, $user->password)) {
 				$errors['global'] = 'Identifiants incorrects.';
 			} elseif ((int) $user->active !== 1) {
-				$errors['global'] = "Votre compte est désactivé ou en attente de validation.";
+				$errors['global'] = 'Your account is inactive or awaiting approval.';
 			} else {
 				$role = (new Role($db))->findById((int) $user->id_role);
 				if (!$role) {
-					$errors['global'] = "Aucun rôle n'est associé à ce compte.";
+					$errors['global'] = 'No role is assigned to this account.';
 				}
 			}
 		}
@@ -87,7 +87,7 @@ class AuthController {
 			'role'  => $role->label,
 		]);
 		Audit::log('auth.login');
-		Auth::flash('success', 'Bienvenue ' . $user->name . ' !');
+		Auth::flash('success', 'Welcome, ' . $user->name . '!');
 		$defaultHome = $role->label === Auth::ROLE_MANAGER ? '/dashboard' : '/converse';
 		Auth::redirect(Auth::pullNext() ?? $defaultHome);
 	}
@@ -108,7 +108,7 @@ class AuthController {
 
 	public function register() {
 		if (!Auth::verifyCsrf()) {
-			Auth::flash('error', 'Session expirée, veuillez réessayer.');
+			Auth::flash('error', 'Your session expired. Please try again.');
 			Auth::redirect('/inscription');
 		}
 
@@ -122,34 +122,34 @@ class AuthController {
 		$errors = [];
 
 		if ($old['prenom'] === '' || mb_strlen($old['prenom']) > 60) {
-			$errors['prenom'] = 'Champ requis (60 caractères maximum).';
+			$errors['prenom'] = 'This field is required (60 characters maximum).';
 		}
 		if ($old['nom'] === '' || mb_strlen($old['nom']) > 60) {
-			$errors['nom'] = 'Champ requis (60 caractères maximum).';
+			$errors['nom'] = 'This field is required (60 characters maximum).';
 		}
 		if (filter_var($old['email'], FILTER_VALIDATE_EMAIL) === false) {
-			$errors['email'] = 'Saisissez une adresse e-mail valide.';
+			$errors['email'] = 'Please enter a valid e-mail address.';
 		}
 		if (mb_strlen($password) < 8) {
-			$errors['password'] = '8 caractères minimum.';
+			$errors['password'] = 'Password must be at least 8 characters.';
 		}
 		if ($password !== $password2) {
-			$errors['password2'] = 'Les mots de passe ne correspondent pas.';
+			$errors['password2'] = 'Passwords do not match.';
 		}
 		if (empty($_POST['terms'])) {
-			$errors['terms'] = 'Vous devez accepter les conditions générales.';
+			$errors['terms'] = 'You must accept the terms and conditions.';
 		}
 
 		$db = $this->app->db();
 		$users = new User($db);
 
 		if (!isset($errors['email']) && $users->findByEmail($old['email'])) {
-			$errors['email'] = 'Un compte existe déjà avec cette adresse e-mail.';
+			$errors['email'] = 'An account with this e-mail address already exists.';
 		}
 
 		$roleId = $this->roleIdByLabel(Auth::ROLE_EMPLOYEE);
 		if ($roleId === null) {
-			$errors['global'] = "Inscription indisponible : le rôle par défaut est introuvable (lancez database/seed.php).";
+			$errors['global'] = 'Registration is unavailable because the default role is missing (run database/seed.php).';
 		}
 
 		if ($errors) {
@@ -167,8 +167,8 @@ class AuthController {
 		Audit::log('auth.register', 'user', (int) $u->id, null, ['id' => (int) $u->id, 'name' => $u->name]);
 
 		Auth::flash('success', self::REGISTER_ACTIVE
-			? 'Compte créé. Vous pouvez vous connecter.'
-			: "Compte créé. Il sera utilisable après validation par un administrateur.");
+			? 'Account created. You can now sign in.'
+			: 'Account created. It will be available after an administrator approves it.');
 		Auth::redirect('/connexion');
 	}
 
@@ -180,7 +180,7 @@ class AuthController {
 		}
 		Audit::log('auth.logout'); // avant logout() : la session contient encore l'utilisateur
 		Auth::logout();
-		Auth::flash('success', 'Vous êtes déconnecté.');
+		Auth::flash('success', 'You have signed out.');
 		Auth::redirect('/connexion');
 	}
 
@@ -192,7 +192,7 @@ class AuthController {
 
 	public function updatePassword() {
 		if (!Auth::verifyCsrf()) {
-			Auth::flash('error', 'Session expirée, veuillez réessayer.');
+			Auth::flash('error', 'Your session expired. Please try again.');
 			Auth::redirect('/mot-de-passe');
 		}
 
@@ -208,12 +208,12 @@ class AuthController {
 		}
 
 		if (!password_verify($current, $user->password)) {
-			$errors['current'] = 'Mot de passe actuel incorrect.';
+			$errors['current'] = 'Current password is incorrect.';
 		}
 		if (mb_strlen($new) < 8) {
-			$errors['password'] = '8 caractères minimum.';
+			$errors['password'] = 'Password must be at least 8 characters.';
 		} elseif ($new === $current) {
-			$errors['password'] = "Le nouveau mot de passe doit être différent de l'ancien.";
+			$errors['password'] = 'The new password must differ from the current password.';
 		}
 		if ($new !== $new2) {
 			$errors['password2'] = 'Les mots de passe ne correspondent pas.';
@@ -221,13 +221,13 @@ class AuthController {
 
 		if ($errors) {
 			$this->app->response()->status(422);
-			return $this->view('auth/mot_de_passe', 'Mot de passe', compact('errors'));
+			return $this->view('auth/mot_de_passe', 'Change password', compact('errors'));
 		}
 
 		$user->password = password_hash($new, PASSWORD_DEFAULT);
 		$user->update();
 		Audit::log('auth.password_change');
-		Auth::flash('success', 'Votre mot de passe a été modifié.');
+		Auth::flash('success', 'Your password has been changed.');
 		Auth::redirect('/converse');
 	}
 
@@ -238,7 +238,7 @@ class AuthController {
 		if (Auth::check()) {
 			Auth::redirect('/mot-de-passe');
 		}
-		$this->view('auth/mot_de_passe_oublie', 'Mot de passe oublié', ['errors' => [], 'old' => []]);
+		$this->view('auth/mot_de_passe_oublie', 'Forgot password', ['errors' => [], 'old' => []]);
 	}
 
 	public function sendReset() {
@@ -246,15 +246,15 @@ class AuthController {
 			Auth::redirect('/mot-de-passe');
 		}
 		if (!Auth::verifyCsrf()) {
-			Auth::flash('error', 'Session expirée, veuillez réessayer.');
+			Auth::flash('error', 'Your session expired. Please try again.');
 			Auth::redirect('/mot-de-passe-oublie');
 		}
 
 		$email = strtolower(trim((string) ($_POST['email'] ?? '')));
 		if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
 			$this->app->response()->status(422);
-			return $this->view('auth/mot_de_passe_oublie', 'Mot de passe oublié', [
-				'errors' => ['email' => 'Saisissez une adresse e-mail valide.'],
+			return $this->view('auth/mot_de_passe_oublie', 'Forgot password', [
+				'errors' => ['email' => 'Please enter a valid e-mail address.'],
 				'old'    => ['email' => $email],
 			]);
 		}
@@ -262,7 +262,7 @@ class AuthController {
 		$this->issueResetLink($email);
 
 		// Même réponse que le compte existe ou non : on ne révèle pas qui est inscrit.
-		Auth::flash('success', "Si un compte correspond à cette adresse, un e-mail contenant un lien de réinitialisation vient d'être envoyé (valable " . self::RESET_TTL_MINUTES . ' minutes).');
+		Auth::flash('success', 'If an account matches this address, a password reset link has been sent. It is valid for ' . self::RESET_TTL_MINUTES . ' minutes.');
 		Auth::redirect('/connexion');
 	}
 
@@ -276,7 +276,7 @@ class AuthController {
 		if (!$valid) {
 			$this->app->response()->status(400);
 		}
-		$this->view('auth/reinitialisation', 'Nouveau mot de passe', [
+		$this->view('auth/reinitialisation', 'Reset password', [
 			'token'  => $token,
 			'valid'  => $valid,
 			'errors' => [],
@@ -288,7 +288,7 @@ class AuthController {
 			Auth::redirect('/mot-de-passe');
 		}
 		if (!Auth::verifyCsrf()) {
-			Auth::flash('error', 'Session expirée, veuillez réessayer.');
+			Auth::flash('error', 'Your session expired. Please try again.');
 			Auth::redirect('/mot-de-passe-oublie');
 		}
 		$this->noReferrer();
@@ -296,7 +296,7 @@ class AuthController {
 		$token = (string) ($_POST['token'] ?? '');
 		$found = $this->findValidReset($token);
 		if (!$found) {
-			Auth::flash('error', 'Ce lien est invalide ou a expiré. Demandez-en un nouveau.');
+			Auth::flash('error', 'This link is invalid or has expired. Request a new one.');
 			Auth::redirect('/mot-de-passe-oublie');
 		}
 
@@ -304,14 +304,14 @@ class AuthController {
 		$password2 = (string) ($_POST['password2'] ?? '');
 		$errors = [];
 		if (mb_strlen($password) < 8) {
-			$errors['password'] = '8 caractères minimum.';
+			$errors['password'] = 'Password must be at least 8 characters.';
 		}
 		if ($password !== $password2) {
-			$errors['password2'] = 'Les mots de passe ne correspondent pas.';
+			$errors['password2'] = 'Passwords do not match.';
 		}
 		if ($errors) {
 			$this->app->response()->status(422);
-			return $this->view('auth/reinitialisation', 'Nouveau mot de passe', [
+			return $this->view('auth/reinitialisation', 'Reset password', [
 				'token'  => $token,
 				'valid'  => true,
 				'errors' => $errors,
@@ -335,7 +335,7 @@ class AuthController {
 		}
 
 		Audit::log('auth.password_reset', 'user', (int) $user->id, null, ['id' => (int) $user->id, 'name' => $user->name]);
-		Auth::flash('success', 'Mot de passe modifié. Vous pouvez vous connecter.');
+		Auth::flash('success', 'Password changed. You can now sign in.');
 		Auth::redirect('/connexion');
 	}
 
@@ -368,14 +368,14 @@ class AuthController {
 		);
 
 		$link = $this->baseUrl() . '/reinitialisation/' . $token;
-		$body = "Bonjour " . $user->name . ",\n\n"
-			. "Vous avez demandé à réinitialiser votre mot de passe.\n"
+		$body = "Hello " . $user->name . ",\n\n"
+			. "You requested a password reset.\n"
 			. "Cliquez sur ce lien (valable " . self::RESET_TTL_MINUTES . " minutes, utilisable une seule fois) :\n\n"
 			. $link . "\n\n"
-			. "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message : votre mot de passe ne changera pas.\n";
+			. "If you did not request this, ignore this message. Your password will remain unchanged.\n";
 
 		try {
-			$sent = Mailer::send($this->app->get('mail') ?: [], $user->email, 'Réinitialisation de votre mot de passe', $body);
+			$sent = Mailer::send($this->app->get('mail') ?: [], $user->email, 'Password reset', $body);
 		} catch (\Throwable $e) {
 			error_log('[mailer] ' . $e->getMessage());
 			$sent = false;

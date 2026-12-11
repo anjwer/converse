@@ -26,5 +26,5 @@ $canWrite = Auth::hasRole([Auth::ROLE_EMPLOYEE]);
     <dt>E-mail</dt><dd><?= H::e($customer->email ?? '—') ?></dd>
   </dl>
 
-  <p><a href="/clients" class="link-arrow">← Retour à la liste</a></p>
+  <p><a href="/clients" class="link-arrow">← Back to customers</a></p>
 </main>
