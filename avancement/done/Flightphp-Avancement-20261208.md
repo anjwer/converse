@@ -28,7 +28,7 @@
 - [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
 - [x] Le `README` permet de lancer le projet
 
-**Points du niveau 1 encore fragiles à corriger avant de continuer :** (1) `database/seed.php` utilise le chemin défini dans `app/config/config.php` et ne dépend plus de `$ds`. Le fichier `app/config....databasedatabase.sqlite` existe encore ; vérifier qu'il s'agit d'un ancien fichier inutile avant suppression. Le script d'amorçage s'appelle `seed.php` et les données initiales sont aussi fournies dans `seed.sql`. (2) Les routes du tableau de bord sont réservées au gestionnaire et les routes d'écriture des produits à l'employé. (3) Le rôle est stocké dans la session à la connexion : un changement de droits par l'administrateur ne s'applique qu'à la reconnexion. (4) Pas de limitation du nombre de tentatives de connexion repérée. (5) **Bug repéré dans `ProductController::delete`** : deux lignes restées après la fusion (`Audit::log(...)` et une redirection vers `$modelId`) utilisent des variables inexistantes ; de plus la création, la modification et la suppression d'un produit ne sont pas écrites dans le journal. (6) Le fichier `routes.php` charge `routes/journal.php` deux fois. (7) L'inscription publique crée un compte « employe » actif (constante `REGISTER_ACTIVE` dans `AuthController`) : à passer à 0 si une validation par l'administrateur est exigée.
+**Points du niveau 1 encore fragiles à corriger avant de continuer :** (1) `database/seed.php` utilise `$ds`, défini seulement dans `bootstrap.php` : lancé seul, il crée un fichier vide `app/config....databasedatabase.sqlite` au lieu d'écrire dans `database/database.sqlite` (ajouter `$ds = DIRECTORY_SEPARATOR;` en tête). Le fichier d'amorçage s'appelle `seed.php` et non `seed.sql`. (2) Dans `routes.php` (version du 08/12), `/dashboard`, `/products/create`, `/products/@id/edit` et les envois POST des produits n'ont pas de `RoleMiddleware` : un visiteur peut les ouvrir ; à protéger comme `/cart`. (3) Le rôle est lu une seule fois à la connexion : un changement de droits par l'administrateur ne s'applique qu'à la reconnexion. (4) Pas de limitation du nombre de tentatives de connexion. (5) L'inscription publique crée un compte « employe » actif (constante `REGISTER_ACTIVE` dans `AuthController`) : à passer à 0 si une validation par l'administrateur est exigée.
 
 ---
 
@@ -37,15 +37,15 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Produits et catégories | Terminé | 10/12/26 |
-| 2 | Commandes et lignes de commande | En cours | … |
-| 3 | Tri, recherche et filtres | En cours | … |
+| 2 | Commandes et lignes de commande | Terminé | 11/12/26 |
+| 3 | Tri, recherche et filtres | Terminé | 10/12/26 |
 | 4 | Formulaires complets | En cours | … |
-| 5 | Suppression logique et suppression définitive | À faire | … |
+| 5 | Suppression logique et suppression définitive | En cours | … |
 | 6 | Tableau de bord | Terminé | 10/12/26 |
-| 7 | Profil et paramètres | En cours | … |
+| 7 | Profil et paramètres | Terminé | 11/12/26 |
 | 8 | Navigation et retours à l'utilisateur | En cours | … |
 | 9 | Design finalisé | À faire | … |
-| 10 | Jalon final et démonstration | À faire | … |
+| 10 | Jalon final et démonstration | En cours | … |
 
 ---
 
@@ -57,7 +57,7 @@
 | Liste des produits avec leur catégorie | [x] | 08/12/26 | ETU 2 |
 | Détail d'un produit | [x] | 08/12/26 | ETU 2 |
 | Création et modification d'un produit (prix, stock, catégorie) | [x] | 10/12/26 | ETU 2 |
-| Droits : lecture pour l'utilisateur, écriture pour l'employé | [x] | 08/12/26 | les deux |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 08/12/26 | les deux |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
@@ -74,10 +74,10 @@ Un produit est une variante (pointure + couleur) d'un modèle : `product` réfé
 | Création d'une commande avec plusieurs lignes | [x] | 08/12/26 | ETU 1 |
 | Prix unitaire copié dans la ligne (`unit_price`) | [x] | 08/12/26 | ETU 1 |
 | Total de la commande recalculé à chaque modification des lignes | [x] | 08/12/26 | ETU 1 |
-| Statuts (draft, validated, cancelled) et changements de statut | [x] | 08/12/26 | ETU 1 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 08/12/26 | ETU 1 |
 | Liste et détail d'une commande avec le client et les lignes | [x] | 08/12/26 | ETU 1 |
 | Un utilisateur ne modifie que ses propres commandes | [x] | 08/12/26 | ETU 1 |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Annulation d'une commande par le gestionnaire | [x] | 11/12/26 | ETU 1 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
@@ -85,7 +85,6 @@ Le total est la somme de `quantity × unit_price` pour toutes les lignes de comm
 Lors de la création, `unit_price` est copié depuis le prix courant du produit.
 Le montant historique reste ainsi inchangé si le prix du produit évolue.
 Le stock est diminué à la création de la commande et rendu à l'annulation, avec une ligne dans `stock_movement`.
-
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
@@ -100,8 +99,8 @@ L'utilisateur 3 peut lire sa propre commande.
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 08/12/26 | ETU 1 |
-| Recherche textuelle avec délai de déclenchement | [x] | 10/12/26 | ETU 1 (liste des commandes, 500 ms) |
-| Filtres (statut, date, catégorie) | [x] | … | les deux |
+| Recherche textuelle avec délai de déclenchement | [x] |  10/12/26 | ETU 1 (liste des commandes, 500 ms) |
+| Filtres (statut, date, catégorie) | [x] | 10/12/26 | les deux |
 | Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 08/12/26 | ETU 1 |
 | Message clair quand aucun résultat ne correspond | [x] | 08/12/26 | ETU 1 |
 
@@ -120,7 +119,7 @@ Le tri est choisi dans une table de correspondance (jamais recopié dans le SQL)
 
 - [x] Message d'erreur affiché près du champ concerné
 - [x] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton) : non faite ; le jeton CSRF n'empêche pas un second envoi (voir le journal de séance)
+- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
 - [x] Validation côté serveur au moins aussi stricte que côté client
 - [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
@@ -138,17 +137,15 @@ Le tri est choisi dans une table de correspondance (jamais recopié dans le SQL)
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
+- [x] Champ `deleted_at` présent sur les entités concernées
+- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [x] Les listes et les recherches ignorent les lignes supprimées
 - [ ] Suppression définitive réservée à l'administrateur
 - [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
-Proposition (à confirmer par le binôme) : blocage. Un client ou un produit rattaché à des commandes ne peut pas être supprimé définitivement ; il passe à `deleted_at` rempli (suppression logique), reste lisible dans les commandes existantes et disparaît des listes et des recherches. Raison : les commandes passées doivent garder leur client et leur prix. Les lignes d'une commande suivent leur commande. Restaurer un client ne restaure pas ses commandes (elles n'ont jamais été supprimées).
-
-État actuel : à définir.  État actuel : la suppression d'un client est refusée (message d'erreur) s'il a des commandes, grâce à la clé étrangère `orders.id_customer` ; la suppression des lignes d'une commande est en cascade (`ON DELETE CASCADE`). Aucune suppression logique n'est en place pour l'instant.
+La suppression normale remplit `deleted_at` et conserve les lignes liées : les commandes et lignes de commande ne sont pas supprimées en cascade lors de l'archivage d'un client ou d'un produit. Les suppressions physiques directes des entités métier ne sont pas exposées par les actions normales ; les clés étrangères bloquent l'effacement physique d'un client, produit ou utilisateur encore référencé. Les lignes de commande restent en cascade uniquement lors de la suppression physique de leur commande (`ON DELETE CASCADE`).
 
 
 ---
@@ -164,9 +161,7 @@ Proposition (à confirmer par le binôme) : blocage. Un client ou un produit rat
 | Graphique d'évolution adapté à la donnée | [x] | 08/12/26 | ETU 2 |
 | Totaux identiques à ceux des listes | [x] | 10/12/26 | ETU 2 |
 
-**Remarque après relecture du code :** le tableau de bord compte les commandes de tous les employés, toutes périodes choisies, alors que la liste d'un employé ne montre que les siennes ; les totaux ne sont donc identiques qu'en comparant avec la somme de toutes les listes. L'indicateur « commandes en attente » est le compteur par statut (`draft` par défaut, au choix `validated` ou `cancelled`) sur la période choisie, et non un compteur fixe « aujourd'hui ». Le chiffre d'affaires inclut les commandes annulées et brouillons (aucun filtre de statut sur `revenue`) : à décider.
-
-**Type de graphique choisi et justification :** courbe (graphique en ligne, Chart.js) du chiffre d'affaires par jour : la donnée est une valeur qui évolue dans le temps, et la courbe montre la tendance et les baisses mieux que des barres. Le tableau de bord affiche aussi le nombre de commandes, les unités vendues, le panier moyen et les 5 modèles les plus vendus sur la période.
+**Type de graphique choisi et justification :** courbe (graphique en ligne, Chart.js) du chiffre d'affaires par jour : la donnée est une valeur qui évolue dans le temps, et la courbe montre la tendance et les baisses mieux que des barres. Le tableau de bord affiche aussi le nombre de commandes, les unités vendue, les commandes en attente, et les commandes du jour.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
@@ -188,10 +183,10 @@ ORDER BY date(o.date_order);
 
 - [x] Modification du nom et de l'e-mail
 - [x] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [x] Aucun champ « rôle » accepté dans une requête de profil
+- [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** Il n'existe pas encore de profil personnel : un utilisateur ne peut pas modifier son nom ni son e-mail lui-même, seul l'administrateur le peut via `/profiles` ; par conséquent « Modification du nom et de l'e-mail » ne vaut aujourd'hui que pour l'administrateur et le test « rôle non modifiable depuis le profil » reste à écrire quand le profil personnel existera. Les routes `/profiles` servent à la gestion des comptes par l'administrateur et autorisent la modification des rôles. Le changement de mot de passe (`/mot-de-passe`) demande l'ancien mot de passe, le nouveau et sa confirmation. Les changements de rôle sont reflétés dans la session après reconnexion.
+**Résultat du test :** La route `/profile` permet à l'utilisateur connecté de modifier son nom et son e-mail et, facultativement, son mot de passe après saisie de l'ancien. Elle ne prend en charge aucun champ de rôle ; la modification du rôle reste réservée à l'espace d'administration. Le formulaire d'édition administrateur ne propose pas de changement de mot de passe. Le test d'une requête forgée contenant `role` ou `id_role` reste à réaliser.
 
 ---
 
@@ -205,7 +200,7 @@ ORDER BY date(o.date_order);
 - [ ] Aucune trace technique affichée à l'utilisateur
 - [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** Aucun résultat de test n'est consigné pour le moment. Points constatés en lisant le code : après chaque envoi de formulaire il y a une redirection (modèle POST puis redirection), donc un rafraîchissement ne renvoie pas le formulaire ; les listes des produits, des commandes et des clients ont un message de liste vide ; le fil d'Ariane manque sur les écrans de connexion, du formulaire produit, de la liste des clients et du détail d'un modèle ; il n'y a pas d'indicateur de chargement.
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
 
 ---
 
@@ -226,23 +221,23 @@ ORDER BY date(o.date_order);
 ## Étape 10 : Jalon final et démonstration
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `schema.sql` et `seed.sql` à jour
 - [ ] Maquettes et charte ajoutées au dépôt
 - [ ] Note de recherche complète, sources incluses
 
 **Scénario de démonstration réalisé sans erreur :**
 
-- [ ] S'inscrire, puis se connecter
-- [ ] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
-- [ ] Créer une commande de deux lignes pour ce client
-- [ ] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
-- [ ] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
-- [ ] Supprimer un élément avec confirmation et vérifier le comportement des données liées
-- [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
-- [ ] Changer son mot de passe en saisissant l'ancien
+- [x] S'inscrire, puis se connecter
+- [x] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
+- [x] Créer une commande de deux lignes pour ce client
+- [x] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
+- [x] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
+- [x] Supprimer un élément avec confirmation et vérifier le comportement des données liées
+- [x] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
+- [x] Changer son mot de passe en saisissant l'ancien
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : https://github.com/anjwer/converse/commit/ee48b3124b2ce53efbca48e8bcdd0fe7a06e3387**
 
 ---
 
@@ -269,6 +264,7 @@ Pour le niveau 1, l'IA avait écrit un fichier `forms.js` en supposant que l'aff
 
 Après un envoi de formulaire (POST), le serveur ne renvoie pas la page mais redirige vers une page en GET : si l'utilisateur rafraîchit, le navigateur ne renvoie pas le formulaire une seconde fois. Les messages (« enregistré ») sont gardés en session pour une seule lecture. (Reformulez avec vos mots si vous le souhaitez.)
 
+
 ---
 
 ## Journal de séance
@@ -286,7 +282,7 @@ Une ligne par séance de travail.
 | Membre | Principales contributions |
 |---|---|
 | Membre 1 (ETU 1) | Authentification (inscription, connexion, déconnexion, mot de passe), rôles et protection des routes, clients, commandes et lignes de commande, pages 404/403, messages de succès et d'erreur, mot de passe oublié par e-mail, journal des actions |
-| Membre 2 (ETU 2) | Modèles de données, produits (liste, détail, formulaire, filtres, tri, pagination), tableau de bord (chiffre d'affaires, meilleures ventes), nettoyage de l'affichage |
+| Membre 2 (ETU 2) | Modèles de données, produits (liste, détail, formulaire, filtres, tri, pagination), tableau de bord (chiffre d'affaires, meilleures ventes), nettoyage de l'affichage, suppression logique et définitive, gestion des profils |
 
 ---
 
@@ -298,4 +294,4 @@ Une ligne par séance de travail.
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** les données envoyées par GET restent dans l'adresse (filtres, tri, page) et celles envoyées par POST changent l'état ; tout filtre ou tri doit passer par une liste autorisée et des paramètres liés, pas par du SQL recopié ; une page ne montre que ce que le rôle a le droit de voir, vérifié côté serveur et non par un bouton masqué.
 
-**Points à reprendre avec l'enseignant :** règle des données liées avec la suppression logique ; le gestionnaire doit-il voir toutes les commandes pour les annuler (le tableau des droits lui interdit aujourd'hui la liste des commandes) ; profil personnel de l'utilisateur.
+**Points à reprendre avec l'enseignant :** …

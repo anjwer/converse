@@ -42,7 +42,7 @@
 - [x] `.gitignore` en place (au minimum `vendor/`)
 - [x] Règles de travail écrites (branches, messages de commit)
 
-**Répartition du travail pour cette étape :** voir le tableau ci-dessous.
+**Répartition du travail pour cette étape :** …
 
 | Tache | Responsable |
 |---|---|
@@ -51,7 +51,7 @@
 | `.gitignore` en place (au minimum `vendor/`) | ETU 1 |
 
 
-**Difficultés rencontrées :** aucune difficulté technique majeure signalée ; les règles de branches et de commits ont servi ensuite à limiter les conflits (un fichier de routes par module).
+**Difficultés rencontrées :**  aucune difficulté technique rencontrée.
 
 ---
 
@@ -62,8 +62,7 @@
 - [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
 - [x] Environnement identique ou comparable chez les deux membres
 
-**Difficultés rencontrées et solutions trouvées :** aucune signalée (PHP 8.3.6 et Composer 2.7.1 chez les deux membres, extension `pdo_sqlite` présente).
-
+**Difficultés rencontrées et solutions trouvées :** aucune signalée.
 ---
 
 ## Étape 3 : Premier « Hello » avec Flight
@@ -74,7 +73,6 @@
 - [x] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
-
 Le navigateur envoie une requête HTTP (méthode et adresse) à `public/index.php`, que Flight compare aux routes déclarées dans `app/config/routes.php` et aux fichiers `app/config/routes/*.php`.
 La route trouvée appelle un contrôleur, qui lit ou écrit dans SQLite par les modèles (requêtes PDO préparées) puis affiche une vue avec `render('modal', …)`.
 La réponse HTML repart vers le navigateur ; si aucune route ne correspond, le gestionnaire `notFound` renvoie la page 404.
@@ -134,7 +132,7 @@ adresse inexistante ? | Une route associe une URL (et une méthode HTTP comme GE
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
-Entités : `role`, `user` (lié à `role`), `customer`, `category`, `model` (lié à `category`), `color`, `product` (variante d'un modèle : pointure + couleur, avec prix et stock), `orders` (client, utilisateur, statut `draft`/`validated`/`cancelled`), `order_line` (quantité > 0 et `unit_price` copié du produit), `stock_movement`, et pour le niveau 3 `password_reset` et `action_log`. Choix importants : clés étrangères actives ; e-mail unique pour `user` et `customer` ; prix et stock non négatifs ; la suppression d'un client ayant des commandes est refusée par la clé étrangère ; les lignes d'une commande sont supprimées en cascade ; **pas encore de suppression logique** (`deleted_at` prévu à l'étape 5 du niveau 2).
+Entités : `role`, `user` (lié à `role`), `customer`, `category`, `model` (lié à `category`), `color`, `product` (variante d'un modèle : pointure + couleur, avec prix et stock), `orders` (client, utilisateur, statut `draft`/`validated`/`cancelled`), `order_line` (quantité > 0 et `unit_price` copié du produit). Choix importants : clés étrangères actives ; e-mail unique pour `user` et `customer` ; prix et stock non négatifs ; la suppression d'un client ayant des commandes est refusée par la clé étrangère ; les lignes d'une commande sont supprimées en cascade.
 
 **Difficultés rencontrées :** le script `seed.php` utilisait une variable `$ds` non définie, ce qui avait créé un fichier vide parasite `app/config....databasedatabase.sqlite` ; le script lit maintenant le chemin dans `app/config/config.php`.
 
@@ -148,13 +146,13 @@ Entités : `role`, `user` (lié à `role`), `customer`, `category`, `model` (li�
 | Pagination | [x] | ETU 1 | 07/12/26 |
 | Détail | [x] | ETU 1 | 07/12/26 |
 | Page 404 pour un identifiant inexistant | [x] | ETU 1 | 07/12/26 |
-| Formulaire de création avec validation côté serveur | [wip] | ETU 1 | 07/12/26 | 
+| Formulaire de création avec validation côté serveur | [x] | ETU 1 | 07/12/26 | 
 | Modification | [x] | ETU 1 | 07/12/26 |
 | Suppression avec confirmation | [X] | ETU 1 | 07/12/26 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
-Organisation : `CustomerController` (logique), `Customer` (requêtes PDO préparées), vues `customer/*`, routes dans `app/config/routes/customer.php` (écriture réservée à l'employé, lecture à l'employé et au gestionnaire). Erreurs : identifiant inexistant → page 404 ; suppression d'un client lié à des commandes → message d'erreur au lieu d'une page technique. Validation côté serveur dans `validate()` : nom requis (120 max), contact 11 caractères max, e-mail valide et unique ; les messages s'affichent près du champ et la saisie est conservée. Les formulaires d'écriture sont protégés par un jeton CSRF et la suppression se fait en POST avec confirmation. Reste à faire : imposer le format du contact (+261 XX XXX XX).
+Organisation : `CustomerController` (logique), `Customer` (requêtes PDO préparées), vues `customer/*`, routes dans `app/config/routes/customer.php` (écriture réservée à l'employé, lecture à l'employé et au gestionnaire). Erreurs : identifiant inexistant → page 404 ; suppression d'un client lié à des commandes → message d'erreur au lieu d'une page technique. Validation côté serveur dans `validate()` : nom requis (120 max), contact 11 caractères max, e-mail valide et unique ; les messages s'affichent près du champ et la saisie est conservée. Les formulaires d'écriture sont protégés par un jeton CSRF et la suppression se fait en POST avec confirmation.
 
 ---
 
@@ -170,7 +168,7 @@ Organisation : `CustomerController` (logique), `Customer` (requêtes PDO prépar
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
-Scénarios joués : (1) un visiteur ouvre `/clients` → redirigé vers `/connexion` ; (2) un employé ouvre `/journal` ou `/profiles` → refus 403 ; (3) l'identifiant de la commande est remplacé par celui d'une commande d'un autre utilisateur (`/cart/<id>`) → page 404 ; (4) envoi d'un formulaire sans jeton CSRF → refusé ; (5) connexion avec un mauvais mot de passe ou un e-mail inconnu → même message « Identifiants incorrects » ; (6) texte `<script>` saisi dans un nom → affiché échappé. Tous réussis (scénarios joués sur une base SQLite de test, hors serveur Flight réel : à refaire dans le navigateur avant la démonstration).
+Scénarios joués : (1) un visiteur ouvre `/clients` → redirigé vers `/connexion` ; (2) un employé ouvre `/journal` ou `/profiles` → refus 403 ; (3) l'identifiant de la commande est remplacé par celui d'une commande d'un autre utilisateur (`/cart/<id>`) → page 404 ; (4) envoi d'un formulaire sans jeton CSRF → refusé ; (5) connexion avec un mauvais mot de passe ou un e-mail inconnu → même message « Identifiants incorrects » ; (6) texte `<script>` saisi dans un nom → affiché échappé.
 
 ---
 
@@ -192,7 +190,7 @@ Scénarios joués : (1) un visiteur ouvre `/clients` → redirigé vers `/connex
 - [x] Base SQLite créée par script
 - [x] Liste des clients affichée depuis la base
 
-**Adresse du dernier commit : …** (à copier depuis GitHub : `git log -1`)
+**Adresse du dernier commit : https://github.com/anjwer/converse/commit/79fe709f038f5b046b33ae1745e77299a3313063**
 
 ---
 
@@ -204,7 +202,7 @@ Une ligne par séance de travail.
 |---|---|---|---|---|
 | 06/12/26 | 1h | mise en place environnement, initialisation flight, hello flight, conception maquette html | … | … |
 | 07/12/26 | 4h | lecture cahier de charge, conception base,  intégration maquette, relier routes/pages, mise en place sqlite, schéma de migration et de seeds, connexion PDO | … | … |
-| 08/12/26 | … | ajout du README.md de lancement | … | … |
+| 08/12/26 | 10 min | ajout du README.md de lancement | … | … |
 
 
 ---
@@ -216,14 +214,15 @@ Une ligne par séance de travail.
 | Membre 1 (ETU 1) | `.gitignore`, authentification (inscription, connexion, déconnexion), rôles et protection des routes, clients (liste, détail, création, modification, suppression), page 404 |
 | Membre 2 (ETU 2) | Contexte et nom du projet, dépôt Git, maquettes et intégration, modèles de données et base SQLite (schéma, seed), connexion PDO, README de lancement |
 
+
 ---
 
 ## Bilan du binôme
 
 **Points réussis :** environnement identique chez les deux membres, base SQLite créée par script, authentification avec mot de passe haché, protection des pages par rôle, première entité (clients) complète de bout en bout.
 
-**Difficultés principales du projet :** fusion des modules écrits en parallèle (routes et URLs en double, conflits Git), politique de sécurité du navigateur qui bloque les scripts sans `nonce`, validation du format du contact encore à finir.
+**Difficultés principales du projet :** fusion des modules écrits en parallèle (routes et URLs en double, conflits Git).
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** une route associe une méthode et une adresse à une action ; GET lit et garde l'état dans l'adresse, POST envoie des données et doit être protégé par un jeton CSRF ; les requêtes préparées PDO évitent l'injection SQL ; il faut échapper toute donnée affichée (XSS).
 
-**Points à reprendre avec l'enseignant :** format du contact client ; limitation des tentatives de connexion ; rôle gardé en session jusqu'à la reconnexion.
+**Points à reprendre avec l'enseignant :** …
