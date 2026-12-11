@@ -92,9 +92,9 @@ gestion de rôles
 - [x] Profil
   - [x] Mise à jour du profil
 
-- [ ] Produit
-  - [ ] ajouter colonne stock 
-  - [ ] rendre le chemin d'ajout inaccessible pour les visiteurs 
+- [x] Produit
+  - [x] ajouter colonne stock 
+  - [x] rendre le chemin d'ajout inaccessible pour les visiteurs 
   - [x] séparation de produit et de modèle 
 - [ ] Tableau de bord
   - [x] KPI : commandes du jour 

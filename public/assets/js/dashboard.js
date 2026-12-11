@@ -11,6 +11,8 @@
   const fromInput = form.elements.from;
   const toInput = form.elements.to;
   const periodInput = form.elements.period;
+  const statusInput = form.elements.status;
+  const statusLabels = { pending: "Pending", paid: "Paid", cancelled: "Cancelled" };
   let request;
 
   function chartData(rows, from, to) {
@@ -66,6 +68,9 @@
     document.querySelector("#dashboard-revenue").textContent = currency.format(stats.summary.revenue);
     document.querySelector("#dashboard-units").textContent = number.format(stats.summary.units);
     document.querySelector("#dashboard-average").textContent = currency.format(stats.summary.average_order);
+    const statusKey = stats.summary.status || "pending";
+    document.querySelector("#dashboard-status-kpi-label").textContent = `${statusLabels[statusKey] || statusKey} orders`;
+    document.querySelector("#dashboard-status-kpi-count").textContent = number.format(stats.summary.status_orders ?? 0);
 
     const values = chartData(stats.chart, from, to);
     revenueChart.data.labels = values.labels;
@@ -112,6 +117,7 @@
   periodInput.addEventListener("change", setPeriod);
   fromInput.addEventListener("change", () => { periodInput.value = "custom"; });
   toInput.addEventListener("change", () => { periodInput.value = "custom"; });
+  statusInput?.addEventListener("change", () => { form.requestSubmit(); });
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -128,7 +134,11 @@
     status.hidden = true;
 
     try {
-      const params = new URLSearchParams({ from: fromInput.value, to: toInput.value });
+      const params = new URLSearchParams({
+        from: fromInput.value,
+        to: toInput.value,
+        status: statusInput?.value || "pending",
+      });
       const response = await fetch(`${dashboard.dataset.statsUrl}?${params}`, {
         headers: { Accept: "application/json" },
         signal: currentRequest.signal,

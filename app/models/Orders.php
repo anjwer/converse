@@ -340,7 +340,16 @@ class Orders {
     return $stmt->execute([$this->id]);
   }
 
-  public function getDashboardStats(string $from, string $to): array {
+  public function getDashboardStats(string $from, string $to, string $status = 'pending'): array {
+    if (!in_array($status, ['pending', 'paid', 'cancelled'], true)) {
+      $status = 'pending';
+    }
+
+    $statusStmt = $this->db->prepare(
+      'SELECT COUNT(*) FROM orders WHERE status = ? AND date(date_order) BETWEEN ? AND ?'
+    );
+    $statusStmt->execute([$status, $from, $to]);
+    $statusOrders = (int) $statusStmt->fetchColumn();
     $summaryStmt = $this->db->prepare(
       'SELECT COUNT(DISTINCT o.id) AS orders,
               COALESCE(SUM(ol.quantity * ol.unit_price), 0) AS revenue,
@@ -386,6 +395,8 @@ class Orders {
         'revenue' => $revenue,
         'units' => (int) $summary['units'],
         'average_order' => $orders > 0 ? $revenue / $orders : 0.0,
+        'status' => $status,
+        'status_orders' => $statusOrders,
       ],
       'chart' => $chartStmt->fetchAll(PDO::FETCH_ASSOC),
       'best_sellers' => $sellersStmt->fetchAll(PDO::FETCH_ASSOC),
