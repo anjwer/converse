@@ -12,7 +12,7 @@
   const toInput = form.elements.to;
   const periodInput = form.elements.period;
   const statusInput = form.elements.status;
-  const statusLabels = { pending: "Pending", paid: "Paid", cancelled: "Cancelled" };
+  const statusLabels = { draft: "Draft", validated: "Validated", cancelled: "Cancelled" };
   let request;
 
   function chartData(rows, from, to) {
@@ -68,7 +68,7 @@
     document.querySelector("#dashboard-revenue").textContent = currency.format(stats.summary.revenue);
     document.querySelector("#dashboard-units").textContent = number.format(stats.summary.units);
     document.querySelector("#dashboard-average").textContent = currency.format(stats.summary.average_order);
-    const statusKey = stats.summary.status || "pending";
+    const statusKey = stats.summary.status || "draft";
     document.querySelector("#dashboard-status-kpi-label").textContent = `${statusLabels[statusKey] || statusKey} orders`;
     document.querySelector("#dashboard-status-kpi-count").textContent = number.format(stats.summary.status_orders ?? 0);
 
@@ -137,7 +137,7 @@
       const params = new URLSearchParams({
         from: fromInput.value,
         to: toInput.value,
-        status: statusInput?.value || "pending",
+        status: statusInput?.value || "draft",
       });
       const response = await fetch(`${dashboard.dataset.statsUrl}?${params}`, {
         headers: { Accept: "application/json" },

@@ -3,7 +3,7 @@ namespace app\models;
 
 use PDO;
 
-// status : 'pending', 'paid' ou 'cancelled'
+// status : 'draft', 'validated' ou 'cancelled'
 class Orders {
 
   private $db;
@@ -65,7 +65,7 @@ class Orders {
     $status = isset($filters['status']) && is_string($filters['status'])
       ? $filters['status']
       : '';
-    if (in_array($status, ['pending', 'paid', 'cancelled'], true)) {
+    if (in_array($status, ['draft', 'validated', 'cancelled'], true)) {
       $where[] = 'o.status = ?';
       $params[] = $status;
     }
@@ -221,7 +221,7 @@ class Orders {
       $check = $this->db->prepare('SELECT status FROM orders WHERE id = ? AND id_user = ?');
       $check->execute([$orderId, $userId]);
       $order = $check->fetch(PDO::FETCH_ASSOC);
-      if (!$order || $order['status'] !== 'pending') {
+      if (!$order || $order['status'] !== 'draft') {
         throw new \RuntimeException('Order is not editable.');
       }
 
@@ -280,7 +280,7 @@ class Orders {
   }
 
   public function updateStatus(int $orderId, int $userId, string $newStatus): bool {
-      if (!in_array($newStatus, ['paid', 'cancelled'], true)) {
+      if (!in_array($newStatus, ['validated', 'cancelled'], true)) {
           throw new \InvalidArgumentException('Invalid status transition.');
       }
 
@@ -289,7 +289,7 @@ class Orders {
       try {
           $stmt = $this->db->prepare(
               "UPDATE orders SET status = ?
-              WHERE id = ? AND id_user = ? AND status = 'pending'"
+              WHERE id = ? AND id_user = ? AND status = 'draft'"
           );
           $stmt->execute([$newStatus, $orderId, $userId]);
 
@@ -325,7 +325,7 @@ class Orders {
   // date_order est rempli automatiquement par la base (datetime('now'))
   public function create(): bool {
     $stmt = $this->db->prepare('INSERT INTO orders (id_customer, id_user, status) VALUES (?, ?, ?)');
-    $ok = $stmt->execute([$this->id_customer, $this->id_user, $this->status ?? 'pending']);
+    $ok = $stmt->execute([$this->id_customer, $this->id_user, $this->status ?? 'draft']);
     $this->id = (int) $this->db->lastInsertId();
     return $ok;
   }
@@ -340,9 +340,9 @@ class Orders {
     return $stmt->execute([$this->id]);
   }
 
-  public function getDashboardStats(string $from, string $to, string $status = 'pending'): array {
-    if (!in_array($status, ['pending', 'paid', 'cancelled'], true)) {
-      $status = 'pending';
+  public function getDashboardStats(string $from, string $to, string $status = 'draft'): array {
+    if (!in_array($status, ['draft', 'validated', 'cancelled'], true)) {
+      $status = 'draft';
     }
 
     $statusStmt = $this->db->prepare(

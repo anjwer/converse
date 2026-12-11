@@ -52,7 +52,7 @@ INSERT OR IGNORE INTO product (id, id_model, size, id_color, description, price,
 
 -- -- Commandes
 -- INSERT OR IGNORE INTO orders (id, id_customer, id_user, date_order, status) VALUES
---     (1, 1, 3, '2026-12-05 10:15:00', 'paid'),
+--     (1, 1, 3, '2026-12-05 10:15:00', 'validated'),
 --     (2, 2, 3, '2026-12-06 14:40:00', 'pending'),
 --     (3, 3, 2, '2026-12-07 09:05:00', 'cancelled');
 

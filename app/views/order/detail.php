@@ -1,8 +1,8 @@
 <?php
 $e = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 $statusLabels = [
-  'pending' => 'Pending',
-  'paid' => 'Paid',
+  'draft' => 'draft',
+  'validated' => 'validated',
   'cancelled' => 'Cancelled',
 ];
 $orderDate = new DateTimeImmutable($order['date_order']);
@@ -22,14 +22,14 @@ use app\helpers\Auth;
         </span>
       </p>
     </div>
-    <?php if ($order['status'] === 'pending'): ?>
+    <?php if ($order['status'] === 'draft'): ?>
       <div class="page-head__actions">
         <a class="btn btn--outline" href="/cart/<?= (int) $order['id'] ?>/edit">Edit order</a>
 
         <form class="inline-form" method="post" action="/cart/<?= (int) $order['id'] ?>/status">
           <input type="hidden" name="csrf" value="<?= $e(Auth::csrfToken()) ?>">
-          <input type="hidden" name="status" value="paid">
-          <button type="submit" class="btn">Mark as paid</button>
+          <input type="hidden" name="status" value="validated">
+          <button type="submit" class="btn">Mark as validated</button>
         </form>
 
         <form class="inline-form" method="post" action="/cart/<?= (int) $order['id'] ?>/status"

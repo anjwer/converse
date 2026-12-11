@@ -25,7 +25,7 @@ class OrdersController {
 		$status = isset($_GET['status']) && is_scalar($_GET['status'])
 			? (string) $_GET['status']
 			: '';
-		if (!in_array($status, ['pending', 'paid', 'cancelled'], true)) {
+		if (!in_array($status, ['draft', 'validated', 'cancelled'], true)) {
 			$status = '';
 		}
 
@@ -88,8 +88,8 @@ class OrdersController {
 			return;
 		}
 
-		// Seules les commandes "pending" sont modifiables
-		if ($details['order']['status'] !== 'pending') {
+		// Seules les commandes "draft" sont modifiables
+		if ($details['order']['status'] !== 'draft') {
 			Auth::flash('error', 'This order can no longer be edited.');
 			$this->app->redirect('/cart/' . (int) $id);
 		}
@@ -223,7 +223,7 @@ class OrdersController {
 			(new ErrorController($this->app))->show(404);
 			return;
 		}
-		if ($existing['order']['status'] !== 'pending') {
+		if ($existing['order']['status'] !== 'draft') {
 			Auth::flash('error', 'This order can no longer be edited.');
 			$this->app->redirect('/cart/' . $id);
 		}
@@ -332,7 +332,7 @@ class OrdersController {
 			? trim((string) $_POST['status'])
 			: '';
 
-		if (!in_array($newStatus, ['paid', 'cancelled'], true)) {
+		if (!in_array($newStatus, ['validated', 'cancelled'], true)) {
 			Auth::flash('error', 'Invalid status.');
 			$this->app->redirect('/cart/' . $id);
 			return;
@@ -348,8 +348,8 @@ class OrdersController {
 		}
 
 		Audit::log('order.' . $newStatus, 'order', $id);
-		Auth::flash('success', $newStatus === 'paid'
-			? 'Order marked as paid.'
+		Auth::flash('success', $newStatus === 'validated'
+			? 'Order marked as validated.'
 			: 'Order cancelled.');
 		$this->app->redirect('/cart/' . $id);
 	}

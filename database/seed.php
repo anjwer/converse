@@ -129,8 +129,8 @@ try {
          VALUES (:id, :id_customer, :id_user, :date_order, :status)'
     );
     foreach ([
-        ['id' => 1, 'id_customer' => 1, 'id_user' => 3, 'date_order' => '2026-12-05 10:15:00', 'status' => 'paid'],
-        ['id' => 2, 'id_customer' => 2, 'id_user' => 3, 'date_order' => '2026-12-06 14:40:00', 'status' => 'pending'],
+        ['id' => 1, 'id_customer' => 1, 'id_user' => 3, 'date_order' => '2026-12-05 10:15:00', 'status' => 'validated'],
+        ['id' => 2, 'id_customer' => 2, 'id_user' => 3, 'date_order' => '2026-12-06 14:40:00', 'status' => 'draft'],
         ['id' => 3, 'id_customer' => 3, 'id_user' => 2, 'date_order' => '2026-12-07 09:05:00', 'status' => 'cancelled'],
     ] as $order) {
         $stmtOrder->execute($order);
