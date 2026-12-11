@@ -105,6 +105,16 @@ CREATE TABLE IF NOT EXISTS password_reset (
 );
 CREATE INDEX IF NOT EXISTS idx_password_reset_user ON password_reset(id_user, created_at);
 
+-- Limitation des tentatives de connexion : échecs retenus pendant 15 minutes.
+CREATE TABLE IF NOT EXISTS login_attempt (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ip TEXT NOT NULL,
+    email TEXT NOT NULL,
+    attempted_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_login_attempt_ip_time ON login_attempt(ip, attempted_at);
+CREATE INDEX IF NOT EXISTS idx_login_attempt_email_time ON login_attempt(email, attempted_at);
+
 -- Journal des actions (audit). user_name est une copie : le journal reste
 -- lisible même si le compte est supprimé (id_user passe alors à NULL).
 CREATE TABLE IF NOT EXISTS action_log (

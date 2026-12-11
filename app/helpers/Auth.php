@@ -42,6 +42,38 @@ class Auth {
     return self::user()['role'] ?? self::ROLE_VISITOR;
   }
 
+  /**
+   * Rafraîchit l'identité depuis la base à chaque requête.
+   * Toute modification du rôle ou de l'état du compte est donc appliquée immédiatement.
+   */
+  public static function refreshFromDatabase($db): void {
+    $sessionUser = self::user();
+    if ($sessionUser === null) {
+      return;
+    }
+
+    $stmt = $db->prepare(
+      'SELECT u.id, u.name, u.email, u.active, r.label AS role
+       FROM user u
+       JOIN role r ON r.id = u.id_role
+       WHERE u.id = ?'
+    );
+    $stmt->execute([(int) ($sessionUser['id'] ?? 0)]);
+    $current = $stmt->fetch();
+
+    if (!$current || (int) $current['active'] !== 1) {
+      self::logout();
+      return;
+    }
+
+    $_SESSION['user'] = [
+      'id'    => (int) $current['id'],
+      'name'  => (string) $current['name'],
+      'email' => (string) $current['email'],
+      'role'  => (string) $current['role'],
+    ];
+  }
+
   /** $roles = [] => tout utilisateur connecté ; sinon l'un des rôles listés. */
   public static function hasRole(array $roles): bool {
     if (!self::check()) {
