@@ -30,7 +30,7 @@ class OrdersController {
 		$status = isset($_GET['status']) && is_scalar($_GET['status'])
 			? (string) $_GET['status']
 			: '';
-		if (!in_array($status, ['draft', 'validated', 'cancelled'], true)) {
+		if (!in_array($status, ['draft', 'validated', 'delivered', 'cancelled'], true)) {
 			$status = '';
 		}
 
@@ -404,9 +404,11 @@ class OrdersController {
 			return;
 		}
 
-		$deleted = (new Orders($this->app->db()))->softDelete($id, $this->userId());
+		$order = new Orders($this->app->db());
+		$order->id = $id;
+		$deleted = $order->delete();
 		if (!$deleted) {
-			Auth::flash('error', 'Draft orders must be cancelled before they can be removed.');
+			Auth::flash('error', 'This order is unavailable or a draft that must be cancelled first.');
 			$this->app->redirect('/orders');
 			return;
 		}
