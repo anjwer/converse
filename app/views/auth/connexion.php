@@ -12,6 +12,9 @@ $old = $old ?? [];
     <?php if (!empty($errors['global'])): ?>
       <div class="flash flash--error"><?= H::e($errors['global']) ?></div>
     <?php endif; ?>
+    <?php if (!empty($errors['email_unverified'])): ?>
+      <p><a href="/verification-email/renvoi">Resend the verification link</a></p>
+    <?php endif; ?>
 
     <form class="form" id="form-login" method="post" action="/connexion" data-validate novalidate>
       <input type="hidden" name="csrf" value="<?= H::e(Auth::csrfToken()) ?>">
