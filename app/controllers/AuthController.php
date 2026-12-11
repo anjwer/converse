@@ -88,7 +88,8 @@ class AuthController {
 		]);
 		Audit::log('auth.login');
 		Auth::flash('success', 'Bienvenue ' . $user->name . ' !');
-		Auth::redirect(Auth::pullNext() ?? '/converse');
+		$defaultHome = $role->label === Auth::ROLE_MANAGER ? '/dashboard' : '/converse';
+		Auth::redirect(Auth::pullNext() ?? $defaultHome);
 	}
 
 	private function showLoginWithErrors(array $errors, array $old) {

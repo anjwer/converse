@@ -45,11 +45,19 @@
         </div>
       </div>
 
-      <div class="field <?= isset($errors['price']) ? 'invalid' : '' ?>">
-        <label for="price">Price (€)</label>
-        <input type="number" id="price" name="price" min="0" max="100000" step="0.01"
-          value="<?= H::e($values['price'] ?? '') ?>" required>
-        <?php if (isset($errors['price'])): ?><small class="error-msg"><?= H::e($errors['price']) ?></small><?php endif; ?>
+      <div class="form__grid">
+        <div class="field <?= isset($errors['price']) ? 'invalid' : '' ?>">
+          <label for="price">Price (€)</label>
+          <input type="number" id="price" name="price" min="0" max="100000" step="0.01"
+            value="<?= H::e($values['price'] ?? '') ?>" required>
+          <?php if (isset($errors['price'])): ?><small class="error-msg"><?= H::e($errors['price']) ?></small><?php endif; ?>
+        </div>
+        <div class="field <?= isset($errors['stock']) ? 'invalid' : '' ?>">
+          <label for="stock">Stock</label>
+          <input type="number" id="stock" name="stock" min="0" step="1"
+            value="<?= H::e($values['stock'] ?? '0') ?>" required>
+          <?php if (isset($errors['stock'])): ?><small class="error-msg"><?= H::e($errors['stock']) ?></small><?php endif; ?>
+        </div>
       </div>
 
       <div class="field <?= isset($errors['description']) ? 'invalid' : '' ?>">

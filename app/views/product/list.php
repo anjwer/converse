@@ -1,4 +1,7 @@
-<?php use app\helpers\Html as H; ?>
+<?php
+use app\helpers\Auth;
+use app\helpers\Html as H;
+?>
 <main class="container">
   <nav class="breadcrumb"><a href="/">Home</a> / <span>Products</span></nav>
 
@@ -7,7 +10,9 @@
       <h1 class="page-title">Products</h1>
       <p class="page-sub">Browse the collection and filter by size, color, and category.</p>
     </div>
-    <a class="btn" href="/products/create">Add product</a>
+    <?php if (Auth::hasRole([Auth::ROLE_EMPLOYEE])): ?>
+      <a class="btn" href="/products/create">Add product</a>
+    <?php endif; ?>
   </div>
 
   <button type="button" class="btn btn--outline filter-toggle" id="toggle-filters">Filters</button>
@@ -136,6 +141,12 @@
             <h2 class="product-card__name"><?= H::e($item['model_name']) ?></h2>
             <p class="product-card__meta">
               <?= H::e($item['category']) ?> · <?= H::e($item['color']) ?> · Size <?= H::e($item['size']) ?>
+            </p>
+            <?php $stock = (int) ($item['stock'] ?? 0); ?>
+            <p>
+              <span class="stock-badge <?= $stock > 0 ? 'stock-badge--in' : 'stock-badge--out' ?>">
+                <?= $stock > 0 ? 'In stock (' . $stock . ')' : 'Not available' ?>
+              </span>
             </p>
             <p class="price">€<?= number_format((float) $item['price'], 2, '.', ',') ?></p>
           </a>

@@ -4,7 +4,7 @@ gestion de rôles
  voir liste des chaussures 
  voir fiche des chaussures
 
-- utilisateur 
+- utilisateur/ employee 
   voir liste des chaussures 
   voir fiche des chaussures 
   crud chaussures
@@ -15,7 +15,7 @@ gestion de rôles
  voir liste des clients 
  voir fiche d'un client
 
-- gestionnaire 
+- gestionnaire/ manager
   voir le dashboard 
     - meilleurs ventes trié par période 
     - évolution du CA
@@ -26,7 +26,7 @@ gestion de rôles
  voir liste des clients 
  voir fiche d'un client
 
-- administrateur
+- administrateur/ admin
   voir liste des comptes 
   voir fiche d'un compte 
  changer les droits pour un compte
@@ -89,12 +89,12 @@ gestion de rôles
 - [x] Tableau de bord
   - [x] Meilleures ventes filtrables par période
   - [x] Évolution du CA filtrable par période
-- [ ] Profil
-  - [ ] Mise à jour du profil
+- [x] Profil
+  - [x] Mise à jour du profil
 
-- [ ] Produit
-  - [ ] ajouter colonne stock 
-  - [ ] rendre le chemin d'ajout inaccessible pour les visiteurs 
+- [x] Produit
+  - [x] ajouter colonne stock 
+  - [x] rendre le chemin d'ajout inaccessible pour les visiteurs 
   - [x] séparation de produit et de modèle 
 - [ ] Tableau de bord
   - [x] KPI : commandes du jour 

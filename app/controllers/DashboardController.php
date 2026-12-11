@@ -20,6 +20,7 @@ class DashboardController {
 		$defaultFrom = $today->modify('-29 days')->format('Y-m-d');
 		$from = $this->validDate($_GET['from'] ?? null);
 		$to = $this->validDate($_GET['to'] ?? null);
+		$status = $this->validStatus($_GET['status'] ?? null);
 		$error = null;
 		$period = '30';
 
@@ -33,13 +34,14 @@ class DashboardController {
 			$to = $defaultTo;
 		}
 
-		$stats = (new Orders($this->app->db()))->getDashboardStats($from, $to);
+		$stats = (new Orders($this->app->db()))->getDashboardStats($from, $to, $status);
 		$this->app->render('modal', [
 			'title' => 'Dashboard — MyKonversa',
 			'page' => 'dashboard/index',
 			'from' => $from,
 			'to' => $to,
 			'period' => $period,
+			'status' => $status,
 			'error' => $error,
 			'stats' => $stats,
 		]);
@@ -48,6 +50,7 @@ class DashboardController {
 	public function stats() {
 		$from = $this->validDate($_GET['from'] ?? null);
 		$to = $this->validDate($_GET['to'] ?? null);
+		$status = $this->validStatus($_GET['status'] ?? null);
 
 		if (!$from || !$to || $from > $to) {
 			$this->app->response()->status(422);
@@ -55,7 +58,13 @@ class DashboardController {
 			return;
 		}
 
-		$this->app->json((new Orders($this->app->db()))->getDashboardStats($from, $to));
+		$this->app->json((new Orders($this->app->db()))->getDashboardStats($from, $to, $status));
+	}
+
+	private function validStatus($value): string {
+		return is_string($value) && in_array($value, ['pending', 'paid', 'cancelled'], true)
+			? $value
+			: 'pending';
 	}
 
 	private function validDate($value): ?string {

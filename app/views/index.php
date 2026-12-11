@@ -61,14 +61,14 @@ $e = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
   </div>
 </section>
 
-  <section class="feature">
+  <!-- <section class="feature">
     <div class="feature__media"></div>
     <div class="feature__text">
       <h2>Made to<br>last</h2>
       <p>Recycled materials, reinforced soles, and timeless design: discover our refreshed Classic range.</p>
       <a href="/products" class="btn">Explore the Classic range</a>
     </div>
-  </section>
+  </section> -->
 
   <!-- <section class="section">
     <div class="container">

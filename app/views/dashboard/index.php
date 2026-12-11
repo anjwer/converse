@@ -35,6 +35,14 @@ $initialStats = json_encode($stats, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG
       <label for="dashboard-to">To</label>
       <input type="date" id="dashboard-to" name="to" value="<?= $e($to) ?>" required>
     </div>
+    <div>
+      <label for="dashboard-status-filter">Order status</label>
+      <select id="dashboard-status-filter" name="status">
+        <option value="pending" <?= $status === 'pending' ? 'selected' : '' ?>>Pending</option>
+        <option value="paid" <?= $status === 'paid' ? 'selected' : '' ?>>Paid</option>
+        <option value="cancelled" <?= $status === 'cancelled' ? 'selected' : '' ?>>Cancelled</option>
+      </select>
+    </div>
     <button class="btn" type="submit">Apply</button>
   </form>
 
@@ -58,6 +66,10 @@ $initialStats = json_encode($stats, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG
     <article class="dashboard-card">
       <span>Average order</span>
       <strong id="dashboard-average">€<?= number_format($summary['average_order'], 2, '.', ',') ?></strong>
+    </article>
+    <article class="dashboard-card">
+      <span id="dashboard-status-kpi-label"><?= $e(ucfirst($status)) ?> orders</span>
+      <strong id="dashboard-status-kpi-count"><?= number_format($summary['status_orders']) ?></strong>
     </article>
   </section>
 

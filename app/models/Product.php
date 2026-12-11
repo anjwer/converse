@@ -12,6 +12,7 @@ class Product {
   public $id_color;
   public $description;
   public $price;
+  public $stock;
   public $image_url;
 
   public function __construct($db) {
@@ -27,7 +28,7 @@ class Product {
 
   public function findOrderVariants(): array {
     $stmt = $this->db->query(
-      'SELECT p.id, p.size, p.price, m.label AS model_name, co.label AS color_name
+      'SELECT p.id, p.size, p.price, p.stock, m.label AS model_name, co.label AS color_name
        FROM product p
        JOIN model m ON m.id = p.id_model
        JOIN color co ON co.id = p.id_color
@@ -43,15 +44,15 @@ class Product {
   }
 
   public function create(): bool {
-    $stmt = $this->db->prepare('INSERT INTO product (id_model, size, id_color, description, price, image_url) VALUES (?, ?, ?, ?, ?, ?)');
-    $ok = $stmt->execute([$this->id_model, $this->size, $this->id_color, $this->description, $this->price, $this->image_url]);
+    $stmt = $this->db->prepare('INSERT INTO product (id_model, size, id_color, description, price, stock, image_url) VALUES (?, ?, ?, ?, ?, ?, ?)');
+    $ok = $stmt->execute([$this->id_model, $this->size, $this->id_color, $this->description, $this->price, $this->stock ?? 0, $this->image_url]);
     $this->id = (int) $this->db->lastInsertId();
     return $ok;
   }
 
   public function update(): bool {
-    $stmt = $this->db->prepare('UPDATE product SET id_model = ?, size = ?, id_color = ?, description = ?, price = ?, image_url = ? WHERE id = ?');
-    return $stmt->execute([$this->id_model, $this->size, $this->id_color, $this->description, $this->price, $this->image_url, $this->id]);
+    $stmt = $this->db->prepare('UPDATE product SET id_model = ?, size = ?, id_color = ?, description = ?, price = ?, stock = ?, image_url = ? WHERE id = ?');
+    return $stmt->execute([$this->id_model, $this->size, $this->id_color, $this->description, $this->price, $this->stock ?? 0, $this->image_url, $this->id]);
   }
 
   public function delete(): bool {

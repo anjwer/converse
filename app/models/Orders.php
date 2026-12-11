@@ -178,12 +178,26 @@ class Orders {
         'INSERT INTO order_line (id_order, id_product, quantity, unit_price)
          SELECT ?, id, ?, price FROM product WHERE id = ?'
       );
+      $decrementStock = $this->db->prepare(
+        'UPDATE product SET stock = COALESCE(stock, 0) - CAST(? AS INTEGER) WHERE id = ? AND COALESCE(stock, 0) >= CAST(? AS INTEGER)'
+      );
+      $movement = new StockMovement($this->db);
 
       foreach ($items as $productId => $quantity) {
-        $line->execute([$orderId, $quantity, $productId]);
+        $qty = (int) $quantity;
+        $pid = (int) $productId;
+
+        $line->execute([$orderId, $qty, $pid]);
         if ($line->rowCount() !== 1) {
           throw new \RuntimeException('A selected product is no longer available.');
         }
+
+        $decrementStock->execute([$qty, $pid, $qty]);
+        if ($decrementStock->rowCount() !== 1) {
+          throw new \RuntimeException('Insufficient stock for a selected product.');
+        }
+
+        $movement->record($pid, -$qty);
       }
 
       $this->db->commit();
@@ -216,6 +230,19 @@ class Orders {
       );
       $update->execute([$customerId, $orderId, $userId]);
 
+      $oldLinesStmt = $this->db->prepare('SELECT id_product, quantity FROM order_line WHERE id_order = ?');
+      $oldLinesStmt->execute([$orderId]);
+      $oldLines = $oldLinesStmt->fetchAll(PDO::FETCH_ASSOC);
+
+      $restoreStock = $this->db->prepare('UPDATE product SET stock = COALESCE(stock, 0) + ? WHERE id = ?');
+      $movement = new StockMovement($this->db);
+      foreach ($oldLines as $oldLine) {
+        $oldQty = (int) $oldLine['quantity'];
+        $oldPid = (int) $oldLine['id_product'];
+        $restoreStock->execute([$oldQty, $oldPid]);
+        $movement->record($oldPid, $oldQty);
+      }
+
       $deleteLines = $this->db->prepare('DELETE FROM order_line WHERE id_order = ?');
       $deleteLines->execute([$orderId]);
 
@@ -223,11 +250,24 @@ class Orders {
         'INSERT INTO order_line (id_order, id_product, quantity, unit_price)
          SELECT ?, id, ?, price FROM product WHERE id = ?'
       );
+      $decrementStock = $this->db->prepare(
+        'UPDATE product SET stock = COALESCE(stock, 0) - CAST(? AS INTEGER) WHERE id = ? AND COALESCE(stock, 0) >= CAST(? AS INTEGER)'
+      );
       foreach ($quantities as $productId => $quantity) {
-        $insertLine->execute([$orderId, $quantity, $productId]);
+        $qty = (int) $quantity;
+        $pid = (int) $productId;
+
+        $insertLine->execute([$orderId, $qty, $pid]);
         if ($insertLine->rowCount() !== 1) {
           throw new \RuntimeException('A selected product is no longer available.');
         }
+
+        $decrementStock->execute([$qty, $pid, $qty]);
+        if ($decrementStock->rowCount() !== 1) {
+          throw new \RuntimeException('Insufficient stock for a selected product.');
+        }
+
+        $movement->record($pid, -$qty);
       }
 
       $this->db->commit();
@@ -244,13 +284,42 @@ class Orders {
           throw new \InvalidArgumentException('Invalid status transition.');
       }
 
-      $stmt = $this->db->prepare(
-          "UPDATE orders SET status = ?
-          WHERE id = ? AND id_user = ? AND status = 'pending'"
-      );
-      $stmt->execute([$newStatus, $orderId, $userId]);
+      $this->db->beginTransaction();
 
-      return $stmt->rowCount() === 1;
+      try {
+          $stmt = $this->db->prepare(
+              "UPDATE orders SET status = ?
+              WHERE id = ? AND id_user = ? AND status = 'pending'"
+          );
+          $stmt->execute([$newStatus, $orderId, $userId]);
+
+          if ($stmt->rowCount() !== 1) {
+              $this->db->rollBack();
+              return false;
+          }
+
+          if ($newStatus === 'cancelled') {
+              $linesStmt = $this->db->prepare('SELECT id_product, quantity FROM order_line WHERE id_order = ?');
+              $linesStmt->execute([$orderId]);
+              $restoreStock = $this->db->prepare('UPDATE product SET stock = COALESCE(stock, 0) + ? WHERE id = ?');
+              $movement = new StockMovement($this->db);
+
+              foreach ($linesStmt->fetchAll(PDO::FETCH_ASSOC) as $line) {
+                  $qty = (int) $line['quantity'];
+                  $pid = (int) $line['id_product'];
+                  $restoreStock->execute([$qty, $pid]);
+                  $movement->record($pid, $qty);
+              }
+          }
+
+          $this->db->commit();
+          return true;
+      } catch (\Throwable $error) {
+          if ($this->db->inTransaction()) {
+              $this->db->rollBack();
+          }
+          throw $error;
+      }
   }
 
   // date_order est rempli automatiquement par la base (datetime('now'))
@@ -271,7 +340,16 @@ class Orders {
     return $stmt->execute([$this->id]);
   }
 
-  public function getDashboardStats(string $from, string $to): array {
+  public function getDashboardStats(string $from, string $to, string $status = 'pending'): array {
+    if (!in_array($status, ['pending', 'paid', 'cancelled'], true)) {
+      $status = 'pending';
+    }
+
+    $statusStmt = $this->db->prepare(
+      'SELECT COUNT(*) FROM orders WHERE status = ? AND date(date_order) BETWEEN ? AND ?'
+    );
+    $statusStmt->execute([$status, $from, $to]);
+    $statusOrders = (int) $statusStmt->fetchColumn();
     $summaryStmt = $this->db->prepare(
       'SELECT COUNT(DISTINCT o.id) AS orders,
               COALESCE(SUM(ol.quantity * ol.unit_price), 0) AS revenue,
@@ -317,6 +395,8 @@ class Orders {
         'revenue' => $revenue,
         'units' => (int) $summary['units'],
         'average_order' => $orders > 0 ? $revenue / $orders : 0.0,
+        'status' => $status,
+        'status_orders' => $statusOrders,
       ],
       'chart' => $chartStmt->fetchAll(PDO::FETCH_ASSOC),
       'best_sellers' => $sellersStmt->fetchAll(PDO::FETCH_ASSOC),
