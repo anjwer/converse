@@ -3,6 +3,7 @@ $e = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 $statusLabels = [
   'draft' => 'draft',
   'validated' => 'validated',
+  'delivered' => 'Delivered',
   'cancelled' => 'Cancelled',
 ];
 $orderDate = new DateTimeImmutable($order['date_order']);

@@ -40,6 +40,7 @@ $initialStats = json_encode($stats, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG
       <select id="dashboard-status-filter" name="status">
         <option value="draft" <?= $status === 'draft' ? 'selected' : '' ?>>draft</option>
         <option value="validated" <?= $status === 'validated' ? 'selected' : '' ?>>validated</option>
+        <option value="delivered" <?= $status === 'delivered' ? 'selected' : '' ?>>Delivered</option>
         <option value="cancelled" <?= $status === 'cancelled' ? 'selected' : '' ?>>Cancelled</option>
       </select>
     </div>

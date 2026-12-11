@@ -62,7 +62,7 @@ class DashboardController {
 	}
 
 	private function validStatus($value): string {
-		return is_string($value) && in_array($value, ['draft', 'validated', 'cancelled'], true)
+		return is_string($value) && in_array($value, ['draft', 'validated', 'delivered', 'cancelled'], true)
 			? $value
 			: 'draft';
 	}
