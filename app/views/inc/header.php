@@ -20,10 +20,17 @@ $headerCategories = Flight::db()
         <a href="/products?category=<?= (int) $category['id'] ?>"><?= H::e($category['label']) ?></a>
       <?php endforeach; ?>
 
+      <?php if (Auth::hasRole([Auth::ROLE_EMPLOYEE])): ?>
+        <a href="/cart">Orders</a>
+      <?php endif; ?>
+      <?php if (Auth::hasRole([Auth::ROLE_MANAGER])): ?>
+        <a href="/dashboard">Dashboard</a>
+      <?php endif; ?>
       <?php if (Auth::hasRole([Auth::ROLE_EMPLOYEE, Auth::ROLE_MANAGER])): ?>
         <a href="/clients">Customers</a>
       <?php endif; ?>
       <?php if (Auth::hasRole([Auth::ROLE_ADMIN])): ?>
+        <a href="/profiles">Profiles</a>
         <a href="/journal">Journal</a>
       <?php endif; ?>
     </nav>

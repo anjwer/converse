@@ -1,4 +1,5 @@
 <?php
+use app\helpers\Auth;
 use app\helpers\Html as H;
 
 $image = $product['image_url'] ?? '';
@@ -31,12 +32,14 @@ $hasImage = is_string($image) && str_starts_with($image, '/') && !str_starts_wit
         <p><?= H::e($product['description']) ?></p>
       <?php endif; ?>
 
-      <div class="page-head__actions" style="margin-top: 1.5rem;">
-        <a href="/products/<?= (int) $product['id'] ?>/edit" class="btn btn--outline">Edit</a>
-        <form method="post" action="/products/<?= (int) $product['id'] ?>/delete" class="inline-form">
-          <button type="submit" class="btn btn--outline">Delete</button>
-        </form>
-      </div>
+      <?php if (Auth::hasRole([Auth::ROLE_EMPLOYEE])): ?>
+        <div class="page-head__actions" style="margin-top: 1.5rem;">
+          <a href="/products/<?= (int) $product['id'] ?>/edit" class="btn btn--outline">Edit</a>
+          <form method="post" action="/products/<?= (int) $product['id'] ?>/delete" class="inline-form">
+            <button type="submit" class="btn btn--outline">Delete</button>
+          </form>
+        </div>
+      <?php endif; ?>
     </div>
   </div>
 </main>

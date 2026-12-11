@@ -1,4 +1,7 @@
-<?php use app\helpers\Html as H; ?>
+<?php
+use app\helpers\Auth;
+use app\helpers\Html as H;
+?>
 <main class="container">
   <nav class="breadcrumb"><a href="/">Home</a> / <span>Products</span></nav>
 
@@ -7,7 +10,9 @@
       <h1 class="page-title">Products</h1>
       <p class="page-sub">Browse the collection and filter by size, color, and category.</p>
     </div>
-    <a class="btn" href="/products/create">Add product</a>
+    <?php if (Auth::hasRole([Auth::ROLE_EMPLOYEE])): ?>
+      <a class="btn" href="/products/create">Add product</a>
+    <?php endif; ?>
   </div>
 
   <button type="button" class="btn btn--outline filter-toggle" id="toggle-filters">Filters</button>

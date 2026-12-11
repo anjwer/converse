@@ -7,6 +7,7 @@ use app\controllers\DashboardController;
 use app\controllers\HomeController;
 use app\controllers\OrdersController;
 use app\controllers\ProductController;
+use app\controllers\ProfileController;
 use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
@@ -25,6 +26,10 @@ $app->map('notFound', function() use ($app) {
 // This wraps all routes in the group with the SecurityHeadersMiddleware
 $router->group('', function(Router $router) use ($app) {
 	/* ---------- Pages publiques (visiteur) ---------- */
+
+	$router->get('/', function() use ($app) {
+		(new HomeController($app))->index();
+	});
 
 	$router->get('/converse', function() use ($app) {
 		(new HomeController($app))->index();
@@ -70,28 +75,23 @@ $router->group('', function(Router $router) use ($app) {
 		});
 	}, [ new RoleMiddleware($app, ['employe']) ]);
 
-	$router->get('/dashboard', function() use ($app) {
-		(new DashboardController($app))->index();
-	});
-	$router->get('/dashboard/stats', function() use ($app) {
-		(new DashboardController($app))->stats();
-	});
-
-	$router->group('/products', function(Router $router) use ($app) {
+	/* ---------- Dashboard (gestionnaire uniquement) ---------- */
+	$router->group('/dashboard', function(Router $router) use ($app) {
 		$router->get('', function() use ($app) {
-			(new ProductController($app))->index();
+			(new DashboardController($app))->index();
 		});
-		$router->get('/catalog', function() use ($app) {
-			(new ProductController($app))->catalog();
+		$router->get('/stats', function() use ($app) {
+			(new DashboardController($app))->stats();
 		});
+	}, [ new RoleMiddleware($app, ['gestionnaire']) ]);
+
+	/* ---------- Produits : écriture (employé), lecture (public) ---------- */
+	$router->group('/products', function(Router $router) use ($app) {
 		$router->get('/create', function() use ($app) {
 			(new ProductController($app))->createForm();
 		});
 		$router->post('', function() use ($app) {
 			(new ProductController($app))->store();
-		});
-		$router->get('/@id:[0-9]+', function($id) use ($app) {
-			(new ProductController($app))->show($id);
 		});
 		$router->get('/@id:[0-9]+/edit', function($id) use ($app) {
 			(new ProductController($app))->editForm($id);
@@ -101,6 +101,18 @@ $router->group('', function(Router $router) use ($app) {
 		});
 		$router->post('/@id:[0-9]+/delete', function($id) use ($app) {
 			(new ProductController($app))->delete($id);
+		});
+	}, [ new RoleMiddleware($app, ['employe']) ]);
+
+	$router->group('/products', function(Router $router) use ($app) {
+		$router->get('', function() use ($app) {
+			(new ProductController($app))->index();
+		});
+		$router->get('/catalog', function() use ($app) {
+			(new ProductController($app))->catalog();
+		});
+		$router->get('/@id:[0-9]+', function($id) use ($app) {
+			(new ProductController($app))->show($id);
 		});
 	});
 
@@ -128,29 +140,33 @@ $router->group('', function(Router $router) use ($app) {
 		});
 	});
 
+	/* ---------- Profils / comptes (administrateur uniquement) ---------- */
 	$router->group('/profiles', function(Router $router) use ($app) {
 		$router->get('', function() use ($app) {
-			(new ModelController($app))->index();
+			(new ProfileController($app))->index();
 		});
 		$router->get('/create', function() use ($app) {
-			(new ProductController($app))->createForm();
+			(new ProfileController($app))->createForm();
 		});
 		$router->post('', function() use ($app) {
-			(new ProductController($app))->store();
+			(new ProfileController($app))->store();
 		});
 		$router->get('/@id:[0-9]+', function($id) use ($app) {
-			(new ProductController($app))->show($id);
+			(new ProfileController($app))->show((int) $id);
 		});
 		$router->get('/@id:[0-9]+/edit', function($id) use ($app) {
-			(new ProductController($app))->editForm($id);
+			(new ProfileController($app))->editForm((int) $id);
 		});
 		$router->post('/@id:[0-9]+', function($id) use ($app) {
-			(new ProductController($app))->update($id);
+			(new ProfileController($app))->update((int) $id);
+		});
+		$router->post('/@id:[0-9]+/role', function($id) use ($app) {
+			(new ProfileController($app))->updateRole((int) $id);
 		});
 		$router->post('/@id:[0-9]+/delete', function($id) use ($app) {
-			(new ProductController($app))->delete($id);
+			(new ProfileController($app))->delete((int) $id);
 		});
-	});
+	}, [ new RoleMiddleware($app, ['administrateur']) ]);
 
 	$router->get('/page_error', function() use ($app) {
 		$app->redirect('/page-error');
@@ -172,6 +188,7 @@ $router->group('', function(Router $router) use ($app) {
 
 	require __DIR__ . '/routes/auth.php';      // connexion, inscription, déconnexion, mot de passe
 	require __DIR__ . '/routes/customer.php';  // clients
+	require __DIR__ . '/routes/journal.php';   // journal des actions (administrateur)
 	require __DIR__ . '/routes/journal.php';   // journal des actions (administrateur)
 
 	// Pour les autres modules, même principe avec RoleMiddleware :

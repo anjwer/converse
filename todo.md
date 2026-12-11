@@ -4,7 +4,7 @@ gestion de rôles
  voir liste des chaussures 
  voir fiche des chaussures
 
-- utilisateur 
+- utilisateur/ employee 
   voir liste des chaussures 
   voir fiche des chaussures 
   crud chaussures
@@ -15,7 +15,7 @@ gestion de rôles
  voir liste des clients 
  voir fiche d'un client
 
-- gestionnaire 
+- gestionnaire/ manager
   voir le dashboard 
     - meilleurs ventes trié par période 
     - évolution du CA
@@ -26,7 +26,7 @@ gestion de rôles
  voir liste des clients 
  voir fiche d'un client
 
-- administrateur
+- administrateur/ admin
   voir liste des comptes 
   voir fiche d'un compte 
  changer les droits pour un compte
