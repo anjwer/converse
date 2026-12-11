@@ -26,11 +26,13 @@ use app\helpers\Html as H;
         <?php if (isset($errors['email'])): ?><small class="error-msg"><?= H::e($errors['email']) ?></small><?php endif; ?>
       </div>
 
-      <div class="field <?= isset($errors['password']) ? 'invalid' : '' ?>">
-        <label for="password"><?= $isEdit ? 'New password (leave blank to keep current)' : 'Password' ?></label>
-        <input type="password" id="password" name="password" minlength="8" <?= $isEdit ? '' : 'required' ?>>
-        <?php if (isset($errors['password'])): ?><small class="error-msg"><?= H::e($errors['password']) ?></small><?php endif; ?>
-      </div>
+      <?php if (!$isEdit): ?>
+        <div class="field <?= isset($errors['password']) ? 'invalid' : '' ?>">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" minlength="8" required>
+          <?php if (isset($errors['password'])): ?><small class="error-msg"><?= H::e($errors['password']) ?></small><?php endif; ?>
+        </div>
+      <?php endif; ?>
 
       <div class="field <?= isset($errors['id_role']) ? 'invalid' : '' ?>">
         <label for="id_role">Role</label>

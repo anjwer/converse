@@ -18,6 +18,93 @@ class ProfileController {
 		$this->app = $app;
 	}
 
+	public function myProfile(): void {
+		$userId = (int) (Auth::user()['id'] ?? 0);
+		$user = (new User($this->app->db()))->findById($userId);
+		if (!$user) {
+			Auth::logout();
+			$this->app->redirect('/connexion');
+			return;
+		}
+
+		$this->view('profile/my-profile', 'My profile', [
+			'user' => $user,
+			'errors' => [],
+		]);
+	}
+
+	public function updateMyProfile(): void {
+		if (!$this->checkCsrf('/profile')) {
+			return;
+		}
+
+		$userId = (int) (Auth::user()['id'] ?? 0);
+		$user = (new User($this->app->db()))->findById($userId);
+		if (!$user) {
+			Auth::logout();
+			$this->app->redirect('/connexion');
+			return;
+		}
+
+		$errors = [];
+		$values = [
+			'name' => isset($_POST['name']) && is_scalar($_POST['name']) ? trim((string) $_POST['name']) : '',
+			'email' => isset($_POST['email']) && is_scalar($_POST['email']) ? strtolower(trim((string) $_POST['email'])) : '',
+		];
+		if (array_key_exists('role', $_POST) || array_key_exists('id_role', $_POST)) {
+			$errors['global'] = 'Role changes are not allowed from your profile.';
+		}
+		if ($values['name'] === '' || mb_strlen($values['name']) > 120) {
+			$errors['name'] = 'Name is required (120 characters maximum).';
+		}
+		if (filter_var($values['email'], FILTER_VALIDATE_EMAIL) === false) {
+			$errors['email'] = 'Please enter a valid e-mail address.';
+		} else {
+			$existing = (new User($this->app->db()))->findByEmail($values['email']);
+			if ($existing && (int) $existing->id !== $userId) {
+				$errors['email'] = 'An account with this e-mail already exists.';
+			}
+		}
+
+		$currentPassword = isset($_POST['current_password']) && is_string($_POST['current_password']) ? $_POST['current_password'] : '';
+		$newPassword = isset($_POST['new_password']) && is_string($_POST['new_password']) ? $_POST['new_password'] : '';
+		$confirmPassword = isset($_POST['password_confirmation']) && is_string($_POST['password_confirmation']) ? $_POST['password_confirmation'] : '';
+		if ($newPassword !== '' || $confirmPassword !== '' || $currentPassword !== '') {
+			if (!password_verify($currentPassword, $user->password)) {
+				$errors['current_password'] = 'Current password is incorrect.';
+			}
+			if (mb_strlen($newPassword) < 8) {
+				$errors['new_password'] = 'Password must be at least 8 characters.';
+			} elseif ($newPassword === $currentPassword) {
+				$errors['new_password'] = 'The new password must differ from the current password.';
+			}
+			if ($newPassword !== $confirmPassword) {
+				$errors['password_confirmation'] = 'Passwords do not match.';
+			}
+		}
+
+		if ($errors) {
+			$this->app->response()->status(422);
+			$this->view('profile/my-profile', 'My profile', compact('user', 'values', 'errors'));
+			return;
+		}
+
+		$user->name = $values['name'];
+		$user->email = $values['email'];
+		if ($newPassword !== '') {
+			$user->password = password_hash($newPassword, PASSWORD_DEFAULT);
+		}
+		$user->update();
+
+		$sessionUser = Auth::user();
+		$sessionUser['name'] = $user->name;
+		$sessionUser['email'] = $user->email;
+		$_SESSION['user'] = $sessionUser;
+		Audit::log('profile.self_update', 'user', $userId);
+		Auth::flash('success', 'Profile updated.');
+		$this->app->redirect('/profile');
+	}
+
 	public function index(): void {
 		$profiles = (new User($this->app->db()))->findAllWithRole();
 
@@ -107,9 +194,6 @@ class ProfileController {
 		$user->email = $values['email'];
 		$user->id_role = (int) $values['id_role'];
 		$user->active = (int) $values['active'];
-		if ($values['password'] !== '') {
-			$user->password = password_hash($values['password'], PASSWORD_DEFAULT);
-		}
 		$user->update();
 
 		Audit::log('profile.update', 'user', $id);
@@ -230,8 +314,6 @@ class ProfileController {
 
 		if ($current === null && mb_strlen($values['password']) < 8) {
 			$errors['password'] = 'Password must be at least 8 characters.';
-		} elseif ($current !== null && $values['password'] !== '' && mb_strlen($values['password']) < 8) {
-			$errors['password'] = 'New password must be at least 8 characters.';
 		}
 
 		$roleId = ctype_digit($values['id_role']) ? (int) $values['id_role'] : 0;

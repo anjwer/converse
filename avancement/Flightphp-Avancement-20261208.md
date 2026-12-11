@@ -183,10 +183,10 @@ ORDER BY date(o.date_order);
 
 - [x] Modification du nom et de l'e-mail
 - [x] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
+- [x] Aucun champ « rôle » accepté dans une requête de profil
 - [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** Les routes `/profiles` servent à la gestion des comptes par l'administrateur et autorisent la modification des rôles. Le changement de mot de passe (`/mot-de-passe`) demande l'ancien mot de passe, le nouveau et sa confirmation. Les changements de rôle sont reflétés dans la session après reconnexion.
+**Résultat du test :** La route `/profile` permet à l'utilisateur connecté de modifier son nom et son e-mail et, facultativement, son mot de passe après saisie de l'ancien. Elle ne prend en charge aucun champ de rôle ; la modification du rôle reste réservée à l'espace d'administration. Le formulaire d'édition administrateur ne propose pas de changement de mot de passe. Le test d'une requête forgée contenant `role` ou `id_role` reste à réaliser.
 
 ---
 

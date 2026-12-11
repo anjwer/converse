@@ -89,6 +89,15 @@ button { font: inherit; cursor: pointer; }
   font-size: 20px;
   line-height: 1;
 }
+.person-icon {
+  width: 20px;
+  height: 20px;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
 .badge {
   position: absolute;
   top: -2px;
