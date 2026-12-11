@@ -44,7 +44,12 @@ $headerCategories = Flight::db()
     <div class="header__actions">
       <button class="icon-btn" aria-label="Search">⌕</button>
       <?php if ($authUser): ?>
-        <a href="/mot-de-passe" class="header__user" title="Change password"><?= H::e($authUser['name']) ?> · <?= H::e($authUser['role']) ?></a>
+        <a href="/profile" class="icon-btn" aria-label="My profile" title="My profile">
+          <svg class="person-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M4 21a8 8 0 0 1 16 0"></path>
+          </svg>
+        </a>
         <form method="post" action="/deconnexion" class="inline-form">
           <input type="hidden" name="csrf" value="<?= H::e(Auth::csrfToken()) ?>">
           <button type="submit" class="link-btn">Sign out</button>

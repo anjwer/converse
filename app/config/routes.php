@@ -138,6 +138,15 @@ $router->group('', function(Router $router) use ($app) {
 	}, [ new RoleMiddleware($app, ['employe', 'administrateur']) ]);
 
 	/* ---------- Profils / comptes (administrateur uniquement) ---------- */
+	$router->group('/profile', function(Router $router) use ($app) {
+		$router->get('', function() use ($app) {
+			(new ProfileController($app))->myProfile();
+		});
+		$router->post('', function() use ($app) {
+			(new ProfileController($app))->updateMyProfile();
+		});
+	}, [ new RoleMiddleware($app) ]);
+
 	$router->group('/profiles', function(Router $router) use ($app) {
 		$router->get('', function() use ($app) {
 			(new ProfileController($app))->index();

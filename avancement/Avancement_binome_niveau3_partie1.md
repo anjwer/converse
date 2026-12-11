@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (nom, prénom) | nampoinafandresena |
+| ETU 1 (numéro étudiant du membre 1) | 4017 |
+| Membre 2 (nom, prénom) | anjwer |
+| ETU 2 (numéro étudiant du membre 2) | 4025 |
+| Contexte choisi (gargote, papeterie, autre) | vente de chaussures |
+| Nom du projet | converse |
+| Adresse du dépôt Git | https://github.com/anjwer/converse |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -22,11 +22,11 @@
 
 ## Prérequis : niveau 2 validé
 
-- [ ] Produits, commandes et lignes de commande fonctionnent, avec le total recalculé
-- [ ] Tri, recherche et filtres fonctionnent côté serveur
+- [x] Produits, commandes et lignes de commande fonctionnent, avec le total recalculé
+- [x] Tri, recherche et filtres fonctionnent côté serveur
 - [ ] La suppression logique (`deleted_at`) fonctionne
 - [ ] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
-- [ ] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
+- [x] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
 
 **Points du niveau 2 encore fragiles à corriger avant de continuer :** …
 
@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Mot de passe oublié | Terminé | 10/12/2026 |
-| 2 | Vérification de l'adresse e-mail | Terminé | 10/12/2026 |
+| 2 | Vérification de l'adresse e-mail | En cours | … |
 | 3 | Journal des actions sensibles | Terminé | 10/12/2026 |
 | 4 | Historique des changements de statut des commandes | À faire | … |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
