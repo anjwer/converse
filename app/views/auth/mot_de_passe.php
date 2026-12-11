@@ -6,7 +6,7 @@ $errors = $errors ?? [];
 <main class="auth">
   <div class="auth__box">
     <h1>Mot de passe</h1>
-    <p class="auth__sub">Connecté en tant que <b><?= H::e(Auth::user()['name']) ?></b> (<?= H::e(Auth::role()) ?>).</p>
+    <p class="auth__sub">Signed in as <b><?= H::e(Auth::user()['name']) ?></b> (<?= H::e(Auth::role()) ?>).</p>
 
     <form class="form" id="form-password" method="post" action="/mot-de-passe" data-validate novalidate>
       <input type="hidden" name="csrf" value="<?= H::e(Auth::csrfToken()) ?>">
@@ -20,7 +20,7 @@ $errors = $errors ?? [];
       <div class="field <?= isset($errors['password']) ? 'invalid' : '' ?>">
         <label for="password">Nouveau mot de passe</label>
         <input type="password" id="password" name="password" required minlength="8" autocomplete="new-password">
-        <small class="error-msg"><?= H::e($errors['password'] ?? '8 caractères minimum.') ?></small>
+        <small class="error-msg"><?= H::e($errors['password'] ?? 'Password must be at least 8 characters.') ?></small>
       </div>
 
       <div class="field <?= isset($errors['password2']) ? 'invalid' : '' ?>">

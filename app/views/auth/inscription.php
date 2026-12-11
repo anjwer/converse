@@ -6,8 +6,8 @@ $old = $old ?? [];
 ?>
 <main class="auth">
   <div class="auth__box">
-    <h1>Créer un compte</h1>
-    <p class="auth__sub">Renseignez vos informations pour créer votre compte.</p>
+    <h1>Create an account</h1>
+    <p class="auth__sub">Enter your details to create your account.</p>
 
     <?php if (!empty($errors['global'])): ?>
       <div class="flash flash--error"><?= H::e($errors['global']) ?></div>
@@ -18,7 +18,7 @@ $old = $old ?? [];
 
       <div class="form__grid">
         <div class="field <?= isset($errors['prenom']) ? 'invalid' : '' ?>">
-          <label for="prenom">Prénom</label>
+          <label for="prenom">First name</label>
           <input type="text" id="prenom" name="prenom" value="<?= H::e($old['prenom'] ?? '') ?>" required maxlength="60" autocomplete="given-name">
           <small class="error-msg"><?= H::e($errors['prenom'] ?? 'Champ requis.') ?></small>
         </div>
@@ -41,7 +41,7 @@ $old = $old ?? [];
           <input type="password" id="password" name="password" required minlength="8" autocomplete="new-password">
           <button type="button" class="pw__toggle" data-show="Afficher" data-hide="Masquer" aria-label="Afficher le mot de passe">Afficher</button>
         </div>
-        <small class="error-msg"><?= H::e($errors['password'] ?? '8 caractères minimum.') ?></small>
+        <small class="error-msg"><?= H::e($errors['password'] ?? 'Password must be at least 8 characters.') ?></small>
       </div>
 
       <div class="field <?= isset($errors['password2']) ? 'invalid' : '' ?>">
@@ -51,13 +51,13 @@ $old = $old ?? [];
       </div>
 
       <div class="field <?= isset($errors['terms']) ? 'invalid' : '' ?>">
-        <label class="check"><input type="checkbox" name="terms" value="1" required> J'accepte les <a href="#"><u>conditions générales</u></a></label>
-        <small class="error-msg"><?= H::e($errors['terms'] ?? 'Vous devez accepter les conditions générales.') ?></small>
+        <label class="check"><input type="checkbox" name="terms" value="1" required> I accept the <a href="#"><u>terms and conditions</u></a></label>
+        <small class="error-msg"><?= H::e($errors['terms'] ?? 'You must accept the terms and conditions.') ?></small>
       </div>
 
-      <button type="submit" class="btn btn--block">Créer mon compte</button>
+      <button type="submit" class="btn btn--block">Create account</button>
     </form>
 
-    <p class="auth__foot">Déjà inscrit ? <a href="/connexion"><b>Se connecter</b></a></p>
+    <p class="auth__foot">Already have an account? <a href="/connexion"><b>Sign in</b></a></p>
   </div>
 </main>

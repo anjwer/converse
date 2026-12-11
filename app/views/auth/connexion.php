@@ -7,7 +7,7 @@ $old = $old ?? [];
 <main class="auth">
   <div class="auth__box">
     <h1>Connexion</h1>
-    <p class="auth__sub">Heureux de vous revoir. Connectez-vous pour accéder à votre espace.</p>
+    <p class="auth__sub">Welcome back. Sign in to access your account.</p>
 
     <?php if (!empty($errors['global'])): ?>
       <div class="flash flash--error"><?= H::e($errors['global']) ?></div>
@@ -31,11 +31,11 @@ $old = $old ?? [];
         <small class="error-msg"><?= H::e($errors['password'] ?? 'Saisissez votre mot de passe.') ?></small>
       </div>
 
-      <div class="form__row"><span></span><a href="/mot-de-passe-oublie" class="link-arrow">Mot de passe oublié ?</a></div>
+      <div class="form__row"><span></span><a href="/mot-de-passe-oublie" class="link-arrow">Forgot password?</a></div>
 
       <button type="submit" class="btn btn--block">Se connecter</button>
     </form>
 
-    <p class="auth__foot">Pas encore de compte ? <a href="/inscription"><b>Créer un compte</b></a></p>
+    <p class="auth__foot">Don't have an account? <a href="/inscription"><b>Create an account</b></a></p>
   </div>
 </main>

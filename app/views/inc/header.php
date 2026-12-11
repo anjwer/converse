@@ -7,7 +7,7 @@ use app\helpers\Html as H;
 $authUser = Auth::user();
 
 $headerCategories = Flight::db()
-  ->query('SELECT id, label FROM category ORDER BY label')
+  ->query('SELECT id, label FROM category WHERE deleted_at IS NULL ORDER BY label')
   ->fetchAll(PDO::FETCH_ASSOC);
 
 ?>

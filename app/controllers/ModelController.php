@@ -23,7 +23,8 @@ class ModelController {
                     MIN(p.image_url) AS image_url
              FROM model m
              JOIN category c ON c.id = m.id_category
-             LEFT JOIN product p ON p.id_model = m.id
+             LEFT JOIN product p ON p.id_model = m.id AND p.deleted_at IS NULL
+             WHERE m.deleted_at IS NULL AND c.deleted_at IS NULL
              GROUP BY m.id
              ORDER BY m.label ASC'
         )->fetchAll(PDO::FETCH_ASSOC);
@@ -33,6 +34,8 @@ class ModelController {
                     co.label AS color
              FROM product p
              JOIN color co ON co.id = p.id_color
+             JOIN model m ON m.id = p.id_model
+             WHERE p.deleted_at IS NULL AND m.deleted_at IS NULL
              ORDER BY p.size ASC, co.label ASC'
         )->fetchAll(PDO::FETCH_ASSOC);
 

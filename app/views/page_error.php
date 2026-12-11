@@ -2,7 +2,7 @@
 use app\helpers\Html as H;
 $code    = $code ?? 404;
 $heading = $heading ?? "Oups, cette page s'est perdue";
-$text    = $text ?? "La page que vous cherchez n'existe pas ou a été déplacée. Retournez à l'accueil ou parcourez nos produits.";
+$text    = $text ?? 'The page you are looking for does not exist or has moved. Go back home or browse our products.';
 ?>
 <main class="error-page">
   <div class="container">

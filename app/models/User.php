@@ -12,13 +12,14 @@ class User {
   public $name;
   public $active;
   public $id_role;
+  public $deleted_at;
 
   public function __construct($db) {
     $this->db = $db;
   }
 
   public function findAll(): array {
-    $stmt = $this->db->query('SELECT id, email, password, name, active, id_role FROM user ORDER BY name');
+    $stmt = $this->db->query('SELECT id, email, password, name, active, id_role, deleted_at FROM user WHERE deleted_at IS NULL ORDER BY name');
     $stmt->setFetchMode(PDO::FETCH_CLASS, User::class, [$this->db]);
     return $stmt->fetchAll();
   }
@@ -27,6 +28,7 @@ class User {
     $sql = 'SELECT u.id, u.name, u.email, u.active, u.id_role, r.label AS role_label
             FROM user u
             JOIN role r ON r.id = u.id_role
+            WHERE u.deleted_at IS NULL
             ORDER BY u.name';
     return $this->db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
   }
@@ -36,7 +38,7 @@ class User {
       'SELECT u.id, u.name, u.email, u.active, u.id_role, r.label AS role_label
        FROM user u
        JOIN role r ON r.id = u.id_role
-       WHERE u.id = ?'
+       WHERE u.id = ? AND u.deleted_at IS NULL'
     );
     $stmt->execute([$id]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -44,14 +46,14 @@ class User {
   }
 
   public function findById(int $id) {
-    $stmt = $this->db->prepare('SELECT id, email, password, name, active, id_role FROM user WHERE id = ?');
+    $stmt = $this->db->prepare('SELECT id, email, password, name, active, id_role, deleted_at FROM user WHERE id = ? AND deleted_at IS NULL');
     $stmt->execute([$id]);
     $stmt->setFetchMode(PDO::FETCH_CLASS, User::class, [$this->db]);
     return $stmt->fetch();
   }
 
   public function findByEmail(string $email) {
-    $stmt = $this->db->prepare('SELECT id, email, password, name, active, id_role FROM user WHERE email = ?');
+    $stmt = $this->db->prepare('SELECT id, email, password, name, active, id_role, deleted_at FROM user WHERE email = ? AND deleted_at IS NULL');
     $stmt->execute([$email]);
     $stmt->setFetchMode(PDO::FETCH_CLASS, User::class, [$this->db]);
     return $stmt->fetch();
@@ -71,7 +73,7 @@ class User {
   }
 
   public function delete(): bool {
-    $stmt = $this->db->prepare('DELETE FROM user WHERE id = ?');
+    $stmt = $this->db->prepare("UPDATE user SET deleted_at = datetime('now') WHERE id = ? AND deleted_at IS NULL");
     return $stmt->execute([$this->id]);
   }
 }

@@ -8,7 +8,6 @@ use app\models\Role;
 use app\models\User;
 use flight\Engine;
 use PDO;
-use PDOException;
 
 class ProfileController {
 
@@ -251,15 +250,10 @@ class ProfileController {
 			return;
 		}
 
-		try {
-			$user->delete();
-			Audit::log('profile.delete', 'user', $id);
-			Auth::flash('success', 'Profile deleted.');
-			$this->app->redirect('/profiles');
-		} catch (PDOException $e) {
-			Auth::flash('error', 'Cannot delete this profile because it is linked to existing orders or logs.');
-			$this->app->redirect('/profiles/' . $id);
-		}
+		$user->delete();
+		Audit::log('profile.delete', 'user', $id);
+		Auth::flash('success', 'Profile moved to trash.');
+		$this->app->redirect('/profiles');
 	}
 
 	private function findAccountOr404(int $id): ?array {
