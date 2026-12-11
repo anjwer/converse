@@ -22,3 +22,12 @@
    ```bash
    php -S localhost:8000
    ```
+
+
+4. **Comptes de démonstration :**
+
+| Email | Mot de passe | Role |
+|----|----|----|
+|rindra.admin@gmail.com|12345678|administrateur|
+|mialy.gestion@gmail.com|12345678|gestionnaire|
+|tojo.employe@gmail.com|12345678|employe|

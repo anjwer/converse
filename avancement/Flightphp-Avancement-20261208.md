@@ -38,11 +38,11 @@
 |---|---|---|---|
 | 1 | Produits et catégories | Terminé | 10/12/26 |
 | 2 | Commandes et lignes de commande | En cours | … |
-| 3 | Tri, recherche et filtres | En cours | … |
+| 3 | Tri, recherche et filtres | Terminé | … |
 | 4 | Formulaires complets | En cours | … |
-| 5 | Suppression logique et suppression définitive | À faire | … |
+| 5 | Suppression logique et suppression définitive | En cours | … |
 | 6 | Tableau de bord | Terminé | 10/12/26 |
-| 7 | Profil et paramètres | En cours | … |
+| 7 | Profil et paramètres | Terminé | 11/12/26 |
 | 8 | Navigation et retours à l'utilisateur | En cours | … |
 | 9 | Design finalisé | À faire | … |
 | 10 | Jalon final et démonstration | À faire | … |
@@ -221,14 +221,14 @@ ORDER BY date(o.date_order);
 ## Étape 10 : Jalon final et démonstration
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `schema.sql` et `seed.sql` à jour
 - [ ] Maquettes et charte ajoutées au dépôt
 - [ ] Note de recherche complète, sources incluses
 
 **Scénario de démonstration réalisé sans erreur :**
 
-- [ ] S'inscrire, puis se connecter
+- [x] S'inscrire, puis se connecter
 - [ ] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
 - [ ] Créer une commande de deux lignes pour ce client
 - [ ] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
@@ -281,7 +281,7 @@ Une ligne par séance de travail.
 | Membre | Principales contributions |
 |---|---|
 | Membre 1 (ETU 1) | Authentification (inscription, connexion, déconnexion, mot de passe), rôles et protection des routes, clients, commandes et lignes de commande, pages 404/403, messages de succès et d'erreur, mot de passe oublié par e-mail, journal des actions |
-| Membre 2 (ETU 2) | Modèles de données, produits (liste, détail, formulaire, filtres, tri, pagination), tableau de bord (chiffre d'affaires, meilleures ventes), nettoyage de l'affichage |
+| Membre 2 (ETU 2) | Modèles de données, produits (liste, détail, formulaire, filtres, tri, pagination), tableau de bord (chiffre d'affaires, meilleures ventes), nettoyage de l'affichage, suppression logique et définitive, gestion des profils |
 
 ---
 
