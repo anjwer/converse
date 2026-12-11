@@ -8,6 +8,7 @@ use app\helpers\Mailer;
 use app\models\PasswordReset;
 use app\models\Role;
 use app\models\User;
+use app\models\LoginAttempt;
 use flight\Engine;
 
 class AuthController {
@@ -19,6 +20,8 @@ class AuthController {
 	// Mot de passe oublié
 	const RESET_TTL_MINUTES = 60;  // durée de validité du lien
 	const RESET_MAX_PER_HOUR = 3; // demandes max par compte et par heure
+	const LOGIN_MAX_ATTEMPTS = 3;  // nombre de tentatives de connexion max
+	const LOGIN_WINDOW_MINUTES = 5; //(5min) durée avant de pouvoir réessayer à nouveau
 
 	protected Engine $app;
 
@@ -54,32 +57,48 @@ class AuthController {
 
 		$user = null;
 		$role = null;
+		$throttled = false;
 		if (!$errors) {
 			$db = $this->app->db();
-			$user = (new User($db))->findByEmail($email);
+			$ip = substr((string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown'), 0, 45);
+			$attempts = new LoginAttempt($db);
+			$attempts->purgeOlderThan(self::LOGIN_WINDOW_MINUTES);
 
-			// Même message que l'e-mail soit inconnu ou le mot de passe faux (pas de fuite d'info)
-			if (!$user || !password_verify($password, $user->password)) {
-				$errors['global'] = 'Identifiants incorrects.';
-			} elseif ((int) $user->active !== 1) {
-				$errors['global'] = "Votre compte est désactivé ou en attente de validation.";
+			if ($attempts->isBlocked($email, self::LOGIN_MAX_ATTEMPTS, self::LOGIN_WINDOW_MINUTES)) {
+				$throttled = true;
+				$errors['global'] = 'Trop de tentatives. Réessayez dans 5 minutes.';
 			} else {
-				$role = (new Role($db))->findById((int) $user->id_role);
-				if (!$role) {
-					$errors['global'] = "Aucun rôle n'est associé à ce compte.";
+				$user = (new User($db))->findByEmail($email);
+
+				// Même message que l'e-mail soit inconnu ou le mot de passe faux (pas de fuite d'info)
+				if (!$user || !password_verify($password, $user->password)) {
+					$errors['global'] = 'Identifiants incorrects.';
+				} elseif ((int) $user->active !== 1) {
+					$errors['global'] = "Votre compte est désactivé ou en attente de validation.";
+				} else {
+					$role = (new Role($db))->findById((int) $user->id_role);
+					if (!$role) {
+						$errors['global'] = "Aucun rôle n'est associé à ce compte.";
+					}
 				}
 			}
 		}
 
 		if ($errors) {
 			if (isset($errors['global'])) {
-				Audit::log('auth.login_failed', null, null, 'email: ' . $email,
-					$user ? ['id' => (int) $user->id, 'name' => $user->name] : null);
+				if ($throttled) {
+					Audit::log('auth.login_throttled', null, null, 'email: ' . $email);
+				} else {
+					$attempts->record($ip, $email);
+					Audit::log('auth.login_failed', null, null, 'email: ' . $email,
+						$user ? ['id' => (int) $user->id, 'name' => $user->name] : null);
+				}
 			}
-			$this->app->response()->status(422);
+			$this->app->response()->status($throttled ? 429 : 422);
 			return $this->showLoginWithErrors($errors, ['email' => $email]);
 		}
 
+		(new LoginAttempt($this->app->db()))->clearForEmail($email);
 		Auth::login([
 			'id'    => (int) $user->id,
 			'name'  => $user->name,

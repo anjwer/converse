@@ -135,4 +135,5 @@ $app->set('mail', $config['mail'] ?? []);
 // Nécessaire à l'authentification (voir app/helpers/Auth.php)
 if (php_sapi_name() !== 'cli') {
 	\app\helpers\Auth::start();
+	\app\helpers\Auth::refreshFromDatabase($app->db());
 }
