@@ -36,9 +36,9 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Mot de passe oublié | À faire | … |
-| 2 | Vérification de l'adresse e-mail | À faire | … |
-| 3 | Journal des actions sensibles | À faire | … |
+| 1 | Mot de passe oublié | Terminé | 10/12/2026 |
+| 2 | Vérification de l'adresse e-mail | Terminé | 10/12/2026 |
+| 3 | Journal des actions sensibles | Terminé | 10/12/2026 |
 | 4 | Historique des changements de statut des commandes | À faire | … |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
 | 6 | Jalon de la partie 1 | À faire | … |
@@ -49,23 +49,28 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Page de demande de réinitialisation | [ ] | … | … |
-| Jeton aléatoire stocké avec une date d'expiration | [ ] | … | … |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | … | … |
-| Page de saisie du nouveau mot de passe | [ ] | … | … |
-| Jeton à usage unique, invalidé après emploi | [ ] | … | … |
-| Message identique que le compte existe ou non | [ ] | … | … |
-| Limite du nombre de demandes par adresse ou par période | [ ] | … | … |
+| Page de demande de réinitialisation | [x] | ETU 1 | 08/12/2026 |
+| Jeton aléatoire stocké avec une date d'expiration | [x] | ETU 1 | 08/12/2026 |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | ETU 1 | 08/12/2026 |
+| Page de saisie du nouveau mot de passe | [X] | ETU 1 | 08/12/2026 |
+| Jeton à usage unique, invalidé après emploi | [x] | ETU 1 | 08/12/2026 |
+| Message identique que le compte existe ou non | [ ] | ETU 1 | … |
+| Limite du nombre de demandes par adresse ou par période | [ ] | ETU 1 | … |
 
 **Choix à justifier :**
 
-- Durée de validité du jeton et raison de ce choix : …
+- Durée de validité du jeton et raison de ce choix : 
+    - La durée du jeton est de 60min
+    - 
 - Jeton stocké en clair ou haché, avec la raison : …
-- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : …
+- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : 
+    - on a utilisé un envoi simulé lisible dans un log (app/log/mail.log)
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
-…
+Le jeton doit expirer et ne servir qu'une fois pour éviter qu'il ne soit réutiliser et voler.
+Cela permet aussi d'éviter les doublons d'envoie de requête, ainsi un lien de confirmation ou une action ponctuelle ne s'exécute qu'une seule fois, même en cas de double-clic ou de renvoi accidente.
+Cela est aussi fait pour réduire le temps d'exposition en cas de vol : si un jeton est exposé (fuite de logs, XSS, appareil compromis), il ne reste valable que pendant un temps limité.
 
 ---
 
@@ -90,20 +95,20 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [ ] | … | … |
-| Connexions échouées enregistrées | [ ] | … | … |
-| Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
-| Changements de rôle enregistrés | [ ] | … | … |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
+| Table `AuditLog` ajoutée au schéma | [x] | ETU 1 | 08/12/2026 |
+| Connexions échouées enregistrées | [x] | ETU 1 | 08/12/2026 |
+| Suppressions (logiques et définitives) enregistrées | [ ] | ETU 1 | 11/12/2026 |
+| Changements de rôle enregistrés | [ ] | ETU 1 | 11/12/2026 |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | ETU 1 | 08/12/2026 |
+| Liste paginée avec filtre par action, utilisateur et date | [ ] | ETU 1 | 11/12/2026 |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | ETU 1 | 08/12/2026 |
 
 **Liste des actions journalisées et justification de chacune :**
 
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
-
+| connexion et deconnexion utilisateur | pour avoir une trace des connexions utilisateurs |
+| mot de passe réinitialisé | … |
 ---
 
 ## Étape 4 : Historique des changements de statut des commandes

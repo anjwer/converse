@@ -267,15 +267,7 @@ Test du retour arrière et du rafraîchissement sur les écrans principaux.
 Charte d'une page (logo, couleurs, ton des messages), composants cohérents, contraste mesuré avec un outil, affichage sur téléphone.
 Test du parcours « prendre une commande » par une personne extérieure au binôme.
 
-#### Étape 10 : Jalon final
-Dépôt Git propre, README à jour, schema.sql et seed à jour (y compris level3.sql).
-Maquettes, charte et note de recherche (avec sources) dans le dépôt.
-Jouer le scénario de démonstration complet.
-Niveau 3 restant
-Corbeille (A) : voir l'étape 5.
-Historique (A) : le journal des actions (N) couvre déjà l'historique visible par l'administrateur. Vérifiez avec votre binôme si « Historique » est la même chose ou une autre fonction.
-À clarifier
-Pour l'administrateur, votre liste de rôles prévoit la liste et la fiche des comptes, le changement de droits et le CRUD profil. Aucun de ces points n'apparaît dans le todo, et l'administrateur n'a aujourd'hui que le journal.
+
 
 ## Conventions pour éviter les conflits Git
 - Séparer les routes par module (`routes/product.php`, `routes/dashboard.php`, `routes/auth.php`, `routes/order.php`, `routes/customer.php`).
