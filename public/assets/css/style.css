@@ -471,7 +471,7 @@ button { font: inherit; cursor: pointer; }
 .order-line-item h3 { margin: 0 0 4px; font-size: 16px; }
 .order-line-item p { margin: 4px 0; color: var(--muted); font-size: 14px; }
 .order-status { display: inline-block; padding: 4px 9px; border-radius: 999px; background: var(--soft); font-size: 12px; font-weight: 700; }
-.order-status--paid { color: #176b3a; background: #e7f5ec; }
+.order-status--validated { color: #176b3a; background: #e7f5ec; }
 .order-status--cancelled { color: #9c2c2c; background: #fae9e9; }
 .order-form-lines { margin: 28px 0; }
 .order-form-line { display: grid; grid-template-columns: minmax(0, 1fr) 150px auto; gap: 16px; align-items: start; padding: 16px 0; border-bottom: 1px solid var(--line); }

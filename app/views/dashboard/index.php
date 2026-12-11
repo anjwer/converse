@@ -38,8 +38,8 @@ $initialStats = json_encode($stats, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG
     <div>
       <label for="dashboard-status-filter">Order status</label>
       <select id="dashboard-status-filter" name="status">
-        <option value="pending" <?= $status === 'pending' ? 'selected' : '' ?>>Pending</option>
-        <option value="paid" <?= $status === 'paid' ? 'selected' : '' ?>>Paid</option>
+        <option value="draft" <?= $status === 'draft' ? 'selected' : '' ?>>draft</option>
+        <option value="validated" <?= $status === 'validated' ? 'selected' : '' ?>>validated</option>
         <option value="cancelled" <?= $status === 'cancelled' ? 'selected' : '' ?>>Cancelled</option>
       </select>
     </div>

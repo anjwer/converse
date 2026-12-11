@@ -57,7 +57,7 @@ CREATE TABLE orders (
     id_customer INTEGER NOT NULL,
     id_user INTEGER NOT NULL,
     date_order TEXT NOT NULL DEFAULT (datetime('now')),
-    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'paid', 'cancelled')),
+    status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'validated', 'delivered', 'cancelled')),
     FOREIGN KEY (id_customer) REFERENCES customer(id),
     FOREIGN KEY (id_user) REFERENCES user(id)
 );

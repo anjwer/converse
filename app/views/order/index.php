@@ -1,8 +1,8 @@
 <?php
 $e = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 $statusLabels = [
-  'pending' => 'Pending',
-  'paid' => 'Paid',
+  'draft' => 'draft',
+  'validated' => 'validated',
   'cancelled' => 'Cancelled',
 ];
 $filterParams = [
@@ -102,13 +102,13 @@ $lastResult = min($orders['page'] * $orders['perPage'], $orders['total']);
               <td><?= number_format((float) $order['total'], 2, ',', ' ') ?> €</td>
               <td class="table__actions">
                 <a href="/cart/<?= (int) $order['id'] ?>">Read</a>
-                <?php if ($order['status'] === 'pending'): ?>
+                <?php if ($order['status'] === 'draft'): ?>
                   · <a href="/cart/<?= (int) $order['id'] ?>/edit">Edit</a>
                   ·
                   <form class="inline-form" method="post" action="/cart/<?= (int) $order['id'] ?>/status">
                     <input type="hidden" name="csrf" value="<?= $e(\app\helpers\Auth::csrfToken()) ?>">
-                    <input type="hidden" name="status" value="paid">
-                    <button type="submit" class="link-btn">Mark paid</button>
+                    <input type="hidden" name="status" value="validated">
+                    <button type="submit" class="link-btn">Mark validated</button>
                   </form>
                   ·
                   <form class="inline-form" method="post" action="/cart/<?= (int) $order['id'] ?>/status"

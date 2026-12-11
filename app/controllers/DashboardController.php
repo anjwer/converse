@@ -62,9 +62,9 @@ class DashboardController {
 	}
 
 	private function validStatus($value): string {
-		return is_string($value) && in_array($value, ['pending', 'paid', 'cancelled'], true)
+		return is_string($value) && in_array($value, ['draft', 'validated', 'cancelled'], true)
 			? $value
-			: 'pending';
+			: 'draft';
 	}
 
 	private function validDate($value): ?string {
