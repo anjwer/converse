@@ -6,7 +6,6 @@ use app\helpers\Audit;
 use app\helpers\Auth;
 use app\models\Customer;
 use flight\Engine;
-use PDOException;
 
 class CustomerController {
 
@@ -21,7 +20,7 @@ class CustomerController {
 	public function index() {
 		$page = isset($_GET['page']) && is_scalar($_GET['page']) ? (int) $_GET['page'] : 1;
 		$customers = (new Customer($this->app->db()))->paginate($page);
-		$this->view('customer/index', 'Clients', compact('customers'));
+		$this->view('customer/index', 'Customers', compact('customers'));
 	}
 
 	public function show(int $id) {
@@ -50,7 +49,7 @@ class CustomerController {
 		$c->create();
 		Audit::log('customer.create', 'customer', (int) $c->id, $c->name);
 
-		Auth::flash('success', 'Client créé.');
+		Auth::flash('success', 'Customer created.');
 		Auth::redirect('/clients/' . $c->id);
 	}
 
@@ -78,7 +77,7 @@ class CustomerController {
 		$customer->update();
 		Audit::log('customer.update', 'customer', (int) $customer->id, $customer->name);
 
-		Auth::flash('success', 'Client modifié.');
+		Auth::flash('success', 'Customer updated.');
 		Auth::redirect('/clients/' . $customer->id);
 	}
 
@@ -86,13 +85,9 @@ class CustomerController {
 		$this->checkCsrf('/clients');
 		$customer = $this->findOr404($id);
 
-		try {
-			$customer->delete();
-			Audit::log('customer.delete', 'customer', $id, $customer->name);
-			Auth::flash('success', 'Client supprimé.');
-		} catch (PDOException $e) {
-			Auth::flash('error', 'Impossible de supprimer ce client : il a des commandes.');
-		}
+		$customer->delete();
+		Audit::log('customer.delete', 'customer', $id, $customer->name);
+		Auth::flash('success', 'Customer moved to trash.');
 		Auth::redirect('/clients');
 	}
 
@@ -115,18 +110,18 @@ class CustomerController {
 		$errors = [];
 
 		if ($data['name'] === '' || mb_strlen($data['name']) > 120) {
-			$errors['name'] = 'Le nom est requis (120 caractères maximum).';
+			$errors['name'] = 'Name is required (120 characters maximum).';
 		}
 		if (mb_strlen($data['contact']) > 11) {
-			$errors['contact'] = '11 caractères maximum.';
+			$errors['contact'] = 'Contact must be 11 characters or fewer.';
 		}
 		if ($data['email'] !== '') {
 			if (filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false) {
-				$errors['email'] = 'Adresse e-mail invalide.';
+				$errors['email'] = 'Please enter a valid e-mail address.';
 			} else {
 				$exceptId = $current ? (int) $current->id : null;
 				if ((new Customer($this->app->db()))->emailExists($data['email'], $exceptId)) {
-					$errors['email'] = 'Un autre client utilise déjà cette adresse e-mail.';
+					$errors['email'] = 'Another customer already uses this e-mail address.';
 				}
 			}
 		}
@@ -142,12 +137,12 @@ class CustomerController {
 		if ($errors) {
 			$this->app->response()->status(422);
 		}
-		$this->view('customer/form', $customer ? 'Modifier le client' : 'Nouveau client', compact('customer', 'errors', 'old'));
+		$this->view('customer/form', $customer ? 'Edit customer' : 'New customer', compact('customer', 'errors', 'old'));
 	}
 
 	private function checkCsrf(string $backTo): void {
 		if (!Auth::verifyCsrf()) {
-			Auth::flash('error', 'Session expirée, veuillez réessayer.');
+			Auth::flash('error', 'Your session expired. Please try again.');
 			Auth::redirect($backTo);
 		}
 	}

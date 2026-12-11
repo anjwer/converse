@@ -3,12 +3,12 @@
 namespace app\controllers;
 
 use app\helpers\Audit;
+use app\helpers\Auth;
 use app\models\Color;
 use app\models\Category;
 use app\models\Model as ProductModel;
 use app\models\Product;
 use PDO;
-use PDOException;
 
 class ProductController {
 
@@ -20,7 +20,8 @@ class ProductController {
         FROM product p
         JOIN model m    ON m.id = p.id_model
         JOIN category c ON c.id = m.id_category
-        JOIN color col  ON col.id = p.id_color';
+        JOIN color col  ON col.id = p.id_color
+        WHERE p.deleted_at IS NULL AND m.deleted_at IS NULL AND c.deleted_at IS NULL';
 
     protected $app;
 
@@ -37,10 +38,10 @@ class ProductController {
             'page' => 'product/list',
             'products' => $this->findProducts($db, $filters),
             'filters' => $filters,
-            'categories' => $db->query('SELECT id, label FROM category ORDER BY label')->fetchAll(PDO::FETCH_ASSOC),
-            'models' => $db->query('SELECT id, label FROM model ORDER BY label')->fetchAll(PDO::FETCH_ASSOC),
+            'categories' => $db->query('SELECT id, label FROM category WHERE deleted_at IS NULL ORDER BY label')->fetchAll(PDO::FETCH_ASSOC),
+            'models' => $db->query('SELECT id, label FROM model WHERE deleted_at IS NULL ORDER BY label')->fetchAll(PDO::FETCH_ASSOC),
             'colors' => $db->query('SELECT id, label FROM color ORDER BY label')->fetchAll(PDO::FETCH_ASSOC),
-            'sizes' => $db->query('SELECT DISTINCT size FROM product ORDER BY size')->fetchAll(PDO::FETCH_COLUMN),
+            'sizes' => $db->query('SELECT DISTINCT size FROM product WHERE deleted_at IS NULL ORDER BY size')->fetchAll(PDO::FETCH_COLUMN),
         ]);
     }
 
@@ -49,7 +50,7 @@ class ProductController {
     }
 
     public function show($id) {
-        $stmt = $this->app->db()->prepare(self::SELECT_PRODUCTS . ' WHERE p.id = :id');
+        $stmt = $this->app->db()->prepare(self::SELECT_PRODUCTS . ' AND p.id = :id');
         $stmt->execute([':id' => (int) $id]);
         $product = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -105,7 +106,7 @@ class ProductController {
         };
 
         $sql = self::SELECT_PRODUCTS
-            . ($where ? ' WHERE ' . implode(' AND ', $where) : '')
+            . ($where ? ' AND ' . implode(' AND ', $where) : '')
             . ' ORDER BY ' . $order;
 
         $stmt = $db->prepare($sql);
@@ -210,16 +211,10 @@ class ProductController {
 		}
 
 		$productModel->id = $productId;
-		try {
-			$productModel->delete();
-			Auth::flash('success', 'Product deleted.');
-			$this->app->redirect('/products');
-		} catch (PDOException $e) {
-			Auth::flash('error', 'Cannot delete this product because it is used in existing orders.');
-			$this->app->redirect('/products/' . $productId);
-		}
-		Audit::log($productId !== null ? 'product.update' : 'product.create', 'product', (int) $product->id);
-		$this->app->redirect('/products/model/' . $modelId);
+		$productModel->delete();
+		Audit::log('product.delete', 'product', $productId);
+		Auth::flash('success', 'Product moved to trash.');
+		$this->app->redirect('/products');
 	}
 
 	private function renderForm(array $values, array $errors, ?int $productId): void {
@@ -239,7 +234,7 @@ class ProductController {
 			'cancelUrl' => $isEdit ? '/products/' . $productId : '/products',
 			'values' => $values,
 			'errors' => $errors,
-			'models' => $db->query('SELECT id, label, top_type FROM model ORDER BY label')->fetchAll(PDO::FETCH_ASSOC),
+			'models' => $db->query('SELECT id, label, top_type FROM model WHERE deleted_at IS NULL ORDER BY label')->fetchAll(PDO::FETCH_ASSOC),
 			'colors' => $db->query('SELECT id, label FROM color ORDER BY label')->fetchAll(PDO::FETCH_ASSOC),
 		]);
 	}

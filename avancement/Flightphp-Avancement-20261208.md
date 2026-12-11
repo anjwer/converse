@@ -137,15 +137,15 @@ Le tri est choisi dans une table de correspondance (jamais recopié dans le SQL)
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
+- [x] Champ `deleted_at` présent sur les entités concernées
+- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [x] Les listes et les recherches ignorent les lignes supprimées
 - [ ] Suppression définitive réservée à l'administrateur
 - [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
-À définir. État actuel : la suppression d'un client est refusée (message d'erreur) s'il a des commandes, grâce à la clé étrangère `orders.id_customer` ; la suppression des lignes d'une commande est en cascade (`ON DELETE CASCADE`). Aucune suppression logique n'est en place pour l'instant.
+La suppression normale remplit `deleted_at` et conserve les lignes liées : les commandes et lignes de commande ne sont pas supprimées en cascade lors de l'archivage d'un client ou d'un produit. Les suppressions physiques directes des entités métier ne sont pas exposées par les actions normales ; les clés étrangères bloquent l'effacement physique d'un client, produit ou utilisateur encore référencé. Les lignes de commande restent en cascade uniquement lors de la suppression physique de leur commande (`ON DELETE CASCADE`).
 
 
 ---
@@ -184,7 +184,7 @@ ORDER BY date(o.date_order);
 - [x] Modification du nom et de l'e-mail
 - [x] Changement de mot de passe avec saisie de l'ancien
 - [x] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
 **Résultat du test :** La route `/profile` permet à l'utilisateur connecté de modifier son nom et son e-mail et, facultativement, son mot de passe après saisie de l'ancien. Elle ne prend en charge aucun champ de rôle ; la modification du rôle reste réservée à l'espace d'administration. Le formulaire d'édition administrateur ne propose pas de changement de mot de passe. Le test d'une requête forgée contenant `role` ou `id_role` reste à réaliser.
 

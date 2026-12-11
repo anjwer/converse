@@ -14,6 +14,7 @@ class Product {
   public $price;
   public $stock;
   public $image_url;
+  public $deleted_at;
 
   public function __construct($db) {
     $this->db = $db;
@@ -22,7 +23,7 @@ class Product {
   // ---------- CRUD ----------
 
   public function findAll(): array {
-    $stmt = $this->db->query('SELECT * FROM product ORDER BY id');
+    $stmt = $this->db->query('SELECT * FROM product WHERE deleted_at IS NULL ORDER BY id');
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
@@ -32,13 +33,15 @@ class Product {
        FROM product p
        JOIN model m ON m.id = p.id_model
        JOIN color co ON co.id = p.id_color
+       JOIN category c ON c.id = m.id_category
+       WHERE p.deleted_at IS NULL AND m.deleted_at IS NULL AND c.deleted_at IS NULL
        ORDER BY m.label, p.size, co.label'
     );
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
   public function findById(int $id) {
-    $stmt = $this->db->prepare('SELECT * FROM product WHERE id = ?');
+    $stmt = $this->db->prepare('SELECT * FROM product WHERE id = ? AND deleted_at IS NULL');
     $stmt->execute([$id]);
     return $stmt->fetch(PDO::FETCH_ASSOC);
   }
@@ -56,12 +59,12 @@ class Product {
   }
 
   public function delete(): bool {
-    $stmt = $this->db->prepare('DELETE FROM product WHERE id = ?');
+    $stmt = $this->db->prepare("UPDATE product SET deleted_at = datetime('now') WHERE id = ? AND deleted_at IS NULL");
     return $stmt->execute([$this->id]);
   }
 
   public function findAvailableSizes(): array {
-    $stmt = $this->db->query('SELECT DISTINCT size FROM product ORDER BY size');
+    $stmt = $this->db->query('SELECT DISTINCT size FROM product WHERE deleted_at IS NULL ORDER BY size');
     return $stmt->fetchAll(PDO::FETCH_COLUMN);
   }
 
@@ -72,7 +75,7 @@ class Product {
        FROM model m
        JOIN category c ON c.id = m.id_category
        JOIN product p ON p.id_model = m.id
-       WHERE m.id = ?
+       WHERE m.id = ? AND m.deleted_at IS NULL AND c.deleted_at IS NULL AND p.deleted_at IS NULL
        GROUP BY m.id'
     );
     $stmt->execute([$modelId]);
@@ -85,14 +88,14 @@ class Product {
               co.id AS color_id, co.label AS color
        FROM product p
        JOIN color co ON co.id = p.id_color
-       WHERE p.id_model = ?
+       WHERE p.id_model = ? AND p.deleted_at IS NULL
        ORDER BY p.size, co.label',
       [$modelId]
     );
   }
 
   public function variantExists(int $modelId, float $size, int $colorId, ?int $exceptId = null): bool {
-    $sql = 'SELECT COUNT(*) AS n FROM product WHERE id_model = ? AND size = ? AND id_color = ?';
+    $sql = 'SELECT COUNT(*) AS n FROM product WHERE deleted_at IS NULL AND id_model = ? AND size = ? AND id_color = ?';
     $params = [$modelId, $size, $colorId];
 
     if ($exceptId !== null) {
@@ -158,7 +161,7 @@ class Product {
 
   // Construit le WHERE à partir des filtres simples
   private function conditions(array $f): array {
-    $sql = 'WHERE 1 = 1';
+    $sql = 'WHERE p.deleted_at IS NULL AND m.deleted_at IS NULL AND c.deleted_at IS NULL';
     $params = [];
 
     if (!empty($f['categorie']) && is_scalar($f['categorie'])) {
