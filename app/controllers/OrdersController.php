@@ -18,7 +18,12 @@ class OrdersController {
 		$this->app = $app;
 	}
 
-	public function index(): void {
+	public function index(bool $managerView = false): void {
+		if ($managerView && !Auth::hasRole([Auth::ROLE_MANAGER])) {
+			(new ErrorController($this->app))->show(403);
+			return;
+		}
+
 		$search = isset($_GET['search']) && is_scalar($_GET['search'])
 			? trim((string) $_GET['search'])
 			: '';
@@ -51,10 +56,16 @@ class OrdersController {
 			'page' => $page === false ? 1 : $page,
 		];
 
-		$orders = (new Orders($this->app->db()))->paginateForUser($this->userId(), $filters);
-		$this->view('order/index', 'My orders', [
+		$basePath = $managerView ? '/orders' : '/cart';
+		$orders = (new Orders($this->app->db()))->paginate(
+			$managerView ? null : $this->userId(),
+			$filters
+		);
+		$this->view('order/index', $managerView ? 'All orders' : 'My orders', [
 			'orders' => $orders,
 			'filters' => $filters,
+			'isManager' => $managerView,
+			'basePath' => $basePath,
 		]);
 	}
 
@@ -82,7 +93,7 @@ class OrdersController {
 	}
 
 	public function editForm($id) {
-		$details = (new Orders($this->app->db()))->findDetailsForUser($id, $this->userId());
+		$details = (new Orders($this->app->db()))->findDetails($id, $this->userId());
 		if (!$details) {
 			(new ErrorController($this->app))->show(404);
 			return;
@@ -218,7 +229,7 @@ class OrdersController {
 		$db = $this->app->db();
 		$orders = new Orders($db);
 
-		$existing = $orders->findDetailsForUser($id, $this->userId());
+		$existing = $orders->findDetails($id, $this->userId());
 		if (!$existing) {
 			(new ErrorController($this->app))->show(404);
 			return;
@@ -321,29 +332,37 @@ class OrdersController {
 		$this->app->redirect('/cart/' . $id);
 	}
 
-	public function updateStatus(int $id): void {
-		if (!Auth::verifyCsrf()) {
-			Auth::flash('error', 'Your session expired. Please try again.');
-			$this->app->redirect('/cart/' . $id);
+	public function updateStatus(int $id, bool $managerAction = false): void {
+		if ($managerAction && !Auth::hasRole([Auth::ROLE_MANAGER])) {
+			(new ErrorController($this->app))->show(403);
 			return;
 		}
 
-		$newStatus = isset($_POST['status']) && is_scalar($_POST['status'])
-			? trim((string) $_POST['status'])
-			: '';
+		if (!Auth::verifyCsrf()) {
+			Auth::flash('error', 'Your session expired. Please try again.');
+			$this->app->redirect(($managerAction ? '/orders/' : '/cart/') . $id);
+			return;
+		}
 
-		if (!in_array($newStatus, ['validated', 'cancelled'], true)) {
+		$newStatus = 'cancelled';
+		if (!$managerAction) {
+			$newStatus = isset($_POST['status']) && is_scalar($_POST['status'])
+				? trim((string) $_POST['status'])
+				: '';
+		}
+
+		if ($newStatus !== ($managerAction ? 'cancelled' : 'validated')) {
 			Auth::flash('error', 'Invalid status.');
-			$this->app->redirect('/cart/' . $id);
+			$this->app->redirect(($managerAction ? '/orders/' : '/cart/') . $id);
 			return;
 		}
 
 		$updated = (new Orders($this->app->db()))
-			->updateStatus($id, $this->userId(), $newStatus);
+			->updateStatus($id, $managerAction ? null : $this->userId(), $newStatus);
 
 		if (!$updated) {
 			Auth::flash('error', 'This order can no longer be updated.');
-			$this->app->redirect('/cart/' . $id);
+			$this->app->redirect(($managerAction ? '/orders/' : '/cart/') . $id);
 			return;
 		}
 
@@ -351,17 +370,50 @@ class OrdersController {
 		Auth::flash('success', $newStatus === 'validated'
 			? 'Order marked as validated.'
 			: 'Order cancelled.');
-		$this->app->redirect('/cart/' . $id);
+		$this->app->redirect(($managerAction ? '/orders/' : '/cart/') . $id);
 	}
 
-	public function show(int $id): void {
-		$details = (new Orders($this->app->db()))->findDetailsForUser($id, $this->userId());
+	public function show(int $id, bool $managerView = false): void {
+		if ($managerView && !Auth::hasRole([Auth::ROLE_MANAGER])) {
+			(new ErrorController($this->app))->show(403);
+			return;
+		}
+
+		$details = (new Orders($this->app->db()))->findDetails(
+			$id,
+			$managerView ? null : $this->userId()
+		);
 		if (!$details) {
 			(new ErrorController($this->app))->show(404);
 			return;
 		}
 
+		$details['isManager'] = $managerView;
+		$details['basePath'] = $managerView ? '/orders' : '/cart';
 		$this->view('order/detail', 'Order #' . $id, $details);
+	}
+
+	public function deleteByManager(int $id): void {
+		if (!Auth::hasRole([Auth::ROLE_MANAGER])) {
+			(new ErrorController($this->app))->show(403);
+			return;
+		}
+		if (!Auth::verifyCsrf()) {
+			Auth::flash('error', 'Your session expired. Please try again.');
+			$this->app->redirect('/orders/' . $id);
+			return;
+		}
+
+		$deleted = (new Orders($this->app->db()))->softDelete($id, $this->userId());
+		if (!$deleted) {
+			Auth::flash('error', 'Draft orders must be cancelled before they can be removed.');
+			$this->app->redirect('/orders');
+			return;
+		}
+
+		Audit::log('order.delete', 'order', $id);
+		Auth::flash('success', 'Order removed from the active order list.');
+		$this->app->redirect('/orders');
 	}
 
 	private function renderForm(array $values, array $errors, array $context = []): void {

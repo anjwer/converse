@@ -10,7 +10,7 @@ use app\helpers\Auth;
 ?>
 <main class="container page-block">
   <nav class="breadcrumb">
-    <a href="/converse">Home</a> / <a href="/cart">My orders</a> / <span>Order #<?= (int) $order['id'] ?></span>
+    <a href="/converse">Home</a> / <a href="<?= $e($basePath) ?>"><?= $isManager ? 'All orders' : 'My orders' ?></a> / <span>Order #<?= (int) $order['id'] ?></span>
   </nav>
 
   <div class="page-head">
@@ -22,7 +22,7 @@ use app\helpers\Auth;
         </span>
       </p>
     </div>
-    <?php if ($order['status'] === 'draft'): ?>
+    <?php if (!$isManager && $order['status'] === 'draft'): ?>
       <div class="page-head__actions">
         <a class="btn btn--outline" href="/cart/<?= (int) $order['id'] ?>/edit">Edit order</a>
 
@@ -32,11 +32,20 @@ use app\helpers\Auth;
           <button type="submit" class="btn">Mark as validated</button>
         </form>
 
-        <form class="inline-form" method="post" action="/cart/<?= (int) $order['id'] ?>/status"
-          data-confirm="Cancel this order? This cannot be undone.">
+      </div>
+    <?php elseif ($isManager): ?>
+      <div class="page-head__actions">
+        <?php if ($order['status'] === 'draft'): ?>
+          <form class="inline-form" method="post" action="/orders/<?= (int) $order['id'] ?>/cancel"
+            data-confirm="Cancel this draft order? This cannot be undone.">
+            <input type="hidden" name="csrf" value="<?= $e(Auth::csrfToken()) ?>">
+            <button type="submit" class="btn btn--outline link-btn--danger">Cancel order</button>
+          </form>
+        <?php endif; ?>
+        <form class="inline-form" method="post" action="/orders/<?= (int) $order['id'] ?>/delete"
+          data-confirm="Remove this order from the active list? Its data will be retained.">
           <input type="hidden" name="csrf" value="<?= $e(Auth::csrfToken()) ?>">
-          <input type="hidden" name="status" value="cancelled">
-          <button type="submit" class="btn btn--outline link-btn--danger">Cancel order</button>
+          <button type="submit" class="btn btn--outline link-btn--danger">Remove order</button>
         </form>
       </div>
     <?php endif; ?>
@@ -79,5 +88,5 @@ use app\helpers\Auth;
     </aside>
   </div>
 
-  <p><a class="link-arrow" href="/cart">Back to my orders</a></p>
+  <p><a class="link-arrow" href="<?= $e($basePath) ?>"><?= $isManager ? 'Back to all orders' : 'Back to my orders' ?></a></p>
 </main>

@@ -77,6 +77,22 @@ $router->group('', function(Router $router) use ($app) {
 		});
 	}, [ new RoleMiddleware($app, ['employe']) ]);
 
+	/* ---------- Gestion des commandes (gestionnaire uniquement) ---------- */
+	$router->group('/orders', function(Router $router) use ($app) {
+		$router->get('', function() use ($app) {
+			(new OrdersController($app))->index(true);
+		});
+		$router->get('/@id:[0-9]+', function($id) use ($app) {
+			(new OrdersController($app))->show((int) $id, true);
+		});
+		$router->post('/@id:[0-9]+/cancel', function($id) use ($app) {
+			(new OrdersController($app))->updateStatus((int) $id, true);
+		});
+		$router->post('/@id:[0-9]+/delete', function($id) use ($app) {
+			(new OrdersController($app))->deleteByManager((int) $id);
+		});
+	}, [ new RoleMiddleware($app, ['gestionnaire']) ]);
+
 	/* ---------- Dashboard (gestionnaire uniquement) ---------- */
 	$router->group('/dashboard', function(Router $router) use ($app) {
 		$router->get('', function() use ($app) {

@@ -12,24 +12,26 @@ $filterParams = [
   'date_to' => $filters['date_to'],
   'sort' => $filters['sort'],
 ];
-$pageUrl = static fn(int $page): string => '/cart?' . http_build_query(array_merge($filterParams, ['page' => $page]));
+$pageUrl = static fn(int $page): string => $basePath . '?' . http_build_query(array_merge($filterParams, ['page' => $page]));
 $hasFilters = $filters['search'] !== '' || $filters['status'] !== ''
   || $filters['date_from'] !== '' || $filters['date_to'] !== '';
 $firstResult = $orders['total'] === 0 ? 0 : (($orders['page'] - 1) * $orders['perPage']) + 1;
 $lastResult = min($orders['page'] * $orders['perPage'], $orders['total']);
 ?>
 <main class="container page-block">
-  <nav class="breadcrumb"><a href="/converse">Home</a> / <span>Orders</span></nav>
+  <nav class="breadcrumb"><a href="/converse">Home</a> / <span><?= $isManager ? 'All orders' : 'My orders' ?></span></nav>
 
   <div class="page-head">
     <div>
-      <h1 class="page-title">My orders</h1>
-      <p class="page-sub">Orders created by your account.</p>
+      <h1 class="page-title"><?= $isManager ? 'All orders' : 'My orders' ?></h1>
+      <p class="page-sub"><?= $isManager ? 'Orders created by all employees.' : 'Orders created by your account.' ?></p>
     </div>
-    <a class="btn" href="/cart/new">New cart</a>
+    <?php if (!$isManager): ?>
+      <a class="btn" href="/cart/new">New order</a>
+    <?php endif; ?>
   </div>
 
-  <form id="order-filters" class="dashboard-filters" method="get" action="/cart">
+  <form id="order-filters" class="dashboard-filters" method="get" action="<?= $e($basePath) ?>">
     <div>
       <label for="order-search">Search order or customer</label>
       <input id="order-search" type="search" name="search" value="<?= $e($filters['search']) ?>"
@@ -64,7 +66,7 @@ $lastResult = min($orders['page'] * $orders['perPage'], $orders['total']);
       </select>
     </div>
     <button class="btn" type="submit">Apply</button>
-    <a href="/cart">Clear</a>
+    <a href="<?= $e($basePath) ?>">Clear</a>
   </form>
 
   <p class="catalog-status">
@@ -80,6 +82,7 @@ $lastResult = min($orders['page'] * $orders['perPage'], $orders['total']);
           <tr>
             <th>Order</th>
             <th>Date</th>
+            <?php if ($isManager): ?><th>Created by</th><?php endif; ?>
             <th>Customer</th>
             <th>Status</th>
             <th>Items</th>
@@ -92,6 +95,7 @@ $lastResult = min($orders['page'] * $orders['perPage'], $orders['total']);
             <tr>
               <td>#<?= (int) $order['id'] ?></td>
               <td><?= $e((new DateTimeImmutable($order['date_order']))->format('d/m/Y H:i')) ?></td>
+              <?php if ($isManager): ?><td><?= $e($order['employee_name']) ?></td><?php endif; ?>
               <td><?= $e($order['customer_name']) ?></td>
               <td>
                 <span class="order-status order-status--<?= $e($order['status']) ?>">
@@ -101,21 +105,31 @@ $lastResult = min($orders['page'] * $orders['perPage'], $orders['total']);
               <td><?= (int) $order['line_count'] ?></td>
               <td><?= number_format((float) $order['total'], 2, ',', ' ') ?> €</td>
               <td class="table__actions">
-                <a href="/cart/<?= (int) $order['id'] ?>">Read</a>
-                <?php if ($order['status'] === 'draft'): ?>
+                <a href="<?= $e($basePath) ?>/<?= (int) $order['id'] ?>">Read</a>
+                <?php if ($isManager): ?>
+                  <?php if ($order['status'] === 'draft'): ?>
+                    ·
+                    <form class="inline-form" method="post" action="/orders/<?= (int) $order['id'] ?>/cancel"
+                      data-confirm="Cancel this draft order?">
+                      <input type="hidden" name="csrf" value="<?= $e(\app\helpers\Auth::csrfToken()) ?>">
+                      <button type="submit" class="link-btn link-btn--danger">Cancel</button>
+                    </form>
+                  <?php endif; ?>
+                  <?php if ($order['status'] !== 'draft'): ?>
+                    ·
+                    <form class="inline-form" method="post" action="/orders/<?= (int) $order['id'] ?>/delete"
+                      data-confirm="Remove this order from the active list? Its data will be retained.">
+                      <input type="hidden" name="csrf" value="<?= $e(\app\helpers\Auth::csrfToken()) ?>">
+                      <button type="submit" class="link-btn link-btn--danger">Remove</button>
+                    </form>
+                  <?php endif; ?>
+                <?php elseif ($order['status'] === 'draft'): ?>
                   · <a href="/cart/<?= (int) $order['id'] ?>/edit">Edit</a>
                   ·
                   <form class="inline-form" method="post" action="/cart/<?= (int) $order['id'] ?>/status">
                     <input type="hidden" name="csrf" value="<?= $e(\app\helpers\Auth::csrfToken()) ?>">
                     <input type="hidden" name="status" value="validated">
                     <button type="submit" class="link-btn">Mark validated</button>
-                  </form>
-                  ·
-                  <form class="inline-form" method="post" action="/cart/<?= (int) $order['id'] ?>/status"
-                    data-confirm="Cancel this order?">
-                    <input type="hidden" name="csrf" value="<?= $e(\app\helpers\Auth::csrfToken()) ?>">
-                    <input type="hidden" name="status" value="cancelled">
-                    <button type="submit" class="link-btn link-btn--danger">Cancel</button>
                   </form>
                 <?php endif; ?>
               </td>
