@@ -5,6 +5,7 @@ use app\controllers\ErrorController;
 use app\controllers\CustomerController;
 use app\controllers\DashboardController;
 use app\controllers\HomeController;
+use app\controllers\ModelController;
 use app\controllers\OrdersController;
 use app\controllers\ProductController;
 use app\controllers\ProfileController;
@@ -112,6 +113,9 @@ $router->group('', function(Router $router) use ($app) {
 		$router->get('/catalog', function() use ($app) {
 			(new ProductController($app))->catalog();
 		});
+		$router->get('/model/@id:[0-9]+', function($id) use ($app) {
+			(new ModelController($app))->show((int) $id);
+		});
 		$router->get('/@id:[0-9]+', function($id) use ($app) {
 			(new ProductController($app))->show($id);
 		});
@@ -121,23 +125,8 @@ $router->group('', function(Router $router) use ($app) {
 		$router->get('', function() use ($app) {
 			(new ModelController($app))->index();
 		});
-		$router->get('/create', function() use ($app) {
-			(new ProductController($app))->createForm();
-		});
-		$router->post('', function() use ($app) {
-			(new ProductController($app))->store();
-		});
 		$router->get('/@id:[0-9]+', function($id) use ($app) {
-			(new ProductController($app))->show($id);
-		});
-		$router->get('/@id:[0-9]+/edit', function($id) use ($app) {
-			(new ProductController($app))->editForm($id);
-		});
-		$router->post('/@id:[0-9]+', function($id) use ($app) {
-			(new ProductController($app))->update($id);
-		});
-		$router->post('/@id:[0-9]+/delete', function($id) use ($app) {
-			(new ProductController($app))->delete($id);
+			(new ModelController($app))->show((int) $id);
 		});
 	});
 
