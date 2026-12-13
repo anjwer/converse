@@ -13,19 +13,7 @@ $values = $values ?? ['name' => $user->name, 'email' => $user->email];
   <?php endif; ?>
   <dl class="details">
     <dt>Role</dt><dd><?= H::e(Auth::role()) ?></dd>
-    <dt>E-mail status</dt>
-    <dd><?= $user->email_verified_at ? 'Verified' : 'Not verified' ?></dd>
-    <?php if (!empty($user->pending_email)): ?>
-      <dt>Pending e-mail</dt><dd><?= H::e($user->pending_email) ?> (awaiting verification)</dd>
-    <?php endif; ?>
   </dl>
-  <?php if (!empty($user->pending_email) || empty($user->email_verified_at)): ?>
-    <form method="post" action="/verification-email/renvoi" class="inline-form">
-      <input type="hidden" name="csrf" value="<?= H::e(Auth::csrfToken()) ?>">
-      <input type="hidden" name="email" value="<?= H::e($user->pending_email ?: $user->email) ?>">
-      <button type="submit" class="link-btn">Resend verification link</button>
-    </form>
-  <?php endif; ?>
   <form class="form" method="post" action="/profile" style="max-width: 520px;">
     <input type="hidden" name="csrf" value="<?= H::e(Auth::csrfToken()) ?>">
     <div class="field <?= isset($errors['name']) ? 'invalid' : '' ?>">

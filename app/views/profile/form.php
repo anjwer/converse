@@ -24,7 +24,6 @@ use app\helpers\Html as H;
         <label for="email">E-mail</label>
         <input type="email" id="email" name="email" value="<?= H::e($values['email'] ?? '') ?>" required>
         <?php if (isset($errors['email'])): ?><small class="error-msg"><?= H::e($errors['email']) ?></small><?php endif; ?>
-        <?php if ($isEdit): ?><small>A changed e-mail address must be verified before it replaces the current one.</small><?php endif; ?>
       </div>
 
       <?php if (!$isEdit): ?>

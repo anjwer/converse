@@ -9,10 +9,10 @@ INSERT OR IGNORE INTO role (id, label) VALUES
     (3, 'employe');
 
 -- Utilisateurs (mots de passe à hasher via password_hash() en PHP)
-INSERT OR IGNORE INTO user (id, email, password, name, active, id_role, email_verified_at) VALUES
-    (1, 'rindra.admin@gmail.com', '$2y$10$R0nzZrrC1/XViQ/Hwc1TLuwWzQ6NPaRBveZNpwXXJh/sO.Bckz.dq', 'Rindra Rakoto', 1, 1, datetime('now')),
-    (2, 'mialy.gestion@gmail.com', '$2y$10$R0nzZrrC1/XViQ/Hwc1TLuwWzQ6NPaRBveZNpwXXJh/sO.Bckz.dq', 'Mialy Rasoa', 1, 2, datetime('now')),
-    (3, 'tojo.employe@gmail.com', '$2y$10$R0nzZrrC1/XViQ/Hwc1TLuwWzQ6NPaRBveZNpwXXJh/sO.Bckz.dq', 'Tojo Randria', 1, 3, datetime('now'));
+INSERT OR IGNORE INTO user (id, email, password, name, active, id_role) VALUES
+    (1, 'rindra.admin@gmail.com', '$2y$10$R0nzZrrC1/XViQ/Hwc1TLuwWzQ6NPaRBveZNpwXXJh/sO.Bckz.dq', 'Rindra Rakoto', 1, 1),
+    (2, 'mialy.gestion@gmail.com', '$2y$10$R0nzZrrC1/XViQ/Hwc1TLuwWzQ6NPaRBveZNpwXXJh/sO.Bckz.dq', 'Mialy Rasoa', 1, 2),
+    (3, 'tojo.employe@gmail.com', '$2y$10$R0nzZrrC1/XViQ/Hwc1TLuwWzQ6NPaRBveZNpwXXJh/sO.Bckz.dq', 'Tojo Randria', 1, 3);
 
 -- Clients
 INSERT OR IGNORE INTO customer (id, name, contact, email) VALUES
