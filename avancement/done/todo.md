@@ -183,7 +183,7 @@ Légende : [x] fait · [ ] à faire · [wip] en cours · (A) / (N) = responsable
   - [x] Annulation (pas suppression) par le gestionnaire : seules les commandes `draft` (non payées) peuvent être annulées
     - [x] Le gestionnaire accède aux commandes de tous les employés par `/orders`, sans changer le `/cart` réservé à chaque employé
       - [x] Accès à la liste depuis le menu du gestionnaire
-      - [ ] seul les commandes annuler peuvent etre supprimer
+      - [x] Seules les commandes annulées peuvent être supprimées
     - [x] Étendre `Orders::updateStatus` (aujourd'hui `WHERE id_user = ?`)
   - [x] Suppression logique d'une commande par le gestionnaire
   - [ ] Test avec un grand nombre de lignes : fait pour la liste (100 000 commandes : 90 à 160 ms) ; à recopier avec l'accord du binôme
@@ -193,7 +193,7 @@ Légende : [x] fait · [ ] à faire · [wip] en cours · (A) / (N) = responsable
 - [wip] Validation de chaque formulaire côté serveur au moins aussi stricte que côté client (client : format du contact)
 
 #### Étape 8 : Navigation et retours
-- [ ] Fil d'Ariane manquant : liste des clients, formulaire produit, détail du modèle, pages d'authentification
+- [x] Fil d'Ariane manquant : liste des clients, formulaire produit, détail du modèle, pages d'authentification
 - [ ] Indicateur de chargement ou retour visuel après un clic
 - [ ] Test du bouton « retour » et du rafraîchissement sur les écrans principaux, à noter dans le suivi
 - [ ] Aucune trace technique visible (désactiver l'affichage des erreurs en production, vérifier la page d'erreur 500)
@@ -230,7 +230,7 @@ Légende : [x] fait · [ ] à faire · [wip] en cours · (A) / (N) = responsable
 - [x] Retour utilisateur
   - [x] Messages d'erreurs / succès
   - [x] Message après création ou modification d'un produit (« Product created » / « Product updated »)
-  - [ ] Liste vide avec une consigne : les listes produits, commandes et clients ont un message, mais seul « You have not created any orders yet » oriente l'utilisateur ; ajouter un lien vers l'action (ex. « Ajouter un client »)
+  - [x] Liste vide avec une consigne : les listes produits, commandes et clients ont un message, mais seul « You have not created any orders yet » oriente l'utilisateur ; ajouter un lien vers l'action (ex. « Ajouter un client »)
 
 ---
 

@@ -6,6 +6,7 @@ $valid = $valid ?? false;
 ?>
 <main class="auth">
   <div class="auth__box">
+    <nav class="breadcrumb"><a href="/">Home</a> / <a href="/connexion">Sign in</a> / <span>Reset password</span></nav>
     <h1>Nouveau mot de passe</h1>
 
     <?php if (!$valid): ?>

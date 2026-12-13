@@ -2,7 +2,14 @@
 use app\helpers\Html as H;
 ?>
 <main class="container page-block">
-  <nav class="breadcrumb"><a href="/">Home</a> / <span>Models</span></nav>
+  <nav class="breadcrumb">
+    <a href="/">Home</a> /
+    <?php if ($openModelLabel !== null): ?>
+      <a href="/models">Models</a> / <span><?= H::e($openModelLabel) ?></span>
+    <?php else: ?>
+      <span>Models</span>
+    <?php endif; ?>
+  </nav>
 
   <div class="page-head">
     <div>

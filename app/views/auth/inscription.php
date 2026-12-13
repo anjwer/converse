@@ -6,6 +6,7 @@ $old = $old ?? [];
 ?>
 <main class="auth">
   <div class="auth__box">
+    <nav class="breadcrumb"><a href="/">Home</a> / <span>Create an account</span></nav>
     <h1>Create an account</h1>
     <p class="auth__sub">Enter your details to create your account.</p>
 

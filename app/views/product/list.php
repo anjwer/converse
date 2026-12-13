@@ -153,7 +153,12 @@ use app\helpers\Html as H;
         <?php endforeach; ?>
       </div>
 
-      <p id="catalog-empty" <?= $products ? 'hidden' : '' ?>>No products found.</p>
+      <p id="catalog-empty" <?= $products ? 'hidden' : '' ?>>
+        No products found. <a href="/products">Clear filters</a>
+        <?php if (Auth::hasRole([Auth::ROLE_EMPLOYEE])): ?>
+          · <a href="/products/create">Add a product</a>
+        <?php endif; ?>
+      </p>
     </section>
   </div>
 </main>

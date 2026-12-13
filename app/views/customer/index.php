@@ -4,6 +4,7 @@ use app\helpers\Html as H;
 $canWrite = Auth::hasRole([Auth::ROLE_EMPLOYEE]);
 ?>
 <main class="container page-block">
+  <nav class="breadcrumb"><a href="/converse">Home</a> / <span>Customers</span></nav>
   <div class="page-head">
     <div>
       <h1 class="page-title">Customer</h1>
@@ -21,7 +22,12 @@ $canWrite = Auth::hasRole([Auth::ROLE_EMPLOYEE]);
       </thead>
       <tbody>
         <?php if (!$customers['items']): ?>
-        <tr><td colspan="4">Aucun client pour le moment.</td></tr>
+        <tr>
+          <td colspan="4">
+            No customers yet.
+            <?php if ($canWrite): ?><a href="/clients/nouveau">Add the first customer</a><?php endif; ?>
+          </td>
+        </tr>
         <?php else: ?>
         <?php foreach ($customers['items'] as $c): ?>
         <tr>

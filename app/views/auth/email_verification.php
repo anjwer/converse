@@ -4,6 +4,7 @@ use app\helpers\Html as H;
 ?>
 <main class="auth">
   <div class="auth__box">
+    <nav class="breadcrumb"><a href="/">Home</a> / <a href="/connexion">Sign in</a> / <span>E-mail verification</span></nav>
     <h1>Verify your e-mail</h1>
     <?php if ($valid): ?>
       <p class="auth__sub">Confirm this e-mail address to activate the account or apply the pending address change.</p>

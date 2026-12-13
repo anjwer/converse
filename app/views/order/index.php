@@ -75,7 +75,14 @@ $lastResult = min($orders['page'] * $orders['perPage'], $orders['total']);
   </p>
 
   <?php if (!$orders['items']): ?>
-    <p><?= $hasFilters ? 'No orders match these filters.' : 'You have not created any orders yet.' ?></p>
+    <p>
+      <?php if ($hasFilters): ?>
+        No orders match these filters. <a href="<?= $e($basePath) ?>">Clear filters</a>
+      <?php else: ?>
+        You have not created any orders yet.
+        <?php if (!$isManager): ?><a href="/cart/new">Create your first order</a><?php endif; ?>
+      <?php endif; ?>
+    </p>
   <?php else: ?>
     <div class="table-wrap">
       <table class="table">
@@ -116,7 +123,7 @@ $lastResult = min($orders['page'] * $orders['perPage'], $orders['total']);
                       <button type="submit" class="link-btn link-btn--danger">Cancel</button>
                     </form>
                   <?php endif; ?>
-                  <?php if ($order['status'] !== 'draft'): ?>
+                  <?php if ($order['status'] === 'cancelled'): ?>
                     ·
                     <form class="inline-form" method="post" action="/orders/<?= (int) $order['id'] ?>/delete"
                       data-confirm="Remove this order from the active list? Its data will be retained.">
