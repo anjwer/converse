@@ -28,7 +28,7 @@
 - [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
 - [x] Le `README` permet de lancer le projet
 
-**Points du niveau 1 encore fragiles à corriger avant de continuer :** (1) `database/seed.php` utilise `$ds`, défini seulement dans `bootstrap.php` : lancé seul, il crée un fichier vide `app/config....databasedatabase.sqlite` au lieu d'écrire dans `database/database.sqlite` (ajouter `$ds = DIRECTORY_SEPARATOR;` en tête). Le fichier d'amorçage s'appelle `seed.php` et non `seed.sql`. (2) Dans `routes.php` (version du 08/12), `/dashboard`, `/products/create`, `/products/@id/edit` et les envois POST des produits n'ont pas de `RoleMiddleware` : un visiteur peut les ouvrir ; à protéger comme `/cart`. (3) Le rôle est lu une seule fois à la connexion : un changement de droits par l'administrateur ne s'applique qu'à la reconnexion. (4) Pas de limitation du nombre de tentatives de connexion. (5) L'inscription publique crée un compte « employe » actif (constante `REGISTER_ACTIVE` dans `AuthController`) : à passer à 0 si une validation par l'administrateur est exigée.
+**Points du niveau 1 encore fragiles à corriger avant de continuer :** Les remarques initiales sur `seed.php`, les routes d'écriture des produits et du tableau de bord, le rafraîchissement du rôle en session et la limitation des tentatives de connexion sont corrigées dans le code actuel. L'inscription crée toujours un compte actif (`REGISTER_ACTIVE = 1`), mais celui-ci ne peut pas se connecter avant la vérification de son adresse e-mail. Une approbation par un administrateur n'est donc pas appliquée ; confirmer que cette règle correspond au choix du binôme.
 
 ---
 
@@ -39,13 +39,13 @@
 | 1 | Produits et catégories | Terminé | 10/12/26 |
 | 2 | Commandes et lignes de commande | Terminé | 11/12/26 |
 | 3 | Tri, recherche et filtres | Terminé | 10/12/26 |
-| 4 | Formulaires complets | En cours | … |
-| 5 | Suppression logique et suppression définitive | En cours | … |
+| 4 | Formulaires complets | En cours | À terminer |
+| 5 | Suppression logique et suppression définitive | En cours | À terminer |
 | 6 | Tableau de bord | Terminé | 10/12/26 |
 | 7 | Profil et paramètres | Terminé | 11/12/26 |
-| 8 | Navigation et retours à l'utilisateur | En cours | … |
-| 9 | Design finalisé | À faire | … |
-| 10 | Jalon final et démonstration | En cours | … |
+| 8 | Navigation et retours à l'utilisateur | En cours | Tests navigateur à faire |
+| 9 | Design finalisé | À faire | À planifier |
+| 10 | Jalon final et démonstration | En cours | À terminer |
 
 ---
 
@@ -57,7 +57,7 @@
 | Liste des produits avec leur catégorie | [x] | 08/12/26 | ETU 2 |
 | Détail d'un produit | [x] | 08/12/26 | ETU 2 |
 | Création et modification d'un produit (prix, stock, catégorie) | [x] | 10/12/26 | ETU 2 |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 08/12/26 | les deux |
+| Droits : lecture publique, écriture réservée à l'employé | [x] | 08/12/26 | les deux |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
@@ -74,7 +74,7 @@ Un produit est une variante (pointure + couleur) d'un modèle : `product` réfé
 | Création d'une commande avec plusieurs lignes | [x] | 08/12/26 | ETU 1 |
 | Prix unitaire copié dans la ligne (`unit_price`) | [x] | 08/12/26 | ETU 1 |
 | Total de la commande recalculé à chaque modification des lignes | [x] | 08/12/26 | ETU 1 |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 08/12/26 | ETU 1 |
+| Statuts et transitions contrôlées (`draft` → `validated` par l'employé propriétaire ; `draft` → `cancelled` par le gestionnaire) | [x] | 13/12/26 | ETU 1 |
 | Liste et détail d'une commande avec le client et les lignes | [x] | 08/12/26 | ETU 1 |
 | Un utilisateur ne modifie que ses propres commandes | [x] | 08/12/26 | ETU 1 |
 | Annulation d'une commande par le gestionnaire | [x] | 11/12/26 | ETU 1 |
@@ -107,7 +107,7 @@ L'utilisateur 3 peut lire sa propre commande.
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
 Le formulaire de la liste envoie en GET `search`, `status`, `sort` et `page` (ex. `/cart?status=validated&sort=total_desc&page=2`), ce qui garde l'état dans l'adresse.
-`OrdersController::index` lit ces paramètres, puis `Orders::paginateForUser` valide le statut et le tri dans des listes autorisées et construit la clause `WHERE` avec des paramètres liés (`?`).
+`OrdersController::index` lit ces paramètres, puis `Orders::paginate` valide le statut et le tri dans des listes autorisées et construit la clause `WHERE` avec des paramètres liés (`?`).
 Le tri est choisi dans une table de correspondance (jamais recopié dans le SQL) et `LIMIT`/`OFFSET` ne ramènent que la page demandée.
 
 
@@ -141,7 +141,7 @@ Le tri est choisi dans une table de correspondance (jamais recopié dans le SQL)
 - [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
 - [x] Les listes et les recherches ignorent les lignes supprimées
 - [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
@@ -172,7 +172,8 @@ SELECT date(o.date_order) AS date,
        COALESCE(SUM(ol.quantity * ol.unit_price), 0) AS revenue
 FROM orders o
 LEFT JOIN order_line ol ON ol.id_order = o.id
-WHERE date(o.date_order) BETWEEN ? AND ?
+WHERE o.deleted_at IS NULL
+  AND date(o.date_order) BETWEEN ? AND ?
 GROUP BY date(o.date_order)
 ORDER BY date(o.date_order);
 ```
@@ -196,11 +197,11 @@ ORDER BY date(o.date_order);
 - [ ] Retour arrière et rafraîchissement sans perte de contexte
 - [x] Message de succès et d'erreur après chaque action
 - [ ] Indicateur de chargement ou retour visuel après une action
-- [ ] État « liste vide » avec consigne
+- [x] État « liste vide » avec consigne
 - [ ] Aucune trace technique affichée à l'utilisateur
 - [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** À tester manuellement ; aucun parcours de navigation navigateur n'a été consigné.
 
 ---
 
@@ -208,7 +209,7 @@ ORDER BY date(o.date_order);
 
 - [ ] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
 - [ ] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
-- [ ] Contraste du texte vérifié avec un outil (valeur mesurée : …)
+- [ ] Contraste du texte vérifié avec un outil (valeur mesurée : non mesurée)
 - [ ] Affichage correct sur téléphone
 - [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
@@ -237,7 +238,7 @@ ORDER BY date(o.date_order);
 - [x] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
 - [x] Changer son mot de passe en saisissant l'ancien
 
-**Adresse du dernier commit : https://github.com/anjwer/converse/commit/ee48b3124b2ce53efbca48e8bcdd0fe7a06e3387**
+**Adresse du dernier commit : https://github.com/anjwer/converse/commit/158d3c1c6752c02084f13e611be3c3ad14de1935**
 
 ---
 
@@ -254,6 +255,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Niveau 2 : formulaires et droits | Claude (assistant IA) | Validation, conservation des saisies, messages et protections d'accès | Relecture des formulaires et routes ; tests de double envoi et de falsification non consignés | Règles et messages adaptés aux champs du projet |
 | Niveau 3 : mot de passe oublié et journal | Claude (assistant IA) | Réinitialisation par e-mail (jeton à usage unique), journal des actions réservé à l'administrateur | Scénarios joués sur SQLite (jeton expiré, déjà utilisé, limite de 3 demandes par heure, compte inactif, filtres et pagination du journal, échappement du HTML) ; test du bouton « Afficher » dans un navigateur | Configuration e-mail à adapter ; migration `database/migrate_level3.php` appliquée |
 | Correction de bug | Claude (assistant IA) | Le bouton « Afficher » du mot de passe ne fonctionnait plus | Test du clic dans un navigateur : le champ passe en clair puis revient | Fonction déplacée dans `forms.js`, qui est maintenant chargé sur les pages d'authentification |
+| Suivi et vérifications niveau 2/3 | Copilot (assistant de codage) | Contrôler les changements d'état de commande, les règles de suppression et les tâches de navigation/retours | Tests ciblés sur SQLite, lint PHP et relecture des routes ; pas de test complet du navigateur | Règle de suppression restreinte aux commandes annulées ; fils d'Ariane et liens des états vides ajoutés ; suivis mis à jour |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -273,8 +275,9 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| 07/12/26 | … | Inscription, connexion, déconnexion, rôles et protection des routes ; clients : liste, pagination, détail, page 404, modification, suppression avec confirmation | Validation côté serveur du formulaire client, format du contact | … |
-| 08/12/26 | … | Commandes : liste filtrée, triée et paginée, détail, création et modification avec lignes, statuts, droits du propriétaire ; mot de passe oublié par e-mail ; journal des actions ; correction du bouton « Afficher » | Suppression et annulation par le gestionnaire, stock et suppression des produits, indicateurs du tableau de bord, profil | Fusion des modules des deux membres (routes et URLs en double) |
+| 07/12/26 | Non renseignée | Inscription, connexion, déconnexion, rôles et protection des routes ; clients : liste, pagination, détail, page 404, modification, suppression avec confirmation | Validation côté serveur du formulaire client, format du contact | Aucun blocage consigné |
+| 08/12/26 | Non renseignée | Commandes : liste filtrée, triée et paginée, détail, création et modification avec lignes, statuts, droits du propriétaire ; mot de passe oublié par e-mail ; journal des actions ; correction du bouton « Afficher » | Suppression et annulation par le gestionnaire, stock et suppression des produits, indicateurs du tableau de bord, profil | Fusion des modules des deux membres (routes et URLs en double) |
+| 13/12/26 | Non chronométrée | Vérification d'e-mail, historique des statuts, règle de suppression des commandes, fils d'Ariane et consignes sur les listes vides ; tests SQLite et lint | Corbeille/suppression définitive, double envoi, tests navigateur, documentation de l'envoi d'e-mail, design et jalon | Durée et attribution individuelle à confirmer |
 ---
 
 ## Répartition globale du travail
@@ -282,7 +285,7 @@ Une ligne par séance de travail.
 | Membre | Principales contributions |
 |---|---|
 | Membre 1 (ETU 1) | Authentification (inscription, connexion, déconnexion, mot de passe), rôles et protection des routes, clients, commandes et lignes de commande, pages 404/403, messages de succès et d'erreur, mot de passe oublié par e-mail, journal des actions |
-| Membre 2 (ETU 2) | Modèles de données, produits (liste, détail, formulaire, filtres, tri, pagination), tableau de bord (chiffre d'affaires, meilleures ventes), nettoyage de l'affichage, suppression logique et définitive, gestion des profils |
+| Membre 2 (ETU 2) | Modèles de données, produits (liste, détail, formulaire, filtres, tri, pagination), tableau de bord (chiffre d'affaires, meilleures ventes), nettoyage de l'affichage, suppression logique, gestion des profils ; corbeille et suppression définitive restent à terminer |
 
 ---
 
@@ -294,4 +297,4 @@ Une ligne par séance de travail.
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** les données envoyées par GET restent dans l'adresse (filtres, tri, page) et celles envoyées par POST changent l'état ; tout filtre ou tri doit passer par une liste autorisée et des paramètres liés, pas par du SQL recopié ; une page ne montre que ce que le rôle a le droit de voir, vérifié côté serveur et non par un bouton masqué.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Décider si les inscriptions exigent une approbation administrative ; préciser la politique de corbeille/suppression définitive et confirmer les tests de démonstration attendus.
