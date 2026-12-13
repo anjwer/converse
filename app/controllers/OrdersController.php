@@ -357,8 +357,10 @@ class OrdersController {
 			return;
 		}
 
+		$actorUserId = $this->userId();
+		$ownerId = $managerAction ? null : $actorUserId;
 		$updated = (new Orders($this->app->db()))
-			->updateStatus($id, $managerAction ? null : $this->userId(), $newStatus);
+			->updateStatus($id, $ownerId, $newStatus, $actorUserId);
 
 		if (!$updated) {
 			Auth::flash('error', 'This order can no longer be updated.');

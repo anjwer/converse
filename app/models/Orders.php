@@ -180,10 +180,25 @@ class Orders {
     );
     $lines->execute([$id]);
 
+    $history = $this->findStatusHistory($id);
+
     return [
       'order' => $order,
       'items' => $lines->fetchAll(PDO::FETCH_ASSOC),
+      'history' => $history,
     ];
+  }
+
+  public function findStatusHistory(int $orderId): array {
+    $stmt = $this->db->prepare(
+      'SELECT h.old_status, h.new_status, h.changed_at, u.name AS user_name
+       FROM order_status_history h
+       LEFT JOIN user u ON u.id = h.id_user
+       WHERE h.id_order = ?
+       ORDER BY h.changed_at ASC, h.id ASC'
+    );
+    $stmt->execute([$orderId]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
   public function createWithItems(int $customerId, int $userId, array $items): int {
@@ -304,18 +319,35 @@ class Orders {
     }
   }
 
-  public function updateStatus(int $orderId, ?int $userId, string $newStatus): bool {
+  public function updateStatus(int $orderId, ?int $ownerId, string $newStatus, int $actorUserId): bool {
       if (!in_array($newStatus, ['validated', 'cancelled'], true)) {
           throw new \InvalidArgumentException('Invalid status transition.');
+      }
+      if ($actorUserId <= 0) {
+          throw new \InvalidArgumentException('A valid user is required for a status change.');
       }
 
       $this->db->beginTransaction();
 
       try {
-          $ownerFilter = $userId === null ? '' : 'AND id_user = ?';
+          $ownerFilter = $ownerId === null ? '' : 'AND id_user = ?';
+          $orderParams = [$orderId];
+          if ($ownerId !== null) {
+              $orderParams[] = $ownerId;
+          }
+          $currentStmt = $this->db->prepare(
+              "SELECT status FROM orders WHERE id = ? $ownerFilter AND deleted_at IS NULL"
+          );
+          $currentStmt->execute($orderParams);
+          $oldStatus = $currentStmt->fetchColumn();
+          if ($oldStatus !== 'draft') {
+              $this->db->rollBack();
+              return false;
+          }
+
           $params = [$newStatus, $orderId];
-          if ($userId !== null) {
-              $params[] = $userId;
+          if ($ownerId !== null) {
+              $params[] = $ownerId;
           }
           $stmt = $this->db->prepare(
               "UPDATE orders SET status = ?
@@ -329,6 +361,12 @@ class Orders {
               $this->db->rollBack();
               return false;
           }
+
+          $history = $this->db->prepare(
+              'INSERT INTO order_status_history (id_order, old_status, new_status, id_user)
+               VALUES (?, ?, ?, ?)'
+          );
+          $history->execute([$orderId, $oldStatus, $newStatus, $actorUserId]);
 
           if ($newStatus === 'cancelled') {
               $linesStmt = $this->db->prepare('SELECT id_product, quantity FROM order_line WHERE id_order = ?');

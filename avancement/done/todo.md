@@ -136,9 +136,9 @@ Légende : [x] fait · [ ] à faire · [wip] en cours · (A) / (N) = responsable
   - [ ] Suppression définitive depuis la corbeille, réservée à l'administrateur
   - [ ] Restauration et suppression définitive écrites dans le journal
   - [ ] Règle des données liées à la restauration + réponse à « vider la corbeille automatiquement ? » (voir le suivi partie 2)
-- [ ] Historique des changements de statut des commandes (table `order_status_history` : commande, ancien statut, nouveau statut, utilisateur, date)
-  - [ ] Écriture automatique dans `Orders::updateStatus`
-  - [ ] Affichage chronologique dans `order/detail.php`
+- [x] Historique des changements de statut des commandes (table `order_status_history` : commande, ancien statut, nouveau statut, utilisateur, date)
+  - [x] Écriture automatique dans `Orders::updateStatus`
+  - [x] Affichage chronologique dans `order/detail.php`
 - [ ] Alertes du tableau de bord
   - [ ] Stock bas avec un seuil, calcul en SQL, texte + icône, lien vers la liste filtrée
   - [ ] Commandes en retard (définir le critère), même présentation, lien vers la liste filtrée

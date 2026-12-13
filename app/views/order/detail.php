@@ -6,6 +6,7 @@ $statusLabels = [
   'delivered' => 'Delivered',
   'cancelled' => 'Cancelled',
 ];
+$statusLabel = fn($status) => $statusLabels[$status] ?? $status;
 $orderDate = new DateTimeImmutable($order['date_order']);
 use app\helpers\Auth;
 ?>
@@ -72,6 +73,25 @@ use app\helpers\Auth;
             <strong><?= number_format((int) $item['quantity'] * (float) $item['unit_price'], 2, ',', ' ') ?> €</strong>
           </article>
         <?php endforeach; ?>
+      <?php endif; ?>
+
+      <h2>Status history</h2>
+      <?php if (!$history): ?>
+        <p>No status changes recorded.</p>
+      <?php else: ?>
+        <ol class="order-status-history">
+          <?php foreach ($history as $change): ?>
+            <?php $changedAt = new DateTimeImmutable($change['changed_at']); ?>
+            <li>
+              <time datetime="<?= $e($changedAt->format(DateTimeInterface::ATOM)) ?>">
+                <?= $e($changedAt->format('d/m/Y H:i')) ?>
+              </time>
+              — <?= $e($statusLabel($change['old_status'])) ?>
+              → <?= $e($statusLabel($change['new_status'])) ?>
+              by <?= $e($change['user_name'] ?? 'Deleted user') ?>
+            </li>
+          <?php endforeach; ?>
+        </ol>
       <?php endif; ?>
     </section>
 
