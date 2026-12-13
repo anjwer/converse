@@ -44,11 +44,13 @@ use app\helpers\Auth;
             <button type="submit" class="btn btn--outline link-btn--danger">Cancel order</button>
           </form>
         <?php endif; ?>
-        <form class="inline-form" method="post" action="/orders/<?= (int) $order['id'] ?>/delete"
-          data-confirm="Remove this order from the active list? Its data will be retained.">
-          <input type="hidden" name="csrf" value="<?= $e(Auth::csrfToken()) ?>">
-          <button type="submit" class="btn btn--outline link-btn--danger">Remove order</button>
-        </form>
+        <?php if ($order['status'] === 'cancelled'): ?>
+          <form class="inline-form" method="post" action="/orders/<?= (int) $order['id'] ?>/delete"
+            data-confirm="Remove this cancelled order from the active list? Its data will be retained.">
+            <input type="hidden" name="csrf" value="<?= $e(Auth::csrfToken()) ?>">
+            <button type="submit" class="btn btn--outline link-btn--danger">Remove order</button>
+          </form>
+        <?php endif; ?>
       </div>
     <?php endif; ?>
   </div>

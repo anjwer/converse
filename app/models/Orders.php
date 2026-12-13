@@ -409,7 +409,7 @@ class Orders {
     $stmt = $this->db->prepare(
       "UPDATE orders
        SET deleted_at = datetime('now')
-       WHERE id = ? AND deleted_at IS NULL AND status <> 'draft'"
+       WHERE id = ? AND deleted_at IS NULL AND status = 'cancelled'"
     );
     $stmt->execute([$this->id]);
     return $stmt->rowCount() === 1;

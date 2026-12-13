@@ -410,7 +410,7 @@ class OrdersController {
 		$order->id = $id;
 		$deleted = $order->delete();
 		if (!$deleted) {
-			Auth::flash('error', 'This order is unavailable or a draft that must be cancelled first.');
+			Auth::flash('error', 'Only cancelled orders can be removed.');
 			$this->app->redirect('/orders');
 			return;
 		}
