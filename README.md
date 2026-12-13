@@ -11,11 +11,6 @@
    ```bash
    sqlite3 database/database.sqlite < database/schema.sql
    ```
-   Pour une base déjà créée, appliquer aussi la migration idempotente :
-   ```bash
-   php database/migrate_email_verification.php
-   ```
-   Les comptes préexistants sont considérés comme vérifiés pour préserver leur accès ; les nouvelles inscriptions et adresses modifiées doivent confirmer le lien reçu.
 
 3. **Insérer les données de test (seeds) :**
    * En SQL :

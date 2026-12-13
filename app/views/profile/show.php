@@ -22,21 +22,9 @@ use app\helpers\Html as H;
   <dl class="details">
     <dt>Identifier</dt><dd>#<?= (int) $profile['id'] ?></dd>
     <dt>E-mail</dt><dd><?= H::e($profile['email']) ?></dd>
-    <dt>E-mail status</dt><dd><?= !empty($profile['email_verified_at']) ? 'Verified' : 'Not verified' ?></dd>
-    <?php if (!empty($profile['pending_email'])): ?>
-      <dt>Pending e-mail</dt>
-      <dd><?= H::e($profile['pending_email']) ?> (awaiting verification)</dd>
-    <?php endif; ?>
     <dt>Role</dt><dd><?= H::e($profile['role_label']) ?></dd>
     <dt>Status</dt><dd><?= (int) $profile['active'] === 1 ? 'Active' : 'Inactive' ?></dd>
   </dl>
-  <?php if (empty($profile['email_verified_at']) || !empty($profile['pending_email'])): ?>
-    <p>
-      <a href="/verification-email/renvoi?email=<?= rawurlencode($profile['pending_email'] ?: $profile['email']) ?>">
-        Resend verification link
-      </a>
-    </p>
-  <?php endif; ?>
 
   <section class="section">
     <h2>Change permissions</h2>
