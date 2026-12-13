@@ -6,6 +6,7 @@ $old = $old ?? [];
 ?>
 <main class="auth">
   <div class="auth__box">
+    <nav class="breadcrumb"><a href="/">Home</a> / <a href="/connexion">Sign in</a> / <span>Forgot password</span></nav>
     <h1>Forgot password</h1>
     <p class="auth__sub">Saisissez l'adresse e-mail de votre compte : nous vous enverrons un lien pour choisir un nouveau mot de passe.</p>
 

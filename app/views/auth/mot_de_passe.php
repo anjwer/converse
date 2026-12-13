@@ -5,6 +5,7 @@ $errors = $errors ?? [];
 ?>
 <main class="auth">
   <div class="auth__box">
+    <nav class="breadcrumb"><a href="/converse">Home</a> / <span>Change password</span></nav>
     <h1>Mot de passe</h1>
     <p class="auth__sub">Signed in as <b><?= H::e(Auth::user()['name']) ?></b> (<?= H::e(Auth::role()) ?>).</p>
 

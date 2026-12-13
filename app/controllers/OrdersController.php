@@ -357,8 +357,10 @@ class OrdersController {
 			return;
 		}
 
+		$actorUserId = $this->userId();
+		$ownerId = $managerAction ? null : $actorUserId;
 		$updated = (new Orders($this->app->db()))
-			->updateStatus($id, $managerAction ? null : $this->userId(), $newStatus);
+			->updateStatus($id, $ownerId, $newStatus, $actorUserId);
 
 		if (!$updated) {
 			Auth::flash('error', 'This order can no longer be updated.');
@@ -408,7 +410,7 @@ class OrdersController {
 		$order->id = $id;
 		$deleted = $order->delete();
 		if (!$deleted) {
-			Auth::flash('error', 'This order is unavailable or a draft that must be cancelled first.');
+			Auth::flash('error', 'Only cancelled orders can be removed.');
 			$this->app->redirect('/orders');
 			return;
 		}

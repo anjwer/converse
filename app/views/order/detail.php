@@ -6,6 +6,7 @@ $statusLabels = [
   'delivered' => 'Delivered',
   'cancelled' => 'Cancelled',
 ];
+$statusLabel = fn($status) => $statusLabels[$status] ?? $status;
 $orderDate = new DateTimeImmutable($order['date_order']);
 use app\helpers\Auth;
 ?>
@@ -43,11 +44,13 @@ use app\helpers\Auth;
             <button type="submit" class="btn btn--outline link-btn--danger">Cancel order</button>
           </form>
         <?php endif; ?>
-        <form class="inline-form" method="post" action="/orders/<?= (int) $order['id'] ?>/delete"
-          data-confirm="Remove this order from the active list? Its data will be retained.">
-          <input type="hidden" name="csrf" value="<?= $e(Auth::csrfToken()) ?>">
-          <button type="submit" class="btn btn--outline link-btn--danger">Remove order</button>
-        </form>
+        <?php if ($order['status'] === 'cancelled'): ?>
+          <form class="inline-form" method="post" action="/orders/<?= (int) $order['id'] ?>/delete"
+            data-confirm="Remove this cancelled order from the active list? Its data will be retained.">
+            <input type="hidden" name="csrf" value="<?= $e(Auth::csrfToken()) ?>">
+            <button type="submit" class="btn btn--outline link-btn--danger">Remove order</button>
+          </form>
+        <?php endif; ?>
       </div>
     <?php endif; ?>
   </div>
@@ -72,6 +75,25 @@ use app\helpers\Auth;
             <strong><?= number_format((int) $item['quantity'] * (float) $item['unit_price'], 2, ',', ' ') ?> €</strong>
           </article>
         <?php endforeach; ?>
+      <?php endif; ?>
+
+      <h2>Status history</h2>
+      <?php if (!$history): ?>
+        <p>No status changes recorded.</p>
+      <?php else: ?>
+        <ol class="order-status-history">
+          <?php foreach ($history as $change): ?>
+            <?php $changedAt = new DateTimeImmutable($change['changed_at']); ?>
+            <li>
+              <time datetime="<?= $e($changedAt->format(DateTimeInterface::ATOM)) ?>">
+                <?= $e($changedAt->format('d/m/Y H:i')) ?>
+              </time>
+              — <?= $e($statusLabel($change['old_status'])) ?>
+              → <?= $e($statusLabel($change['new_status'])) ?>
+              by <?= $e($change['user_name'] ?? 'Deleted user') ?>
+            </li>
+          <?php endforeach; ?>
+        </ol>
       <?php endif; ?>
     </section>
 

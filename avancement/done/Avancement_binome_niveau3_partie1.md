@@ -37,8 +37,8 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Mot de passe oublié | Terminé | 10/12/2026 |
-| 2 | Vérification de l'adresse e-mail | En cours | … |
-| 3 | Journal des actions sensibles | En cours | … |
+| 2 | Vérification de l'adresse e-mail | Terminé | 13/12/2026 |
+| 3 | Journal des actions sensibles | Terminé | 08/12/2026 |
 | 4 | Historique des changements de statut des commandes | À faire | … |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
 | 6 | Jalon de la partie 1 | À faire | … |
@@ -78,12 +78,12 @@ Cela est aussi fait pour réduire le temps d'exposition en cas de vol : si un je
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ] | … | … |
-| Lien de vérification envoyé à l'inscription | [ ] | … | … |
-| Renvoi possible du lien | [ ] | … | … |
-| Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | … | … |
-| Ancienne adresse conservée jusqu'à la confirmation | [ ] | … | … |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 13/12/2026 | ETU 1 |
+| Lien de vérification envoyé à l'inscription | [x] | 13/12/2026 | ETU 1 |
+| Renvoi possible du lien | [x] | 13/12/2026 | ETU 1 |
+| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 13/12/2026 | ETU 1 |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 13/12/2026 | ETU 1 |
+| Ancienne adresse conservée jusqu'à la confirmation | [x] | 13/12/2026 | ETU 1 |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 

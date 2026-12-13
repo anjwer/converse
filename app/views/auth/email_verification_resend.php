@@ -6,6 +6,7 @@ $errors = $errors ?? [];
 ?>
 <main class="auth">
   <div class="auth__box">
+    <nav class="breadcrumb"><a href="/">Home</a> / <a href="/connexion">Sign in</a> / <span>Resend verification link</span></nav>
     <h1>Resend verification link</h1>
     <p class="auth__sub">Enter the account e-mail address. If verification is needed, a new link will be sent.</p>
     <form class="form" method="post" action="/verification-email/renvoi">

@@ -83,6 +83,19 @@ CREATE TABLE orders (
     FOREIGN KEY (id_user) REFERENCES user(id)
 );
 
+CREATE TABLE IF NOT EXISTS order_status_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_order INTEGER NOT NULL,
+    old_status TEXT NOT NULL,
+    new_status TEXT NOT NULL,
+    id_user INTEGER,
+    changed_at TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (id_order) REFERENCES orders(id) ON DELETE CASCADE,
+    FOREIGN KEY (id_user) REFERENCES user(id) ON DELETE SET NULL
+);
+CREATE INDEX IF NOT EXISTS idx_order_status_history_order
+    ON order_status_history(id_order, changed_at, id);
+
 CREATE TABLE IF NOT EXISTS order_deletion (
     order_id INTEGER PRIMARY KEY,
     deleted_by INTEGER,

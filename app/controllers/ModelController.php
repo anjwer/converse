@@ -44,12 +44,21 @@ class ModelController {
             $variantsByModel[(int) $row['id_model']][] = $row;
         }
 
+        $openModelLabel = null;
+        foreach ($models as $model) {
+            if ((int) $model['id'] === $openModelId) {
+                $openModelLabel = $model['label'];
+                break;
+            }
+        }
+
         $this->app->render('modal', [
             'title' => 'Models — MyKonversa',
             'page' => 'model/list',
             'models' => $models,
             'variantsByModel' => $variantsByModel,
             'openModelId' => $openModelId,
+            'openModelLabel' => $openModelLabel,
         ]);
     }
 
