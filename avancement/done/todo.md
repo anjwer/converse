@@ -204,12 +204,12 @@ Légende : [x] fait · [ ] à faire · [wip] en cours · (A) / (N) = responsable
   - [x] Écran `/journal` avec filtres (action, utilisateur, date) et pagination
   - [x] Connexions échouées, changements de rôle
   - [ ] Suppressions (clients et comptes : fait ; produits : bug ; logiques et définitives : à faire avec la corbeille)
-- [ ] Vérification de l'adresse e-mail
-  - [ ] Colonne `email_verified_at`
-  - [ ] Lien envoyé à l'inscription (jeton haché, usage unique, durée à fixer)
-  - [ ] Renvoi du lien
-  - [ ] Accès limité avant vérification (règle à choisir : voir le suivi partie 1)
-  - [ ] Changement d'adresse : nouvelle adresse vérifiée avant remplacement, ancienne conservée jusque-là (suppose le profil personnel)
+- [x] Vérification de l'adresse e-mail
+  - [x] Colonne `email_verified_at`
+  - [x] Lien envoyé à l'inscription (jeton haché, usage unique, expiration de 24 h)
+  - [x] Renvoi du lien
+  - [x] Connexion bloquée avant vérification ; catalogue public reste accessible
+  - [x] Changement d'adresse : nouvelle adresse vérifiée avant remplacement, ancienne conservée jusque-là (profil personnel et gestion admin)
 - [ ] Transitions de statut : le contrôle côté serveur existe ; ajouter le rôle gestionnaire si décidé
 - [ ] Préférences de l'utilisateur
   - [ ] Table `user_preference` (langue, notifications)

@@ -25,6 +25,18 @@ $router->get('/inscription', function() use ($app) {
 $router->post('/inscription', function() use ($app) {
 	(new AuthController($app))->register();
 });
+$router->get('/verification-email/renvoi', function() use ($app) {
+	(new AuthController($app))->showEmailVerificationResend();
+});
+$router->post('/verification-email/renvoi', function() use ($app) {
+	(new AuthController($app))->resendEmailVerification();
+});
+$router->get('/verification-email/@token:[a-f0-9]{64}', function($token) use ($app) {
+	(new AuthController($app))->showEmailVerification($token);
+});
+$router->post('/verification-email', function() use ($app) {
+	(new AuthController($app))->verifyEmail();
+});
 
 // Mot de passe oublié (visiteurs) : demande du lien, puis choix du nouveau mot de passe
 $router->get('/mot-de-passe-oublie', function() use ($app) {

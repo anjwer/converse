@@ -4,7 +4,9 @@ namespace app\controllers;
 
 use app\helpers\Audit;
 use app\helpers\Auth;
+use app\helpers\EmailVerificationService;
 use app\helpers\Mailer;
+use app\models\EmailVerificationToken;
 use app\models\PasswordReset;
 use app\models\Role;
 use app\models\User;
@@ -27,6 +29,34 @@ class AuthController {
 
 	public function __construct($app) {
 		$this->app = $app;
+	}
+
+	/** @return array{token: array, user: User}|null */
+	private function findValidEmailVerification(string $token): ?array {
+		if (preg_match('/^[a-f0-9]{64}$/', $token) !== 1) {
+			return null;
+		}
+
+		$db = $this->app->db();
+		$record = (new EmailVerificationToken($db))->findValidByHash(hash('sha256', $token));
+		if (!$record) {
+			return null;
+		}
+		$user = (new User($db))->findById((int) $record['id_user']);
+		if (!$user) {
+			return null;
+		}
+		return ['token' => $record, 'user' => $user];
+	}
+
+	private function flashVerificationResult(string $result, string $email, string $subject): void {
+		if ($result === 'sent') {
+			Auth::flash('success', ucfirst($subject) . ' created. Check ' . $email . ' for a verification link before signing in.');
+		} elseif ($result === 'throttled') {
+			Auth::flash('error', ucfirst($subject) . ' created, but too many verification e-mails were requested. Try again later.');
+		} else {
+			Auth::flash('error', ucfirst($subject) . ' created, but the verification e-mail could not be sent. Request another link.');
+		}
 	}
 
 	/* ---------------- Connexion ---------------- */
@@ -75,6 +105,9 @@ class AuthController {
 					$errors['global'] = 'Identifiants incorrects.';
 				} elseif ((int) $user->active !== 1) {
 					$errors['global'] = "Votre compte est désactivé ou en attente de validation.";
+				} elseif ($user->email_verified_at === null) {
+					$errors['global'] = 'Verify your e-mail address before signing in.';
+					$errors['email_unverified'] = true;
 				} else {
 					$role = (new Role($db))->findById((int) $user->id_role);
 					if (!$role) {
@@ -89,7 +122,9 @@ class AuthController {
 				if ($throttled) {
 					Audit::log('auth.login_throttled', null, null, 'email: ' . $email);
 				} else {
-					$attempts->record($ip, $email);
+					if (!isset($errors['email_unverified'])) {
+						$attempts->record($ip, $email);
+					}
 					Audit::log('auth.login_failed', null, null, 'email: ' . $email,
 						$user ? ['id' => (int) $user->id, 'name' => $user->name] : null);
 				}
@@ -162,7 +197,7 @@ class AuthController {
 		$db = $this->app->db();
 		$users = new User($db);
 
-		if (!isset($errors['email']) && $users->findByEmail($old['email'])) {
+		if (!isset($errors['email']) && $users->emailExists($old['email'])) {
 			$errors['email'] = 'An account with this e-mail address already exists.';
 		}
 
@@ -183,12 +218,133 @@ class AuthController {
 		$u->active   = self::REGISTER_ACTIVE;
 		$u->id_role  = $roleId;
 		$u->create();
+		$verificationResult = EmailVerificationService::send($this->app, (int) $u->id, $u->email);
 		Audit::log('auth.register', 'user', (int) $u->id, null, ['id' => (int) $u->id, 'name' => $u->name]);
 
-		Auth::flash('success', self::REGISTER_ACTIVE
-			? 'Account created. You can now sign in.'
-			: 'Account created. It will be available after an administrator approves it.');
+		if (self::REGISTER_ACTIVE) {
+			$this->flashVerificationResult($verificationResult, $u->email, 'account');
+		} else {
+			Auth::flash('success', 'Account created. It will be available after an administrator approves it.');
+		}
 		Auth::redirect('/connexion');
+	}
+
+	public function showEmailVerification(string $token): void {
+		$this->noReferrer();
+		$this->view('auth/email_verification', 'Verify your e-mail', [
+			'token' => $token,
+			'valid' => $this->findValidEmailVerification($token) !== null,
+		]);
+	}
+
+	public function verifyEmail(): void {
+		if (!Auth::verifyCsrf()) {
+			Auth::flash('error', 'Your session expired. Please open the verification link again.');
+			Auth::redirect('/connexion');
+		}
+
+		$token = isset($_POST['token']) && is_string($_POST['token']) ? $_POST['token'] : '';
+		$db = $this->app->db();
+		$tokens = new EmailVerificationToken($db);
+		$db->beginTransaction();
+
+		try {
+			$verification = $this->findValidEmailVerification($token);
+			if (!$verification) {
+				$db->rollBack();
+				Auth::flash('error', 'This verification link is invalid, expired, or already used.');
+				Auth::redirect('/verification-email/renvoi');
+				return;
+			}
+
+			$user = $verification['user'];
+			$email = $verification['token']['email'];
+			$isEmailChange = $user->pending_email !== null
+				&& hash_equals((string) $user->pending_email, (string) $email);
+			$isInitialVerification = $user->pending_email === null
+				&& $user->email_verified_at === null
+				&& hash_equals((string) $user->email, (string) $email);
+
+			if (!$isEmailChange && !$isInitialVerification) {
+				$db->rollBack();
+				Auth::flash('error', 'This verification link no longer matches the account.');
+				Auth::redirect('/verification-email/renvoi');
+				return;
+			}
+
+			if ((new User($db))->emailExists((string) $email, (int) $user->id)) {
+				$db->rollBack();
+				Auth::flash('error', 'This e-mail address is already associated with another account.');
+				Auth::redirect('/verification-email/renvoi');
+				return;
+			}
+
+			if ($isEmailChange) {
+				$user->email = $user->pending_email;
+				$user->pending_email = null;
+			}
+			$user->email_verified_at = date('Y-m-d H:i:s');
+			$user->update();
+
+			if (!$tokens->markUsed((int) $verification['token']['id'])) {
+				throw new \RuntimeException('The verification link was already used.');
+			}
+			$tokens->invalidateForUser((int) $user->id);
+			$db->commit();
+		} catch (\Throwable $e) {
+			if ($db->inTransaction()) {
+				$db->rollBack();
+			}
+			throw $e;
+		}
+
+		Audit::log(
+			$isEmailChange ? 'profile.email_change_verified' : 'auth.email_verified',
+			'user',
+			(int) $user->id
+		);
+		Auth::flash('success', $isEmailChange
+			? 'Your new e-mail address is now active. Please sign in again.'
+			: 'Your e-mail address is verified. You can now sign in.');
+		Auth::redirect('/connexion');
+	}
+
+	public function showEmailVerificationResend(): void {
+		$email = isset($_GET['email']) && is_scalar($_GET['email'])
+			? strtolower(trim((string) $_GET['email']))
+			: '';
+		$this->view('auth/email_verification_resend', 'Resend verification link', [
+			'email' => $email,
+			'errors' => [],
+		]);
+	}
+
+	public function resendEmailVerification(): void {
+		if (!Auth::verifyCsrf()) {
+			Auth::flash('error', 'Your session expired. Please try again.');
+			Auth::redirect('/verification-email/renvoi');
+		}
+
+		$email = isset($_POST['email']) && is_scalar($_POST['email'])
+			? strtolower(trim((string) $_POST['email']))
+			: '';
+		if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+			$this->app->response()->status(422);
+			$this->view('auth/email_verification_resend', 'Resend verification link', [
+				'email' => $email,
+				'errors' => ['email' => 'Enter a valid e-mail address.'],
+			]);
+			return;
+		}
+
+		$user = (new User($this->app->db()))->findByEmailOrPendingEmail($email);
+		if ($user && ($user->email_verified_at === null || $user->pending_email !== null)) {
+			$target = $user->pending_email ?: $user->email;
+			EmailVerificationService::send($this->app, (int) $user->id, (string) $target);
+		}
+
+		Auth::flash('success', 'If an account needs verification, a link has been sent to its e-mail address.');
+		$this->app->redirect('/verification-email/renvoi');
 	}
 
 	/* ---------------- Déconnexion ---------------- */
@@ -386,7 +542,7 @@ class AuthController {
 			date('Y-m-d H:i:s', time() + self::RESET_TTL_MINUTES * 60)
 		);
 
-		$link = $this->baseUrl() . '/reinitialisation/' . $token;
+		$link = EmailVerificationService::baseUrl($this->app) . '/reinitialisation/' . $token;
 		$body = "Hello " . $user->name . ",\n\n"
 			. "You requested a password reset.\n"
 			. "Cliquez sur ce lien (valable " . self::RESET_TTL_MINUTES . " minutes, utilisable une seule fois) :\n\n"
@@ -418,22 +574,6 @@ class AuthController {
 			return null;
 		}
 		return ['reset' => $reset, 'user' => $user];
-	}
-
-	/** URL du site pour le lien envoyé par e-mail : config 'mail.base_url' si définie. */
-	private function baseUrl(): string {
-		$cfg = $this->app->get('mail') ?: [];
-		if (!empty($cfg['base_url'])) {
-			return rtrim((string) $cfg['base_url'], '/');
-		}
-		// Repli (développement) : l'en-tête Host vient du client, donc on le filtre.
-		// En production, renseignez 'base_url' pour ne pas dépendre de cet en-tête.
-		$host = (string) ($_SERVER['HTTP_HOST'] ?? '');
-		if (preg_match('/^[a-z0-9.\-]+(:\d+)?$/i', $host) !== 1) {
-			$host = 'localhost';
-		}
-		$https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
-		return ($https ? 'https' : 'http') . '://' . $host;
 	}
 
 	/** Le jeton est dans l'URL : on empêche qu'il parte dans l'en-tête Referer. */
