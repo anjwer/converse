@@ -168,3 +168,12 @@ CREATE TABLE IF NOT EXISTS action_log (
 );
 CREATE INDEX IF NOT EXISTS idx_action_log_created ON action_log(created_at);
 CREATE INDEX IF NOT EXISTS idx_action_log_action ON action_log(action);
+
+--Préférence user
+CREATE TABLE user_preference (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_user INTEGER NOT NULL UNIQUE,
+    language TEXT NOT NULL DEFAULT 'fr' CHECK (language IN ('fr', 'en')),
+    notifications INTEGER NOT NULL DEFAULT 1,
+    FOREIGN KEY (id_user) REFERENCES user(id)
+);

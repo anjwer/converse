@@ -10,7 +10,9 @@ use app\controllers\OrdersController;
 use app\controllers\ProductController;
 use app\controllers\ProfileController;
 use app\controllers\StockController;
+use app\controllers\PreferenceController;
 use app\middlewares\RoleMiddleware;
+use app\middlewares\LocaleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -206,6 +208,13 @@ $router->group('', function(Router $router) use ($app) {
 		$app->redirect('/products');
 	});
 
+	$router->get('/preferences', function() use ($app) {
+		(new PreferenceController($app))->index();
+	});
+	$router->post('/preferences', function() use ($app) {
+		(new PreferenceController($app))->save();
+	});
+
 	/* ---------- Modules (un fichier de routes par module) ---------- */
 
 	require __DIR__ . '/routes/auth.php';      // connexion, inscription, déconnexion, mot de passe
@@ -217,4 +226,4 @@ $router->group('', function(Router $router) use ($app) {
 	//   administrateur: new RoleMiddleware($app, ['administrateur'])         ex. /admin/comptes
 	//   employé       : new RoleMiddleware($app, ['employe'])                ex. CRUD chaussures, commandes
 
-}, [ SecurityHeadersMiddleware::class ]);
+}, [ SecurityHeadersMiddleware::class, new LocaleMiddleware($app) ]);

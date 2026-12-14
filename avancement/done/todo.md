@@ -210,11 +210,11 @@ Légende : [x] fait · [ ] à faire · [wip] en cours · (A) / (N) = responsable
   - [x] Connexion bloquée avant vérification ; catalogue public reste accessible
   - [x] Changement d'adresse : nouvelle adresse vérifiée avant remplacement, ancienne conservée jusque-là (profil personnel et gestion admin)
 - [x] Transitions de statut : le contrôle côté serveur existe ; ajouter le rôle gestionnaire si décidé
-- [ ] Préférences de l'utilisateur
-  - [ ] Table `user_preference` (langue, notifications)
-  - [ ] Textes en deux langues (fichiers `app/lang/fr.php` et `en.php`, fonction `t()`)
-  - [ ] Notifications activables / désactivables
-  - [ ] Test : retrouver ses préférences après une connexion depuis un autre navigateur
+- [x] Préférences de l'utilisateur
+  - [x] Table `user_preference` (langue, notifications)
+  - [x] Textes en deux langues (fichiers `app/lang/fr.php` et `en.php`, fonction `t()`)
+  - [x] Notifications activables / désactivables
+  - [x] Test : retrouver ses préférences après une connexion depuis un autre navigateur
 - [ ] Gestion de la perte de connexion
   - [ ] Message clair, saisie conservée, bouton « Réessayer », détection `navigator.onLine`
   - [ ] Clé d'envoi à usage unique pour qu'un nouvel essai ne crée pas de doublon (commande, client, produit)
