@@ -92,17 +92,16 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | … | … |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | … |
-| Activation et désactivation des notifications | [ ] | … | … |
-| Préférences enregistrées côté serveur | [ ] | … | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | … | … |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 14/12/2026 | ETU 1 |
+| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 14/12/2026 | ETU 1 |
+| Activation et désactivation des notifications | [x] | 14/12/2026 | ETU 1 |
+| Préférences enregistrées côté serveur | [x] | 14/12/2026 | ETU 1 |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 14/12/2026 | ETU 1 |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
-…
-
 ---
+On a des fichiers de langue PHP (app/lang/fr.php, app/lang/en.php) retournant des tableaux clé => texte, chargés par un helper Lang et exposés via la fonction globale t($key, $params). Ce choix isole les libellés des vues, reste cohérent avec les tableaux PHP déjà utilisés pour la config, ne demande aucune dépendance externe, et permet l'interpolation de paramètres ({id}, {count}) et l'ajout facile d'une nouvelle langue. La langue active est lue en base (user_preference) à chaque requête via un middleware, ce qui garantit la persistance des préférences d'un navigateur à l'autre.
 
 ## Étape 4 : Gestion de la perte de connexion
 

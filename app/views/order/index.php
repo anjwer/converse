@@ -1,10 +1,10 @@
 <?php
 $e = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 $statusLabels = [
-  'draft' => 'draft',
-  'validated' => 'validated',
-  'delivered' => 'Delivered',
-  'cancelled' => 'Cancelled',
+  'draft'     => t('order.status.draft'),
+  'validated' => t('order.status.validated'),
+  'delivered' => t('order.status.delivered'),
+  'cancelled' => t('order.status.cancelled'),
 ];
 $filterParams = [
   'search' => $filters['search'],
@@ -20,36 +20,36 @@ $firstResult = $orders['total'] === 0 ? 0 : (($orders['page'] - 1) * $orders['pe
 $lastResult = min($orders['page'] * $orders['perPage'], $orders['total']);
 ?>
 <main class="container page-block">
-  <nav class="breadcrumb"><a href="/converse">Home</a> / <span><?= $isManager ? 'All orders' : 'My orders' ?></span></nav>
+  <nav class="breadcrumb"><a href="/converse"><?= $e(t('nav.home')) ?></a> / <span><?= $isManager ? $e(t('order.all_orders')) : $e(t('order.my_orders')) ?></span></nav>
 
   <div class="page-head">
     <div>
-      <h1 class="page-title"><?= $isManager ? 'All orders' : 'My orders' ?></h1>
-      <p class="page-sub"><?= $isManager ? 'Orders created by all employees.' : 'Orders created by your account.' ?></p>
+      <h1 class="page-title"><?= $isManager ? $e(t('order.all_orders')) : $e(t('order.my_orders')) ?></h1>
+      <p class="page-sub"><?= $isManager ? $e(t('order.sub_all')) : $e(t('order.sub_mine')) ?></p>
     </div>
     <?php if (!$isManager): ?>
-      <a class="btn" href="/cart/new">New order</a>
+      <a class="btn" href="/cart/new"><?= $e(t('order.new_order')) ?></a>
     <?php endif; ?>
   </div>
 
   <form id="order-filters" class="dashboard-filters" method="get" action="<?= $e($basePath) ?>">
     <div>
-      <label for="order-search">Search order or customer</label>
+      <label for="order-search"><?= $e(t('order.filter_search')) ?></label>
       <input id="order-search" type="search" name="search" value="<?= $e($filters['search']) ?>"
         autocomplete="off">
     </div>
     <div>
-      <label for="order-date-from">From</label>
+      <label for="order-date-from"><?= $e(t('order.filter_from')) ?></label>
       <input id="order-date-from" type="date" name="date_from" value="<?= $e($filters['date_from']) ?>">
     </div>
     <div>
-      <label for="order-date-to">To</label>
+      <label for="order-date-to"><?= $e(t('order.filter_to')) ?></label>
       <input id="order-date-to" type="date" name="date_to" value="<?= $e($filters['date_to']) ?>">
     </div>
     <div>
-      <label for="order-status">Status</label>
+      <label for="order-status"><?= $e(t('order.filter_status')) ?></label>
       <select id="order-status" name="status">
-        <option value="">All statuses</option>
+        <option value=""><?= $e(t('order.all_statuses')) ?></option>
         <?php foreach ($statusLabels as $value => $label): ?>
           <option value="<?= $e($value) ?>" <?= $filters['status'] === $value ? 'selected' : '' ?>>
             <?= $e($label) ?>
@@ -58,29 +58,33 @@ $lastResult = min($orders['page'] * $orders['perPage'], $orders['total']);
       </select>
     </div>
     <div>
-      <label for="order-sort">Sort by</label>
+      <label for="order-sort"><?= $e(t('order.filter_sort')) ?></label>
       <select id="order-sort" name="sort">
-        <option value="date_desc" <?= $filters['sort'] === 'date_desc' ? 'selected' : '' ?>>Newest first</option>
-        <option value="date_asc" <?= $filters['sort'] === 'date_asc' ? 'selected' : '' ?>>Oldest first</option>
-        <option value="total_desc" <?= $filters['sort'] === 'total_desc' ? 'selected' : '' ?>>Highest total</option>
-        <option value="total_asc" <?= $filters['sort'] === 'total_asc' ? 'selected' : '' ?>>Lowest total</option>
+        <option value="date_desc" <?= $filters['sort'] === 'date_desc' ? 'selected' : '' ?>><?= $e(t('order.sort_date_desc')) ?></option>
+        <option value="date_asc" <?= $filters['sort'] === 'date_asc' ? 'selected' : '' ?>><?= $e(t('order.sort_date_asc')) ?></option>
+        <option value="total_desc" <?= $filters['sort'] === 'total_desc' ? 'selected' : '' ?>><?= $e(t('order.sort_total_desc')) ?></option>
+        <option value="total_asc" <?= $filters['sort'] === 'total_asc' ? 'selected' : '' ?>><?= $e(t('order.sort_total_asc')) ?></option>
       </select>
     </div>
-    <button class="btn" type="submit">Apply</button>
-    <a href="<?= $e($basePath) ?>">Clear</a>
+    <button class="btn" type="submit"><?= $e(t('common.apply')) ?></button>
+    <a href="<?= $e($basePath) ?>"><?= $e(t('common.clear')) ?></a>
   </form>
 
   <p class="catalog-status">
-    Showing <?= $firstResult ?>–<?= $lastResult ?> of <?= $orders['total'] ?> orders
+    <?= $e(t('order.showing', [
+      'first' => $firstResult,
+      'last'  => $lastResult,
+      'total' => $orders['total'],
+    ])) ?>
   </p>
 
   <?php if (!$orders['items']): ?>
     <p>
       <?php if ($hasFilters): ?>
-        No orders match these filters. <a href="<?= $e($basePath) ?>">Clear filters</a>
+        <?= $e(t('order.no_match')) ?> <a href="<?= $e($basePath) ?>"><?= $e(t('order.clear_filters')) ?></a>
       <?php else: ?>
-        You have not created any orders yet.
-        <?php if (!$isManager): ?><a href="/cart/new">Create your first order</a><?php endif; ?>
+        <?= $e(t('order.none_yet')) ?>
+        <?php if (!$isManager): ?><a href="/cart/new"><?= $e(t('order.create_first')) ?></a><?php endif; ?>
       <?php endif; ?>
     </p>
   <?php else: ?>
@@ -88,14 +92,14 @@ $lastResult = min($orders['page'] * $orders['perPage'], $orders['total']);
       <table class="table">
         <thead>
           <tr>
-            <th>Order</th>
-            <th>Date</th>
-            <?php if ($isManager): ?><th>Created by</th><?php endif; ?>
-            <th>Customer</th>
-            <th>Status</th>
-            <th>Items</th>
-            <th>Total</th>
-            <th class="table__actions">Details</th>
+            <th><?= $e(t('order.col_order')) ?></th>
+            <th><?= $e(t('order.col_date')) ?></th>
+            <?php if ($isManager): ?><th><?= $e(t('order.col_created_by')) ?></th><?php endif; ?>
+            <th><?= $e(t('order.col_customer')) ?></th>
+            <th><?= $e(t('order.col_status')) ?></th>
+            <th><?= $e(t('order.col_items')) ?></th>
+            <th><?= $e(t('order.col_total')) ?></th>
+            <th class="table__actions"><?= $e(t('order.col_details')) ?></th>
           </tr>
         </thead>
         <tbody>
@@ -113,31 +117,31 @@ $lastResult = min($orders['page'] * $orders['perPage'], $orders['total']);
               <td><?= (int) $order['line_count'] ?></td>
               <td><?= number_format((float) $order['total'], 2, ',', ' ') ?> €</td>
               <td class="table__actions">
-                <a href="<?= $e($basePath) ?>/<?= (int) $order['id'] ?>">Read</a>
+                <a href="<?= $e($basePath) ?>/<?= (int) $order['id'] ?>"><?= $e(t('common.read')) ?></a>
                 <?php if ($isManager): ?>
                   <?php if ($order['status'] === 'draft'): ?>
                     ·
                     <form class="inline-form" method="post" action="/orders/<?= (int) $order['id'] ?>/cancel"
-                      data-confirm="Cancel this draft order?">
+                      data-confirm="<?= $e(t('order.confirm_cancel_draft_short')) ?>">
                       <input type="hidden" name="csrf" value="<?= $e(\app\helpers\Auth::csrfToken()) ?>">
-                      <button type="submit" class="link-btn link-btn--danger">Cancel</button>
+                      <button type="submit" class="link-btn link-btn--danger"><?= $e(t('order.cancel_order')) ?></button>
                     </form>
                   <?php endif; ?>
                   <?php if ($order['status'] === 'cancelled'): ?>
                     ·
                     <form class="inline-form" method="post" action="/orders/<?= (int) $order['id'] ?>/delete"
-                      data-confirm="Remove this order from the active list? Its data will be retained.">
+                      data-confirm="<?= $e(t('order.confirm_remove_cancelled_short')) ?>">
                       <input type="hidden" name="csrf" value="<?= $e(\app\helpers\Auth::csrfToken()) ?>">
-                      <button type="submit" class="link-btn link-btn--danger">Remove</button>
+                      <button type="submit" class="link-btn link-btn--danger"><?= $e(t('order.remove_order')) ?></button>
                     </form>
                   <?php endif; ?>
                 <?php elseif ($order['status'] === 'draft'): ?>
-                  · <a href="/cart/<?= (int) $order['id'] ?>/edit">Edit</a>
+                  · <a href="/cart/<?= (int) $order['id'] ?>/edit"><?= $e(t('order.edit')) ?></a>
                   ·
                   <form class="inline-form" method="post" action="/cart/<?= (int) $order['id'] ?>/status">
                     <input type="hidden" name="csrf" value="<?= $e(\app\helpers\Auth::csrfToken()) ?>">
                     <input type="hidden" name="status" value="validated">
-                    <button type="submit" class="link-btn">Mark validated</button>
+                    <button type="submit" class="link-btn"><?= $e(t('order.mark_validated_short')) ?></button>
                   </form>
                 <?php endif; ?>
               </td>
@@ -149,9 +153,9 @@ $lastResult = min($orders['page'] * $orders['perPage'], $orders['total']);
   <?php endif; ?>
 
   <?php if ($orders['pages'] > 1): ?>
-    <nav class="pagination" aria-label="Order pages">
+    <nav class="pagination" aria-label="<?= $e(t('order.pagination')) ?>">
       <?php if ($orders['page'] > 1): ?>
-        <a href="<?= $e($pageUrl($orders['page'] - 1)) ?>" aria-label="Previous page">‹</a>
+        <a href="<?= $e($pageUrl($orders['page'] - 1)) ?>" aria-label="<?= $e(t('order.prev_page')) ?>">‹</a>
       <?php endif; ?>
       <?php for ($page = 1; $page <= $orders['pages']; $page++): ?>
         <a href="<?= $e($pageUrl($page)) ?>"
@@ -161,7 +165,7 @@ $lastResult = min($orders['page'] * $orders['perPage'], $orders['total']);
         </a>
       <?php endfor; ?>
       <?php if ($orders['page'] < $orders['pages']): ?>
-        <a href="<?= $e($pageUrl($orders['page'] + 1)) ?>" aria-label="Next page">›</a>
+        <a href="<?= $e($pageUrl($orders['page'] + 1)) ?>" aria-label="<?= $e(t('order.next_page')) ?>">›</a>
       <?php endif; ?>
     </nav>
   <?php endif; ?>

@@ -424,19 +424,18 @@ class OrdersController {
 		$db = $this->app->db();
 		$mode = $context['mode'] ?? 'create';
 		$orderId = $context['orderId'] ?? null;
-
 		$isEdit = $mode === 'edit' && $orderId !== null;
 
 		$this->app->render('modal', [
-			'title' => ($isEdit ? 'Edit cart' : 'New cart') . ' — MyConverse',
-			'page' => 'order/form',
-			'formTitle' => $isEdit ? 'Edit cart #' . $orderId : 'New cart',
-			'action' => $isEdit ? '/cart/' . $orderId . '/edit' : '/cart/new',
-			'submitLabel' => $isEdit ? 'Update order' : 'Create order',
-			'values' => $values,
-			'errors' => $errors,
-			'customers' => (new Customer($db))->findAll(),
-			'products' => (new Product($db))->findOrderVariants(),
+			'title'       => ($isEdit ? t('order.edit_form_title', ['id' => $orderId]) : t('order.new_form_title')) . ' — MyConverse',
+			'page'        => 'order/form',
+			'formTitle'   => $isEdit ? t('order.edit_form_title', ['id' => $orderId]) : t('order.new_form_title'),
+			'action'      => $isEdit ? '/cart/' . $orderId . '/edit' : '/cart/new',
+			'submitLabel' => $isEdit ? t('order.update_button') : t('order.create_button'),
+			'values'      => $values,
+			'errors'      => $errors,
+			'customers'   => (new Customer($db))->findAll(),
+			'products'    => (new Product($db))->findOrderVariants(),
 		]);
 	}
 

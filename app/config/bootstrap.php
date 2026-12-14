@@ -12,6 +12,13 @@ define('TOP_TYPE_LABELS', [
 	'mid' => 'Mid-top',
 	'high' => 'High-top',
 ]);
+
+if (!function_exists('t')) {
+    function t(string $key, array $params = []): string {
+        return \app\helpers\Lang::t($key, $params);
+    }
+}
+
 if(file_exists(__DIR__. $ds . 'config.php') === false) {
 	Flight::halt(500, 'Config file not found. Please create a config.php file in the app/config directory to get started.');
 }

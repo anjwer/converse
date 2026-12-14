@@ -11,15 +11,15 @@ if (!$lineValues) {
 ?>
 <main class="container page-block">
   <nav class="breadcrumb">
-    <a href="/converse">Home</a> /
-    <a href="/cart">My orders</a> /
+    <a href="/converse"><?= $e(t('nav.home')) ?></a> /
+    <a href="/cart"><?= $e(t('order.my_orders')) ?></a> /
     <span><?= $e($formTitle) ?></span>
   </nav>
 
   <div class="page-head">
     <div>
       <h1 class="page-title"><?= $e($formTitle) ?></h1>
-      <p class="page-sub">Choose a customer and add one or more products.</p>
+      <p class="page-sub"><?= $e(t('order.form_sub')) ?></p>
     </div>
   </div>
 
@@ -31,9 +31,9 @@ if (!$lineValues) {
     <input type="hidden" name="csrf" value="<?= $e(Auth::csrfToken()) ?>">
 
     <div class="field <?= isset($errors['customer_id']) ? 'invalid' : '' ?>">
-      <label for="customer_id">Customer</label>
+      <label for="customer_id"><?= $e(t('order.customer')) ?></label>
       <select id="customer_id" name="customer_id" required>
-        <option value="">Select a customer</option>
+        <option value=""><?= $e(t('order.select_customer')) ?></option>
         <?php foreach ($customers as $customer): ?>
           <option value="<?= (int) $customer->id ?>"
             <?= (string) ($values['customer_id'] ?? '') === (string) $customer->id ? 'selected' : '' ?>>
@@ -48,17 +48,17 @@ if (!$lineValues) {
 
     <section class="order-form-lines">
       <div class="page-head">
-        <h2>Order lines</h2>
-        <button type="button" class="btn btn--outline" data-add-order-line>Add product</button>
+        <h2><?= $e(t('order.lines')) ?></h2>
+        <button type="button" class="btn btn--outline" data-add-order-line><?= $e(t('order.add_product')) ?></button>
       </div>
 
       <div data-order-lines data-next-index="<?= count($lineValues) ?>">
         <?php foreach ($lineValues as $index => $line): ?>
           <div class="order-form-line" data-order-line>
             <div class="field">
-              <label for="product-<?= $index ?>">Product</label>
+              <label for="product-<?= $index ?>"><?= $e(t('order.product')) ?></label>
               <select id="product-<?= $index ?>" name="items[<?= $index ?>][product_id]" required>
-                <option value="">Select a product</option>
+                <option value=""><?= $e(t('order.select_product')) ?></option>
                 <?php foreach ($products as $product): ?>
                   <option value="<?= (int) $product['id'] ?>"
                     data-price="<?= $e((string) (float) $product['price']) ?>"
@@ -70,18 +70,17 @@ if (!$lineValues) {
               </select>
             </div>
             <div class="field">
-              <label for="quantity-<?= $index ?>">Quantity</label>
+              <label for="quantity-<?= $index ?>"><?= $e(t('order.quantity')) ?></label>
               <input id="quantity-<?= $index ?>" type="number" name="items[<?= $index ?>][quantity]"
                 min="1" step="1" value="<?= $e($line['quantity'] ?? '1') ?>" required>
             </div>
-            <button type="button" class="link-btn link-btn--danger" data-remove-order-line>Remove</button>
+            <button type="button" class="link-btn link-btn--danger" data-remove-order-line><?= $e(t('order.remove')) ?></button>
           </div>
         <?php endforeach; ?>
       </div>
     </section>
 
     <?php
-    // Calcul serveur : au premier rendu, ou en cas d'erreur de validation
     $productsById = [];
     foreach ($products as $product) {
       $productsById[(int) $product['id']] = (float) $product['price'];
@@ -96,24 +95,24 @@ if (!$lineValues) {
     }
     ?>
     <aside class="summary order-form-summary" data-order-summary>
-      <h2>Summary</h2>
-      <div class="row"><span>Subtotal</span><span data-order-subtotal><?= number_format($initialTotal, 2, ',', ' ') ?> €</span></div>
-      <div class="row"><span>Shipping</span><span>Free</span></div>
-      <div class="row total"><span>Total</span><span data-order-total><?= number_format($initialTotal, 2, ',', ' ') ?> €</span></div>
+      <h2><?= $e(t('order.summary')) ?></h2>
+      <div class="row"><span><?= $e(t('order.subtotal')) ?></span><span data-order-subtotal><?= number_format($initialTotal, 2, ',', ' ') ?> €</span></div>
+      <div class="row"><span><?= $e(t('order.shipping')) ?></span><span><?= $e(t('order.free')) ?></span></div>
+      <div class="row total"><span><?= $e(t('order.total')) ?></span><span data-order-total><?= number_format($initialTotal, 2, ',', ' ') ?> €</span></div>
     </aside>
 
     <div class="form__actions">
-      <button type="submit" class="btn"><?= $e($submitLabel ?? 'Create order') ?></button>
-      <a href="/cart" class="btn btn--outline">Cancel</a>
+      <button type="submit" class="btn"><?= $e($submitLabel ?? t('order.create_button')) ?></button>
+      <a href="/cart" class="btn btn--outline"><?= $e(t('common.cancel')) ?></a>
     </div>
   </form>
 
   <template id="order-line-template">
     <div class="order-form-line" data-order-line>
       <div class="field">
-        <label for="product-__INDEX__">Product</label>
+        <label for="product-__INDEX__"><?= $e(t('order.product')) ?></label>
         <select id="product-__INDEX__" name="items[__INDEX__][product_id]" required>
-          <option value="">Select a product</option>
+          <option value=""><?= $e(t('order.select_product')) ?></option>
           <?php foreach ($products as $product): ?>
             <option value="<?= (int) $product['id'] ?>"
               data-price="<?= $e((string) (float) $product['price']) ?>">
@@ -124,11 +123,11 @@ if (!$lineValues) {
         </select>
       </div>
       <div class="field">
-        <label for="quantity-__INDEX__">Quantity</label>
+        <label for="quantity-__INDEX__"><?= $e(t('order.quantity')) ?></label>
         <input id="quantity-__INDEX__" type="number" name="items[__INDEX__][quantity]"
           min="1" step="1" value="1" required>
       </div>
-      <button type="button" class="link-btn link-btn--danger" data-remove-order-line>Remove</button>
+      <button type="button" class="link-btn link-btn--danger" data-remove-order-line><?= $e(t('order.remove')) ?></button>
     </div>
   </template>
 </main>

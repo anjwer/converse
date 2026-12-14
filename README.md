@@ -15,6 +15,7 @@
    ```bash
    php database/migrate_email_verification.php
    php database/migrate_order_status_history.php
+   php database/migrate_language_preference.php
    ```
    Les comptes préexistants sont considérés comme vérifiés pour préserver leur accès ; les nouvelles inscriptions et adresses modifiées doivent confirmer le lien reçu.
 
