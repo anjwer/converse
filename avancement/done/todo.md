@@ -60,7 +60,7 @@ Légende : [x] fait · [ ] à faire · [wip] en cours · (A) / (N) = responsable
 
 ### Phase 3 : Fonctionnalités avancées
 * **A** : Corbeille (restauration / suppression définitive) + Historique.
-* **N** : Mot de passe oublié par email + Journal des actions.
+* [x] **N** : Mot de passe oublié par email + Journal des actions.
 
 ---
 
@@ -72,7 +72,6 @@ Légende : [x] fait · [ ] à faire · [wip] en cours · (A) / (N) = responsable
 - [x] (N) Le rôle est gardé en session : un changement de droits ne s'applique qu'à la reconnexion (relire le rôle en base à chaque requête, ou le documenter)
 - [x] (N) Limiter les tentatives de connexion (non fait)
   - [x] seul celui qui a dépassé le nombre de tentative ne peut plus se connecter
-  - [ ] ajouter le nombre de tentatives restants
 - [ ] (N) Interface : **=> Langue = anglais partout!!** choisir une langue (anglais pour les produits/commandes/dashboard, français pour clients/connexion/journal) ; sera nécessaire pour l'étape "langue" 
 
 ---
@@ -136,6 +135,7 @@ Légende : [x] fait · [ ] à faire · [wip] en cours · (A) / (N) = responsable
   - [ ] Suppression définitive depuis la corbeille, réservée à l'administrateur
   - [ ] Restauration et suppression définitive écrites dans le journal
   - [ ] Règle des données liées à la restauration + réponse à « vider la corbeille automatiquement ? » (voir le suivi partie 2)
+  - [ ] Suppressions (produits : bug ; logiques et définitives : à faire avec la corbeille)
 - [x] Historique des changements de statut des commandes (table `order_status_history` : commande, ancien statut, nouveau statut, utilisateur, date)
   - [x] Écriture automatique dans `Orders::updateStatus`
   - [x] Affichage chronologique dans `order/detail.php`
@@ -189,7 +189,7 @@ Légende : [x] fait · [ ] à faire · [wip] en cours · (A) / (N) = responsable
   - [ ] Test avec un grand nombre de lignes : fait pour la liste (100 000 commandes : 90 à 160 ms) ; à recopier avec l'accord du binôme
 
 #### Étape 4 : Formulaires
-- [ ] Protection contre le double envoi (désactiver le bouton après le clic dans `forms.js`) sur tous les formulaires, y compris la commande
+- [x] Protection contre le double envoi (désactiver le bouton après le clic dans `forms.js`) sur tous les formulaires, y compris la commande
 - [wip] Validation de chaque formulaire côté serveur au moins aussi stricte que côté client (client : format du contact)
 
 #### Étape 8 : Navigation et retours
@@ -203,14 +203,13 @@ Légende : [x] fait · [ ] à faire · [wip] en cours · (A) / (N) = responsable
 - [x] Journal des actions
   - [x] Écran `/journal` avec filtres (action, utilisateur, date) et pagination
   - [x] Connexions échouées, changements de rôle
-  - [ ] Suppressions (clients et comptes : fait ; produits : bug ; logiques et définitives : à faire avec la corbeille)
 - [x] Vérification de l'adresse e-mail
   - [x] Colonne `email_verified_at`
   - [x] Lien envoyé à l'inscription (jeton haché, usage unique, expiration de 24 h)
   - [x] Renvoi du lien
   - [x] Connexion bloquée avant vérification ; catalogue public reste accessible
   - [x] Changement d'adresse : nouvelle adresse vérifiée avant remplacement, ancienne conservée jusque-là (profil personnel et gestion admin)
-- [ ] Transitions de statut : le contrôle côté serveur existe ; ajouter le rôle gestionnaire si décidé
+- [x] Transitions de statut : le contrôle côté serveur existe ; ajouter le rôle gestionnaire si décidé
 - [ ] Préférences de l'utilisateur
   - [ ] Table `user_preference` (langue, notifications)
   - [ ] Textes en deux langues (fichiers `app/lang/fr.php` et `en.php`, fonction `t()`)
