@@ -1,4 +1,5 @@
-// Formulaires : afficher/masquer le mot de passe, validation, confirmation avant suppression.
+// Formulaires : afficher/masquer le mot de passe, validation, confirmation avant suppression,
+// protection contre le double envoi.
 // Chargé par modal.php sur les pages auth/*, customer/form et les pages order/*.
 (function () {
   // --- Bouton "Afficher / Masquer" du mot de passe (.pw > input + .pw__toggle) ---
@@ -36,9 +37,55 @@
     });
   });
 
-  // <form data-confirm="Message ?"> : demande confirmation avant d'envoyer 
+  // <form data-confirm="Message ?"> : demande confirmation avant d'envoyer
   document.addEventListener('submit', function (e) {
     var msg = e.target.dataset && e.target.dataset.confirm;
     if (msg && !window.confirm(msg)) e.preventDefault();
+  });
+
+  // --- Protection contre le double envoi -----------------------------------
+  // Pour chaque <form method="post"> :
+  //  - au submit, on desactive le bouton submitter (apres avoir laisse l'envoi partir)
+  //  - si l'utilisateur revient via bfcache, on reactive tout (pageshow)
+  //
+  // Note : on ecoute sur `document` pour couvrir aussi les formulaires
+  // injectes dynamiquement (ex. lignes de commande clonees depuis un <template>).
+  var doubleSubmitGuard = function (e) {
+    var form = e.target;
+    if (!form || form.tagName !== 'FORM') return;
+    if ((form.getAttribute('method') || 'get').toLowerCase() !== 'post') return;
+
+    // Submit annule (validation, confirm, CSRF manquant...) -> ne rien desactiver.
+    if (e.defaultPrevented) return;
+
+    // Bouton reellement utilise pour soumettre (peut etre null si Enter dans un input).
+    var submitter = e.submitter || form.querySelector('button[type="submit"], input[type="submit"]');
+    if (!submitter) return;
+
+    // On differe : laisser le navigateur construire la requete AVANT de desactiver.
+    // Sinon, dans Firefox notamment, le bouton desactive est retire du FormData
+    // et le champ "name" du bouton n'est pas envoye.
+    setTimeout(function () {
+      submitter.disabled = true;
+      submitter.setAttribute('aria-busy', 'true');
+      // Optionnel : si tu veux un retour visuel, ajoute une classe ;
+      // le bouton sera reactive sur pageshow (retour arriere).
+      submitter.dataset.originalLabel = submitter.dataset.originalLabel || submitter.textContent;
+      submitter.textContent = submitter.dataset.busyLabel || 'Sending…';
+    }, 0);
+  };
+
+  document.addEventListener('submit', doubleSubmitGuard);
+
+  // Retour arriere / bfcache : reactiver tous les boutons desactives
+  window.addEventListener('pageshow', function (event) {
+    if (!event.persisted) return; // seulement si restaure depuis le cache
+    document.querySelectorAll('form[method="post"] [disabled][aria-busy="true"]').forEach(function (btn) {
+      btn.disabled = false;
+      btn.removeAttribute('aria-busy');
+      if (btn.dataset.originalLabel) {
+        btn.textContent = btn.dataset.originalLabel;
+      }
+    });
   });
 })();

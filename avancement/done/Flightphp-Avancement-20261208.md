@@ -119,7 +119,7 @@ Le tri est choisi dans une table de correspondance (jamais recopié dans le SQL)
 
 - [x] Message d'erreur affiché près du champ concerné
 - [x] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
+- [x] Protection contre le double envoi (bouton désactivé ou jeton)
 - [x] Validation côté serveur au moins aussi stricte que côté client
 - [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
