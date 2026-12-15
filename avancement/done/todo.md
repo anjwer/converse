@@ -60,7 +60,7 @@ Légende : [x] fait · [ ] à faire · [wip] en cours · (A) / (N) = responsable
 
 ### Phase 3 : Fonctionnalités avancées
 * **A** : Corbeille (restauration / suppression définitive) + Historique.
-* **N** : Mot de passe oublié par email + Journal des actions.
+* [x] **N** : Mot de passe oublié par email + Journal des actions.
 
 ---
 
@@ -72,7 +72,6 @@ Légende : [x] fait · [ ] à faire · [wip] en cours · (A) / (N) = responsable
 - [x] (N) Le rôle est gardé en session : un changement de droits ne s'applique qu'à la reconnexion (relire le rôle en base à chaque requête, ou le documenter)
 - [x] (N) Limiter les tentatives de connexion (non fait)
   - [x] seul celui qui a dépassé le nombre de tentative ne peut plus se connecter
-  - [ ] ajouter le nombre de tentatives restants
 - [ ] (N) Interface : **=> Langue = anglais partout!!** choisir une langue (anglais pour les produits/commandes/dashboard, français pour clients/connexion/journal) ; sera nécessaire pour l'étape "langue" 
 
 ---
@@ -136,9 +135,10 @@ Légende : [x] fait · [ ] à faire · [wip] en cours · (A) / (N) = responsable
   - [ ] Suppression définitive depuis la corbeille, réservée à l'administrateur
   - [ ] Restauration et suppression définitive écrites dans le journal
   - [ ] Règle des données liées à la restauration + réponse à « vider la corbeille automatiquement ? » (voir le suivi partie 2)
-- [ ] Historique des changements de statut des commandes (table `order_status_history` : commande, ancien statut, nouveau statut, utilisateur, date)
-  - [ ] Écriture automatique dans `Orders::updateStatus`
-  - [ ] Affichage chronologique dans `order/detail.php`
+  - [ ] Suppressions (produits : bug ; logiques et définitives : à faire avec la corbeille)
+- [x] Historique des changements de statut des commandes (table `order_status_history` : commande, ancien statut, nouveau statut, utilisateur, date)
+  - [x] Écriture automatique dans `Orders::updateStatus`
+  - [x] Affichage chronologique dans `order/detail.php`
 - [ ] Alertes du tableau de bord
   - [ ] Stock bas avec un seuil, calcul en SQL, texte + icône, lien vers la liste filtrée
   - [ ] Commandes en retard (définir le critère), même présentation, lien vers la liste filtrée
@@ -183,17 +183,17 @@ Légende : [x] fait · [ ] à faire · [wip] en cours · (A) / (N) = responsable
   - [x] Annulation (pas suppression) par le gestionnaire : seules les commandes `draft` (non payées) peuvent être annulées
     - [x] Le gestionnaire accède aux commandes de tous les employés par `/orders`, sans changer le `/cart` réservé à chaque employé
       - [x] Accès à la liste depuis le menu du gestionnaire
-      - [ ] seul les commandes annuler peuvent etre supprimer
+      - [x] Seules les commandes annulées peuvent être supprimées
     - [x] Étendre `Orders::updateStatus` (aujourd'hui `WHERE id_user = ?`)
   - [x] Suppression logique d'une commande par le gestionnaire
   - [ ] Test avec un grand nombre de lignes : fait pour la liste (100 000 commandes : 90 à 160 ms) ; à recopier avec l'accord du binôme
 
 #### Étape 4 : Formulaires
-- [ ] Protection contre le double envoi (désactiver le bouton après le clic dans `forms.js`) sur tous les formulaires, y compris la commande
+- [x] Protection contre le double envoi (désactiver le bouton après le clic dans `forms.js`) sur tous les formulaires, y compris la commande
 - [wip] Validation de chaque formulaire côté serveur au moins aussi stricte que côté client (client : format du contact)
 
 #### Étape 8 : Navigation et retours
-- [ ] Fil d'Ariane manquant : liste des clients, formulaire produit, détail du modèle, pages d'authentification
+- [x] Fil d'Ariane manquant : liste des clients, formulaire produit, détail du modèle, pages d'authentification
 - [ ] Indicateur de chargement ou retour visuel après un clic
 - [ ] Test du bouton « retour » et du rafraîchissement sur les écrans principaux, à noter dans le suivi
 - [ ] Aucune trace technique visible (désactiver l'affichage des erreurs en production, vérifier la page d'erreur 500)
@@ -203,19 +203,18 @@ Légende : [x] fait · [ ] à faire · [wip] en cours · (A) / (N) = responsable
 - [x] Journal des actions
   - [x] Écran `/journal` avec filtres (action, utilisateur, date) et pagination
   - [x] Connexions échouées, changements de rôle
-  - [ ] Suppressions (clients et comptes : fait ; produits : bug ; logiques et définitives : à faire avec la corbeille)
-- [ ] Vérification de l'adresse e-mail
-  - [ ] Colonne `email_verified_at`
-  - [ ] Lien envoyé à l'inscription (jeton haché, usage unique, durée à fixer)
-  - [ ] Renvoi du lien
-  - [ ] Accès limité avant vérification (règle à choisir : voir le suivi partie 1)
-  - [ ] Changement d'adresse : nouvelle adresse vérifiée avant remplacement, ancienne conservée jusque-là (suppose le profil personnel)
-- [ ] Transitions de statut : le contrôle côté serveur existe ; ajouter le rôle gestionnaire si décidé
-- [ ] Préférences de l'utilisateur
-  - [ ] Table `user_preference` (langue, notifications)
-  - [ ] Textes en deux langues (fichiers `app/lang/fr.php` et `en.php`, fonction `t()`)
-  - [ ] Notifications activables / désactivables
-  - [ ] Test : retrouver ses préférences après une connexion depuis un autre navigateur
+- [x] Vérification de l'adresse e-mail
+  - [x] Colonne `email_verified_at`
+  - [x] Lien envoyé à l'inscription (jeton haché, usage unique, expiration de 24 h)
+  - [x] Renvoi du lien
+  - [x] Connexion bloquée avant vérification ; catalogue public reste accessible
+  - [x] Changement d'adresse : nouvelle adresse vérifiée avant remplacement, ancienne conservée jusque-là (profil personnel et gestion admin)
+- [x] Transitions de statut : le contrôle côté serveur existe ; ajouter le rôle gestionnaire si décidé
+- [x] Préférences de l'utilisateur
+  - [x] Table `user_preference` (langue, notifications)
+  - [x] Textes en deux langues (fichiers `app/lang/fr.php` et `en.php`, fonction `t()`)
+  - [x] Notifications activables / désactivables
+  - [x] Test : retrouver ses préférences après une connexion depuis un autre navigateur
 - [ ] Gestion de la perte de connexion
   - [ ] Message clair, saisie conservée, bouton « Réessayer », détection `navigator.onLine`
   - [ ] Clé d'envoi à usage unique pour qu'un nouvel essai ne crée pas de doublon (commande, client, produit)
@@ -230,7 +229,7 @@ Légende : [x] fait · [ ] à faire · [wip] en cours · (A) / (N) = responsable
 - [x] Retour utilisateur
   - [x] Messages d'erreurs / succès
   - [x] Message après création ou modification d'un produit (« Product created » / « Product updated »)
-  - [ ] Liste vide avec une consigne : les listes produits, commandes et clients ont un message, mais seul « You have not created any orders yet » oriente l'utilisateur ; ajouter un lien vers l'action (ex. « Ajouter un client »)
+  - [x] Liste vide avec une consigne : les listes produits, commandes et clients ont un message, mais seul « You have not created any orders yet » oriente l'utilisateur ; ajouter un lien vers l'action (ex. « Ajouter un client »)
 
 ---
 

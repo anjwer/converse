@@ -24,8 +24,8 @@ try {
 
     // 2. Utilisateurs
     $stmtUser = $pdo->prepare(
-        'INSERT OR IGNORE INTO user (id, email, password, name, active, id_role)
-         VALUES (:id, :email, :password, :name, :active, :id_role)'
+        'INSERT OR IGNORE INTO user (id, email, password, name, active, id_role, email_verified_at)
+         VALUES (:id, :email, :password, :name, :active, :id_role, :email_verified_at)'
     );
     foreach ([
         [
@@ -35,6 +35,7 @@ try {
             'name' => 'Rindra Rakoto',
             'active' => 1,
             'id_role' => 1,
+            'email_verified_at' => date('Y-m-d H:i:s'),
         ],
         [
             'id' => 2,
@@ -43,6 +44,7 @@ try {
             'name' => 'Mialy Rasoa',
             'active' => 1,
             'id_role' => 2,
+            'email_verified_at' => date('Y-m-d H:i:s'),
         ],
         [
             'id' => 3,
@@ -51,6 +53,7 @@ try {
             'name' => 'Tojo Randria',
             'active' => 1,
             'id_role' => 3,
+            'email_verified_at' => date('Y-m-d H:i:s'),
         ],
         // nampoina : haha1234!
 

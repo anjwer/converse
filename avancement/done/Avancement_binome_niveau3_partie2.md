@@ -22,10 +22,10 @@
 
 ## Prérequis : niveau 3, partie 1 validée
 
-- [ ] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
-- [ ] Vérification de l'adresse e-mail fonctionnelle
-- [ ] Journal des actions sensibles consultable par l'administrateur
-- [ ] Historique des changements de statut visible dans le détail d'une commande
+- [x] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
+- [x] Vérification de l'adresse e-mail fonctionnelle
+- [x] Journal des actions sensibles consultable par l'administrateur
+- [x] Historique des changements de statut visible dans le détail d'une commande
 - [ ] Les tests de sécurité de la partie 1 sont réussis
 
 **Points de la partie 1 encore fragiles à corriger avant de continuer :** …
@@ -92,17 +92,16 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | … | … |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | … |
-| Activation et désactivation des notifications | [ ] | … | … |
-| Préférences enregistrées côté serveur | [ ] | … | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | … | … |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 14/12/2026 | ETU 1 |
+| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 14/12/2026 | ETU 1 |
+| Activation et désactivation des notifications | [x] | 14/12/2026 | ETU 1 |
+| Préférences enregistrées côté serveur | [x] | 14/12/2026 | ETU 1 |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 14/12/2026 | ETU 1 |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
-…
-
 ---
+On a des fichiers de langue PHP (app/lang/fr.php, app/lang/en.php) retournant des tableaux clé => texte, chargés par un helper Lang et exposés via la fonction globale t($key, $params). Ce choix isole les libellés des vues, reste cohérent avec les tableaux PHP déjà utilisés pour la config, ne demande aucune dépendance externe, et permet l'interpolation de paramètres ({id}, {count}) et l'ajout facile d'une nouvelle langue. La langue active est lue en base (user_preference) à chaque requête via un middleware, ce qui garantit la persistance des préférences d'un navigateur à l'autre.
 
 ## Étape 4 : Gestion de la perte de connexion
 

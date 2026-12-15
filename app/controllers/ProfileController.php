@@ -4,6 +4,7 @@ namespace app\controllers;
 
 use app\helpers\Audit;
 use app\helpers\Auth;
+use app\helpers\EmailVerificationService;
 use app\models\Role;
 use app\models\User;
 use flight\Engine;
@@ -59,11 +60,8 @@ class ProfileController {
 		}
 		if (filter_var($values['email'], FILTER_VALIDATE_EMAIL) === false) {
 			$errors['email'] = 'Please enter a valid e-mail address.';
-		} else {
-			$existing = (new User($this->app->db()))->findByEmail($values['email']);
-			if ($existing && (int) $existing->id !== $userId) {
-				$errors['email'] = 'An account with this e-mail already exists.';
-			}
+		} elseif ((new User($this->app->db()))->emailExists($values['email'], $userId)) {
+			$errors['email'] = 'An account with this e-mail already exists.';
 		}
 
 		$currentPassword = isset($_POST['current_password']) && is_string($_POST['current_password']) ? $_POST['current_password'] : '';
@@ -89,8 +87,11 @@ class ProfileController {
 			return;
 		}
 
+		$emailChanged = $values['email'] !== $user->email;
 		$user->name = $values['name'];
-		$user->email = $values['email'];
+		if ($emailChanged) {
+			$user->pending_email = $values['email'];
+		}
 		if ($newPassword !== '') {
 			$user->password = password_hash($newPassword, PASSWORD_DEFAULT);
 		}
@@ -101,7 +102,14 @@ class ProfileController {
 		$sessionUser['email'] = $user->email;
 		$_SESSION['user'] = $sessionUser;
 		Audit::log('profile.self_update', 'user', $userId);
-		Auth::flash('success', 'Profile updated.');
+		if ($emailChanged) {
+			$this->flashVerificationResult(
+				EmailVerificationService::send($this->app, $userId, $values['email']),
+				$values['email']
+			);
+		} else {
+			Auth::flash('success', 'Profile updated.');
+		}
 		$this->app->redirect('/profile');
 	}
 
@@ -154,8 +162,9 @@ class ProfileController {
 		$user->active = (int) $values['active'];
 		$user->create();
 
+		$verification = EmailVerificationService::send($this->app, (int) $user->id, $user->email);
 		Audit::log('profile.create', 'user', (int) $user->id);
-		Auth::flash('success', 'Profile created.');
+		$this->flashVerificationResult($verification, $user->email);
 		$this->app->redirect('/profiles/' . $user->id);
 	}
 
@@ -190,14 +199,24 @@ class ProfileController {
 			return;
 		}
 
+		$emailChanged = $values['email'] !== $user->email;
 		$user->name = $values['name'];
-		$user->email = $values['email'];
+		if ($emailChanged) {
+			$user->pending_email = $values['email'];
+		}
 		$user->id_role = (int) $values['id_role'];
 		$user->active = (int) $values['active'];
 		$user->update();
 
 		Audit::log('profile.update', 'user', $id);
-		Auth::flash('success', 'Profile updated.');
+		if ($emailChanged) {
+			$this->flashVerificationResult(
+				EmailVerificationService::send($this->app, $id, $values['email']),
+				$values['email']
+			);
+		} else {
+			Auth::flash('success', 'Profile updated.');
+		}
 		$this->app->redirect('/profiles/' . $id);
 	}
 
@@ -312,11 +331,11 @@ class ProfileController {
 
 		if (filter_var($values['email'], FILTER_VALIDATE_EMAIL) === false) {
 			$errors['email'] = 'Please enter a valid e-mail address.';
-		} else {
-			$existing = (new User($this->app->db()))->findByEmail($values['email']);
-			if ($existing && (!$current || (int) $existing->id !== (int) $current->id)) {
-				$errors['email'] = 'An account with this e-mail already exists.';
-			}
+		} elseif ((new User($this->app->db()))->emailExists(
+			$values['email'],
+			$current ? (int) $current->id : null
+		)) {
+			$errors['email'] = 'An account with this e-mail already exists.';
 		}
 
 		if ($current === null && mb_strlen($values['password']) < 8) {
@@ -338,6 +357,16 @@ class ProfileController {
 			return false;
 		}
 		return true;
+	}
+
+	private function flashVerificationResult(string $result, string $email): void {
+		if ($result === 'sent') {
+			Auth::flash('success', 'Verification link sent to ' . $email . '. The current e-mail stays active until confirmation.');
+		} elseif ($result === 'throttled') {
+			Auth::flash('error', 'Too many verification e-mails were requested. Please try again later.');
+		} else {
+			Auth::flash('error', 'The profile was saved, but the verification e-mail could not be sent. Please request another link.');
+		}
 	}
 
 	private function view(string $page, string $title, array $data = []): void {

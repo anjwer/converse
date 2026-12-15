@@ -1,6 +1,9 @@
 <?php use app\helpers\Html as H; ?>
 <main class="auth">
   <div class="auth__box product-form">
+    <nav class="breadcrumb">
+      <a href="/">Home</a> / <a href="/products">Products</a> / <span><?= H::e($formTitle) ?></span>
+    </nav>
     <h1><?= H::e($formTitle) ?></h1>
     <p class="auth__sub">Enter the model, color, size, and product details.</p>
 

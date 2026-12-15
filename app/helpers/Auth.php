@@ -53,7 +53,7 @@ class Auth {
     }
 
     $stmt = $db->prepare(
-      'SELECT u.id, u.name, u.email, u.active, r.label AS role
+      'SELECT u.id, u.name, u.email, u.active, u.email_verified_at, r.label AS role
        FROM user u
        JOIN role r ON r.id = u.id_role
        WHERE u.id = ? AND u.deleted_at IS NULL'
@@ -61,7 +61,7 @@ class Auth {
     $stmt->execute([(int) ($sessionUser['id'] ?? 0)]);
     $current = $stmt->fetch();
 
-    if (!$current || (int) $current['active'] !== 1) {
+    if (!$current || (int) $current['active'] !== 1 || $current['email_verified_at'] === null) {
       self::logout();
       return;
     }

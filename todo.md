@@ -51,11 +51,11 @@ gestion de rôles
 
 ### Phase 2 : Cœur métier
 * **A** : Gestion des produits (CRUD + tri, recherche, filtre, pagination) + Tableau de bord (meilleures ventes et évolution du CA par période) + Mise à jour du profil.
-* **N** : Gestion des commandes (CRUD + tri, recherche, filtre, pagination) + Gestion des clients (CRUD rapide par réutilisation) + Menu personnalisé par rôle.
+* [x] **N** : Gestion des commandes (CRUD + tri, recherche, filtre, pagination) + Gestion des clients (CRUD rapide par réutilisation) + Menu personnalisé par rôle.
 
 ### Phase 3 : Fonctionnalités avancées
 * **A** : Corbeille (restauration / suppression définitive) + Historique.
-* **N** : Mot de passe oublié par email + Journal des actions.
+*[x] **N** : Mot de passe oublié par email + Journal des actions.
 
 ---
 
@@ -140,7 +140,7 @@ gestion de rôles
 | Pagination | [x] | ETU 1 | 07/12/26 |
 | Détail | [x] | ETU 1 | 07/12/26 |
 | Page 404 pour un identifiant inexistant | [x] | ETU 1 | 07/12/26 |
-| Formulaire de création avec validation côté serveur | [wip] | ETU 1 | 07/12/26 | 
+| Formulaire de création avec validation côté serveur | [wip] |  |  | 
 | Modification | [x] | ETU 1 | 07/12/26 |
 | Suppression avec confirmation | [X] | ETU 1 | 07/12/26 |
 
@@ -164,17 +164,17 @@ gestion de rôles
 
 
 ### Niveau 2
-- [ ] Commande
+- [x] Commande
   - [x] Liste des commandes de l'employé connecté
     - [x] Tri
     - [x] Recherche
     - [x] Filtre
     - [x] Pagination
-    - [ ] recherche textelle avec delai de declenchement 
+    - [x] recherche textelle avec delai de declenchement 
   - [x] Détail en lecture seule
   - [x] Formulaire d'ajout avec lignes de commande
   - [x] Formulaire de modification des commandes
-  - [ ] Annulation (fa tsy suppression) par le gestionnaire
+  - [x] Annulation (fa tsy suppression) par le gestionnaire
     (ze commande tsy mbola payé ihany no afaka annuléna)
 
 #### Étape 2 : Commandes et lignes de commande
@@ -189,7 +189,7 @@ gestion de rôles
 | Liste et détail d'une commande avec le client et les lignes | [x] | ETU 1 | 08/12/26 |
 | Un utilisateur ne modifie que ses propres commandes | [x] | ETU 1 | 08/12/26 |
 | Un utilisateur ne consulte que ses propres commandes | [x] | ETU 1 | 08/12/26 |
-| Annulation d'une commande par le gestionnaire | [ ] | ETU 1 | 08/12/26 |
+| Annulation d'une commande par le gestionnaire | [x] | ETU 1 | 13/12/26 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
@@ -220,8 +220,8 @@ L'utilisateur 3 peut lire sa propre commande.
 
 ### More todo
 À faire en premier (sécurité et cohérence, vite réglé)
-Protéger les routes : /dashboard (gestionnaire seul), /products/create, /products/@id/edit et les envois POST des produits (employé seul). 
-Masquer aussi « Add product » et « Edit » pour les autres rôles.
+[x] Protéger les routes : /dashboard (gestionnaire seul), /products/create, /products/@id/edit et les envois POST des produits (employé seul). 
+[x] Masquer aussi « Add product » et « Edit » pour les autres rôles.
 seed.php : ajouter $ds = DIRECTORY_SEPARATOR; en tête et supprimer le fichier vide app/config....databasedatabase.sqlite.
 <!-- Formulaire client : finir la validation côté serveur et le format du contact (marqué « wip »). -->
 
@@ -230,8 +230,8 @@ Ajouter la colonne stock (avec CHECK (stock >= 0)) au schéma, au formulaire et 
 Suppression d'un produit : voir l'etape 5.
 
 #### Étape 2 : Commandes (N)
-Annulation d'une commande par le gestionnaire. Aujourd'hui seul le propriétaire peut annuler une commande en attente.
-Suppression d'une commande.
+[x] Annulation d'une commande par le gestionnaire. Aujourd'hui seul le propriétaire peut annuler une commande en attente.
+[x] Suppression d'une commande.
 
 #### Étape 3 : Tri, recherche, filtres (N et A)
 <!-- Délai de déclenchement sur la recherche, pour qu'elle parte à la frappe sans spammer le serveur. -->

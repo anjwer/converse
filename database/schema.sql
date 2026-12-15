@@ -11,8 +11,23 @@ CREATE TABLE user (
     active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)),
     id_role INTEGER NOT NULL,
     deleted_at TEXT DEFAULT NULL,
+    email_verified_at TEXT DEFAULT NULL,
+    pending_email TEXT DEFAULT NULL,
     FOREIGN KEY (id_role) REFERENCES role(id)
 );
+CREATE UNIQUE INDEX IF NOT EXISTS idx_user_pending_email ON user(pending_email) WHERE pending_email IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS email_verification (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_user INTEGER NOT NULL,
+    email TEXT NOT NULL,
+    token_hash TEXT NOT NULL UNIQUE,
+    expires_at TEXT NOT NULL,
+    used_at TEXT,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (id_user) REFERENCES user(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_email_verification_user ON email_verification(id_user, created_at);
 
 CREATE TABLE customer (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -67,6 +82,19 @@ CREATE TABLE orders (
     FOREIGN KEY (id_customer) REFERENCES customer(id),
     FOREIGN KEY (id_user) REFERENCES user(id)
 );
+
+CREATE TABLE IF NOT EXISTS order_status_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_order INTEGER NOT NULL,
+    old_status TEXT NOT NULL,
+    new_status TEXT NOT NULL,
+    id_user INTEGER,
+    changed_at TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (id_order) REFERENCES orders(id) ON DELETE CASCADE,
+    FOREIGN KEY (id_user) REFERENCES user(id) ON DELETE SET NULL
+);
+CREATE INDEX IF NOT EXISTS idx_order_status_history_order
+    ON order_status_history(id_order, changed_at, id);
 
 CREATE TABLE IF NOT EXISTS order_deletion (
     order_id INTEGER PRIMARY KEY,
@@ -140,3 +168,12 @@ CREATE TABLE IF NOT EXISTS action_log (
 );
 CREATE INDEX IF NOT EXISTS idx_action_log_created ON action_log(created_at);
 CREATE INDEX IF NOT EXISTS idx_action_log_action ON action_log(action);
+
+--Préférence user
+CREATE TABLE user_preference (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_user INTEGER NOT NULL UNIQUE,
+    language TEXT NOT NULL DEFAULT 'fr' CHECK (language IN ('fr', 'en')),
+    notifications INTEGER NOT NULL DEFAULT 1,
+    FOREIGN KEY (id_user) REFERENCES user(id)
+);
