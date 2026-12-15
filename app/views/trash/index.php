@@ -40,6 +40,10 @@ $total = array_sum(array_map('count', $items));
                   <td><?= H::e($record['label']) ?></td>
                   <td><?= H::e($record['deleted_at']) ?></td>
                   <td class="table__actions">
+                    <form method="post" action="/trash/<?= H::e($entity) ?>/<?= (int) $record['id'] ?>/restore" class="inline-form">
+                      <input type="hidden" name="csrf" value="<?= H::e(Auth::csrfToken()) ?>">
+                      <button type="submit" class="link-btn">Restore</button>
+                    </form>
                     <form method="post" action="/trash/<?= H::e($entity) ?>/<?= (int) $record['id'] ?>/delete"
                           class="inline-form"
                           data-confirm="Permanently delete « <?= H::e($record['label']) ?> »? This cannot be undone. Deletion may be blocked while related records exist.">

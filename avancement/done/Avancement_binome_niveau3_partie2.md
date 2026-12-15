@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Corbeille et restauration | À faire | … |
+| 1 | Corbeille et restauration | En cours | … |
 | 2 | Alertes du tableau de bord | À faire | … |
 | 3 | Préférences de l'utilisateur | À faire | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
@@ -49,15 +49,15 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [ ] | … | … |
-| Restauration d'un élément | [ ] | … | … |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | … |
-| Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
-| Règle appliquée aux données liées lors d'une restauration | [ ] | … | … |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 14/12/25 | ETU 2 |
+| Restauration d'un élément | [x] | 15/12/25 | ETU 2 |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 14/12/26 | ETU 2 |
+| Restauration et suppression définitive écrites dans le journal | [x] | 15/12/26 | ETU 2 |
+| Règle appliquée aux données liées lors d'une restauration | [x] | 15/12/26 | ETU 2 |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
-…
+La restauration d’un élément mère restaure aussi ses éléments enfants supprimés : un client ou un profil réactive ses commandes, une catégorie réactive ses modèles et un modèle réactive ses produits. Restaurer un produit réactive les commandes liées par leurs lignes de commande. Les enfants ne sont réactivés que si leurs autres parents sont actifs ; ainsi, une commande reste dans la corbeille si son client ou son profil est encore supprimé, et un produit ou une commande reste supprimé si sa catégorie, son modèle ou un autre produit lié l’est encore. Cette règle rétablit les données supprimées en cascade avec leur parent sans annuler une suppression indépendante ni rendre visibles des données dont une dépendance reste supprimée.
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 
