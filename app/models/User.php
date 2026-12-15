@@ -171,4 +171,12 @@ class User {
       throw $error;
     }
   }
+
+  public function isTrashed(int $id): bool {
+    $stmt = $this->db->prepare(
+      'SELECT COUNT(*) FROM user WHERE id = ? AND deleted_at IS NOT NULL'
+    );
+    $stmt->execute([$id]);
+    return (int) $stmt->fetchColumn() > 0;
+  }
 }
