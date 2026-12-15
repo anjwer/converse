@@ -167,6 +167,29 @@ class ProductController {
 	}
 
 	private function saveProduct(?int $productId): void {
+		if (!Auth::verifyCsrf()) {
+			Auth::flash('error', 'Your session expired. Please try again.');
+			$this->app->redirect($productId === null ? '/products/create' : '/products/' . $productId . '/edit');
+			return;
+		}
+
+		$submissionKey = '';
+		if ($productId === null) {
+			$submissionKey = isset($_POST['submission_key']) && is_string($_POST['submission_key'])
+				? $_POST['submission_key']
+				: '';
+			$completedRedirect = Auth::completedSubmissionRedirect('product.create', $submissionKey);
+			if ($completedRedirect !== null) {
+				$this->app->redirect($completedRedirect);
+				return;
+			}
+			if (!Auth::hasPendingSubmissionKey('product.create', $submissionKey)) {
+				Auth::flash('error', t('network.invalid_submission'));
+				$this->app->redirect('/products/create');
+				return;
+			}
+		}
+
 		$db = $this->app->db();
 		$productModel = new Product($db);
 
@@ -191,6 +214,7 @@ class ProductController {
 
 		if ($productId === null) {
 			$productModel->create();
+			Auth::completeSubmissionKey('product.create', $submissionKey, '/products/' . $productModel->id);
 			Auth::flash('success', 'Product created.');
 		} else {
 			$productModel->id = $productId;
@@ -250,6 +274,8 @@ class ProductController {
 			'cancelUrl' => $isEdit ? '/products/' . $productId : '/products',
 			'values' => $values,
 			'errors' => $errors,
+			'csrfToken' => Auth::csrfToken(),
+			'submissionKey' => $isEdit ? null : Auth::issueSubmissionKey('product.create'),
 			'models' => $db->query('SELECT id, label, top_type FROM model WHERE deleted_at IS NULL ORDER BY label')->fetchAll(PDO::FETCH_ASSOC),
 			'colors' => $db->query('SELECT id, label FROM color ORDER BY label')->fetchAll(PDO::FETCH_ASSOC),
 		]);

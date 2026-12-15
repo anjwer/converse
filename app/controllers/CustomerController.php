@@ -36,6 +36,18 @@ class CustomerController {
 
 	public function store() {
 		$this->checkCsrf('/clients/nouveau');
+		$submissionKey = isset($_POST['submission_key']) && is_string($_POST['submission_key'])
+			? $_POST['submission_key']
+			: '';
+		$completedRedirect = Auth::completedSubmissionRedirect('customer.create', $submissionKey);
+		if ($completedRedirect !== null) {
+			Auth::redirect($completedRedirect);
+		}
+		if (!Auth::hasPendingSubmissionKey('customer.create', $submissionKey)) {
+			Auth::flash('error', t('network.invalid_submission'));
+			Auth::redirect('/clients/nouveau');
+		}
+
 		[$data, $errors] = $this->validate(null);
 
 		if ($errors) {
@@ -47,6 +59,7 @@ class CustomerController {
 		$c->contact = $data['contact'];
 		$c->email   = $data['email'];
 		$c->create();
+		Auth::completeSubmissionKey('customer.create', $submissionKey, '/clients/' . $c->id);
 		Audit::log('customer.create', 'customer', (int) $c->id, $c->name);
 
 		Auth::flash('success', 'Customer created.');
@@ -147,7 +160,8 @@ class CustomerController {
 		if ($errors) {
 			$this->app->response()->status(422);
 		}
-		$this->view('customer/form', $customer ? 'Edit customer' : 'New customer', compact('customer', 'errors', 'old'));
+		$submissionKey = $customer === null ? Auth::issueSubmissionKey('customer.create') : null;
+		$this->view('customer/form', $customer ? 'Edit customer' : 'New customer', compact('customer', 'errors', 'old', 'submissionKey'));
 	}
 
 	private function checkCsrf(string $backTo): void {

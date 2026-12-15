@@ -27,8 +27,19 @@ if (!$lineValues) {
     <p class="form-error" role="alert"><?= $e($errors['items']) ?></p>
   <?php endif; ?>
 
-  <form class="form order-form" method="post" action="<?= $e($action) ?>">
-    <input type="hidden" name="csrf" value="<?= $e(Auth::csrfToken()) ?>">
+  <form class="form order-form" method="post" action="<?= $e($action) ?>"
+    <?php if ($submissionKey !== null): ?>
+      data-network-retry
+      data-offline-message="<?= $e(t('network.offline')) ?>"
+      data-online-message="<?= $e(t('network.online')) ?>"
+      data-response-message="<?= $e(t('network.response_unknown')) ?>"
+      data-retry-label="<?= $e(t('network.retry')) ?>"
+      data-sending-label="<?= $e(t('network.sending')) ?>"
+    <?php endif; ?>>
+    <input type="hidden" name="csrf" value="<?= $e($csrfToken) ?>">
+    <?php if ($submissionKey !== null): ?>
+      <input type="hidden" name="submission_key" value="<?= $e($submissionKey) ?>">
+    <?php endif; ?>
 
     <div class="field <?= isset($errors['customer_id']) ? 'invalid' : '' ?>">
       <label for="customer_id"><?= $e(t('order.customer')) ?></label>

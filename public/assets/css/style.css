@@ -661,6 +661,9 @@ button { font: inherit; cursor: pointer; }
 .product-form { max-width: 680px; }
 .form__actions { display: flex; gap: 12px; margin-top: 24px; }
 .form-error { background: #fff1f0; color: #a3211a; padding: 12px 14px; border-radius: var(--radius); font-size: 14px; }
+.network-retry-status { display: grid; gap: 10px; margin: 0 0 16px; padding: 12px 14px; border-radius: var(--radius); background: #fff1f0; color: #8f211a; font-size: 14px; }
+.network-retry-status p { margin: 0; }
+.network-retry-status[hidden] { display: none; }
 
 /* ---------- Page d'erreur ---------- */
 .error-page { text-align: center; padding: 96px 0 112px; }
