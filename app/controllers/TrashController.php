@@ -125,7 +125,8 @@ class TrashController {
 
     $record->id = $id;
     try {
-      if (!$record->delete()) {
+      $deleted = $entity === 'product' ? $record->forceDelete() : $record->delete();
+      if (!$deleted) {
         Auth::flash('error', 'This item could not be permanently deleted.');
         $this->app->redirect('/trash');
         return;
