@@ -124,6 +124,17 @@ class OrdersController {
 			Auth::flash('error', 'Your session expired. Please try again.');
 			Auth::redirect('/cart/new');
 		}
+		$submissionKey = isset($_POST['submission_key']) && is_string($_POST['submission_key'])
+			? $_POST['submission_key']
+			: '';
+		$completedRedirect = Auth::completedSubmissionRedirect('order.create', $submissionKey);
+		if ($completedRedirect !== null) {
+			Auth::redirect($completedRedirect);
+		}
+		if (!Auth::hasPendingSubmissionKey('order.create', $submissionKey)) {
+			Auth::flash('error', t('network.invalid_submission'));
+			Auth::redirect('/cart/new');
+		}
 
 		$db = $this->app->db();
 		$customers = (new Customer($db))->findAll();
@@ -215,6 +226,7 @@ class OrdersController {
 			$quantities
 		);
 
+		Auth::completeSubmissionKey('order.create', $submissionKey, '/cart/' . $orderId);
 		Audit::log('order.create', 'order', (int) $orderId);
 		Auth::flash('success', 'Order created.');
 		$this->app->redirect('/cart/' . $orderId);
@@ -441,6 +453,8 @@ class OrdersController {
 			'submitLabel' => $isEdit ? t('order.update_button') : t('order.create_button'),
 			'values'      => $values,
 			'errors'      => $errors,
+			'csrfToken'   => Auth::csrfToken(),
+			'submissionKey' => $isEdit ? null : Auth::issueSubmissionKey('order.create'),
 			'customers'   => (new Customer($db))->findAll(),
 			'products'    => (new Product($db))->findOrderVariants(),
 		]);

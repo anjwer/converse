@@ -12,6 +12,7 @@ class Auth {
   const ROLE_MANAGER  = 'gestionnaire';
   const ROLE_EMPLOYEE = 'employe';
   const ROLE_VISITOR  = 'visiteur'; // pas en base : simplement "non connecté"
+  private const SUBMISSION_KEY_TTL = 21600;
 
   public static function start(): void {
     if (session_status() !== PHP_SESSION_NONE) {
@@ -89,7 +90,7 @@ class Auth {
   }
 
   public static function logout(): void {
-    unset($_SESSION['user'], $_SESSION['next']);
+    unset($_SESSION['user'], $_SESSION['next'], $_SESSION['_submission_keys']);
     session_regenerate_id(true);
     $_SESSION['csrf'] = bin2hex(random_bytes(32));
   }
@@ -106,6 +107,75 @@ class Auth {
   public static function verifyCsrf(): bool {
     $sent = $_POST['csrf'] ?? '';
     return is_string($sent) && $sent !== '' && hash_equals(self::csrfToken(), $sent);
+  }
+
+  public static function issueSubmissionKey(string $scope): string {
+    self::start();
+    self::validateSubmissionScope($scope);
+    self::pruneSubmissionKeys();
+
+    $key = bin2hex(random_bytes(32));
+    $_SESSION['_submission_keys'][$scope][$key] = [
+      'created_at' => time(),
+      'redirect' => null,
+    ];
+    return $key;
+  }
+
+  public static function hasPendingSubmissionKey(string $scope, string $key): bool {
+    self::start();
+    self::validateSubmissionScope($scope);
+    self::pruneSubmissionKeys();
+
+    $entry = $_SESSION['_submission_keys'][$scope][$key] ?? null;
+    return is_array($entry) && ($entry['redirect'] ?? null) === null;
+  }
+
+  public static function completedSubmissionRedirect(string $scope, string $key): ?string {
+    self::start();
+    self::validateSubmissionScope($scope);
+    self::pruneSubmissionKeys();
+
+    $redirect = $_SESSION['_submission_keys'][$scope][$key]['redirect'] ?? null;
+    return is_string($redirect) && preg_match('#^/(?!/)#', $redirect) === 1
+      ? $redirect
+      : null;
+  }
+
+  public static function completeSubmissionKey(string $scope, string $key, string $redirect): void {
+    self::start();
+    self::validateSubmissionScope($scope);
+
+    if (preg_match('#^/(?!/)#', $redirect) !== 1) {
+      throw new \InvalidArgumentException('Submission redirects must use a local path.');
+    }
+
+    $entry = $_SESSION['_submission_keys'][$scope][$key] ?? null;
+    if (!is_array($entry) || ($entry['redirect'] ?? null) !== null) {
+      throw new \LogicException('The submission key is missing or has already been completed.');
+    }
+
+    $_SESSION['_submission_keys'][$scope][$key]['redirect'] = $redirect;
+  }
+
+  private static function validateSubmissionScope(string $scope): void {
+    if (preg_match('/^[a-z][a-z0-9_.-]{0,63}$/', $scope) !== 1) {
+      throw new \InvalidArgumentException('Invalid submission key scope.');
+    }
+  }
+
+  private static function pruneSubmissionKeys(): void {
+    $cutoff = time() - self::SUBMISSION_KEY_TTL;
+    foreach ($_SESSION['_submission_keys'] ?? [] as $scope => $keys) {
+      foreach ($keys as $key => $entry) {
+        if (!is_array($entry) || ($entry['created_at'] ?? 0) < $cutoff) {
+          unset($_SESSION['_submission_keys'][$scope][$key]);
+        }
+      }
+      if (empty($_SESSION['_submission_keys'][$scope])) {
+        unset($_SESSION['_submission_keys'][$scope]);
+      }
+    }
   }
 
   /* ---------- Messages flash (succès / erreur) ---------- */

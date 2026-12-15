@@ -35,6 +35,7 @@
 
 <?php $cspNonce = Flight::get('csp_nonce'); ?>
 <script nonce="<?= htmlspecialchars((string) $cspNonce, ENT_QUOTES, 'UTF-8') ?>" src="/assets/js/main.js" defer></script>
+<script nonce="<?= htmlspecialchars((string) $cspNonce, ENT_QUOTES, 'UTF-8') ?>" src="/assets/js/retry-submit.js" defer></script>
 <?php if (str_starts_with($page, 'auth/')): ?>
 <script nonce="<?= htmlspecialchars((string) $cspNonce, ENT_QUOTES, 'UTF-8') ?>" src="/assets/js/forms.js" defer></script>
 <?php endif; ?>

@@ -215,10 +215,10 @@ Légende : [x] fait · [ ] à faire · [wip] en cours · (A) / (N) = responsable
   - [x] Textes en deux langues (fichiers `app/lang/fr.php` et `en.php`, fonction `t()`)
   - [x] Notifications activables / désactivables
   - [x] Test : retrouver ses préférences après une connexion depuis un autre navigateur
-- [ ] Gestion de la perte de connexion
-  - [ ] Message clair, saisie conservée, bouton « Réessayer », détection `navigator.onLine`
-  - [ ] Clé d'envoi à usage unique pour qu'un nouvel essai ne crée pas de doublon (commande, client, produit)
-  - [ ] Test : réseau coupé dans les outils du navigateur
+- [x] Gestion de la perte de connexion
+  - [x] Message clair, saisie conservée, bouton « Réessayer », détection `navigator.onLine`
+  - [x] Clé d'envoi à usage unique pour qu'un nouvel essai ne crée pas de doublon (commande, client, produit)
+  - [x] Test : réseau coupé dans les outils du navigateur (création client ; saisie préservée, bouton de réessai puis état en ligne rétabli)
 
 ### Détails & Transverse
 - [x] Navigation

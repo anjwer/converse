@@ -11,8 +11,19 @@ $action = $isEdit ? '/clients/' . (int) $customer->id . '/modifier' : '/clients/
     <nav class="breadcrumb"><a href="/converse"><?= H::e(t('nav.home')) ?></a> / <a href="/clients"><?= H::e(t('nav.customers')) ?></a></nav>
     <h1><?= $isEdit ? H::e(t('customer.update_title')) : H::e(t('customer.new_title')) ?></h1>
 
-    <form class="form" id="form-customer" method="post" action="<?= H::e($action) ?>">
+    <form class="form" id="form-customer" method="post" action="<?= H::e($action) ?>"
+      <?php if (!$isEdit): ?>
+        data-network-retry
+        data-offline-message="<?= H::e(t('network.offline')) ?>"
+        data-online-message="<?= H::e(t('network.online')) ?>"
+        data-response-message="<?= H::e(t('network.response_unknown')) ?>"
+        data-retry-label="<?= H::e(t('network.retry')) ?>"
+        data-sending-label="<?= H::e(t('network.sending')) ?>"
+      <?php endif; ?>>
       <input type="hidden" name="csrf" value="<?= H::e(Auth::csrfToken()) ?>">
+      <?php if (!$isEdit): ?>
+        <input type="hidden" name="submission_key" value="<?= H::e($submissionKey) ?>">
+      <?php endif; ?>
 
       <div class="field <?= isset($errors['name']) ? 'invalid' : '' ?>">
         <label for="name"><?= H::e(t('customer.name')) ?></label>

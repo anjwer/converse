@@ -98,6 +98,12 @@ return [
     'common.apply'                   => 'Apply',
     'common.clear'                   => 'Clear',
     'common.read'                    => 'Read',
+    'network.offline'                => 'Connection lost. Your entries are preserved. Reconnect, then try again.',
+    'network.online'                 => 'Connection restored. Your entries are ready to send again.',
+    'network.response_unknown'       => 'The submission result could not be confirmed. Your entries are preserved; retry without creating a duplicate.',
+    'network.retry'                  => 'Retry',
+    'network.sending'                => 'Sending…',
+    'network.invalid_submission'     => 'This form has expired. Reload it before trying again.',
 
     // Order
     'order.my_orders'                => 'My orders',

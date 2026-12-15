@@ -98,6 +98,12 @@ return [
     'common.apply'                   => 'Appliquer',
     'common.clear'                   => 'Effacer',
     'common.read'                    => 'Lire',
+    'network.offline'                => 'Connexion interrompue. Vos saisies sont conservées. Rétablissez la connexion, puis réessayez.',
+    'network.online'                 => 'Connexion rétablie. Vos saisies sont prêtes à être renvoyées.',
+    'network.response_unknown'       => 'Le résultat de l’envoi n’a pas pu être confirmé. Vos saisies sont conservées ; réessayez sans risque de doublon.',
+    'network.retry'                  => 'Réessayer',
+    'network.sending'                => 'Envoi en cours…',
+    'network.invalid_submission'     => 'Ce formulaire a expiré. Rechargez-le avant de réessayer.',
 
     // Order
     'order.my_orders'                => 'Mes commandes',

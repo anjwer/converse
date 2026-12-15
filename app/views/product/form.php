@@ -11,7 +11,19 @@
       <p class="form-error" role="alert"><?= H::e($errors['variant']) ?></p>
     <?php endif; ?>
 
-    <form class="form" method="post" action="<?= H::e($action) ?>">
+    <form class="form" method="post" action="<?= H::e($action) ?>"
+      <?php if ($submissionKey !== null): ?>
+        data-network-retry
+        data-offline-message="<?= H::e(t('network.offline')) ?>"
+        data-online-message="<?= H::e(t('network.online')) ?>"
+        data-response-message="<?= H::e(t('network.response_unknown')) ?>"
+        data-retry-label="<?= H::e(t('network.retry')) ?>"
+        data-sending-label="<?= H::e(t('network.sending')) ?>"
+      <?php endif; ?>>
+      <input type="hidden" name="csrf" value="<?= H::e($csrfToken) ?>">
+      <?php if ($submissionKey !== null): ?>
+        <input type="hidden" name="submission_key" value="<?= H::e($submissionKey) ?>">
+      <?php endif; ?>
       <div class="field <?= isset($errors['id_model']) ? 'invalid' : '' ?>">
         <label for="id_model">Model</label>
         <select id="id_model" name="id_model" required>
