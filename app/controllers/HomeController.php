@@ -2,7 +2,8 @@
 
 namespace app\controllers;
 
-use Flight;
+use app\helpers\Auth;
+use app\models\Product;
 use flight\Engine;
 
 class HomeController {
@@ -13,31 +14,63 @@ class HomeController {
 		$this->app = $app;
 	}
 
-	public function index(){
+	public function connexion(){
 		$this->app->render('modal', [
-			'title' => 'Accueil — MyConverse',
-			'page' => 'index'
+			'title' => 'Sign in — MyKonversa',
+			'page' => 'connexion'
+		]);
+	}
+
+	public function inscription(){
+		$this->app->render('modal', [
+			'title' => 'Sign up — MyKonversa',
+			'page' => 'inscription'
+		]);
+	}
+
+	public function page_error(){
+		$this->app->render('modal', [
+			'title' => 'Page not found — MyKonversa',
+			'page' => 'page_error'
+		]);
+	}
+
+	public function index(){
+		$role = Auth::role();
+
+		if ($role === Auth::ROLE_MANAGER) {
+			$this->app->redirect('/dashboard');
+			return;
+		}
+
+		if ($role === Auth::ROLE_EMPLOYEE) {
+			$this->app->render('modal', [
+				'title' => 'Employee Home — MyKonversa',
+				'page' => 'index/employee',
+			]);
+			return;
+		}
+
+		if ($role === Auth::ROLE_ADMIN) {
+			$this->app->render('modal', [
+				'title' => 'Admin Home — MyKonversa',
+				'page' => 'index/admin',
+			]);
+			return;
+		}
+
+		$this->app->render('modal', [
+			'title' => 'Home — MyKonversa',
+			'page' => 'index',
+			'products' => (new Product($this->app->db()))->filtrer([], 4)['items'],
 		]);
 	}
 
 	public function panier(){
 		$this->app->render('modal', [
-			'title' => 'Panier — MyConverse',
+			'title' => 'Cart — MyKonversa',
 			'page' => 'panier'
 		]);
 	}
 
-	public function produits(){
-		$this->app->render('modal', [
-			'title' => 'Produits — MyConverse',
-			'page' => 'produits'
-		]);
-	}
-
-	public function produit(){
-		$this->app->render('modal', [
-			'title' => 'Produit — MyConverse',
-			'page' => 'produit'
-		]);
-	}
 }

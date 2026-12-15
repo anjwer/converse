@@ -43,6 +43,7 @@ if (empty($app) === true) {
 
 // This autoloads your code in the app directory so you don't have to require_once everything
 // You'll need to namespace your classes with "app\folder\" to include them properly
+$ds = DIRECTORY_SEPARATOR;
 $app->path(__DIR__ . $ds . '..' . $ds . '..');
 
 // Core config variables
@@ -73,7 +74,7 @@ return [
 		// 'password' => 'your_password',  // Database password (never commit real passwords)
 
 		// SQLite Example:
-		// 'file_path' => __DIR__ . $ds . '..' . $ds . 'database.sqlite', // Path to SQLite file
+		'file_path' => __DIR__ . $ds . '..' . $ds . '..' . $ds . 'database' . $ds . 'database.sqlite', // Path to SQLite file
 	],
 
 	// Google OAuth Credentials

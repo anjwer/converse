@@ -1,0 +1,10 @@
+base 
+role (id, label)
+user (id, email, password, name, active boolean, id_role)
+customer (id, name, contact, email)
+category( id, label)
+color(id, label)
+model(id, label, top_type, id_category)
+product (id, id_model, size, id_color, description, image_url, price)
+order(id, id_customer, date_order, id_user)
+order_line(id, id_order, id_product, quantity)
