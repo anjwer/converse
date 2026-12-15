@@ -54,6 +54,7 @@ class OrdersController {
 			'date_to' => $dateTo,
 			'sort' => $sort,
 			'page' => $page === false ? 1 : $page,
+			'overdue' => ($managerView && ($_GET['overdue'] ?? '') === '1'),
 		];
 
 		$basePath = $managerView ? '/orders' : '/cart';

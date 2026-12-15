@@ -69,11 +69,11 @@ La restauration d’un élément mère restaure aussi ses éléments enfants sup
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [ ] | … | … |
-| Alerte de commandes en retard | [ ] | … | … |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
-| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
-| Calcul des alertes réalisé côté base de données | [ ] | … | … |
+| Alerte de stock bas, avec un seuil défini | [x] | 15/12/26 | ETU 2 |
+| Alerte de commandes en retard | [x] | 15/12/26 | ETU 2 |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 15/12/26 | ETU 2 |
+| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 15/12/26 | ETU 2 |
+| Calcul des alertes réalisé côté base de données | [x] | 15/12/26 | ETU 2 |
 
 **Définitions retenues :**
 

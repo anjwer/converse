@@ -17,6 +17,16 @@ $initialStats = json_encode($stats, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG
     </div>
   </div>
 
+  <?php if (\app\helpers\Auth::hasRole([\app\helpers\Auth::ROLE_MANAGER])): ?>
+    <section class="dashboard-panel" aria-labelledby="dashboard-alerts-title">
+      <div class="section__head"><h2 id="dashboard-alerts-title">Alerts</h2></div>
+      <div class="dashboard-alert-groups">
+        <details class="alert-group"><summary><span class="alert-icon" aria-hidden="true">⚠</span><span><?= count($alerts['low_stock']) ?> low stock alert(s) active</span><span class="alert-chevron" aria-hidden="true">⌄</span></summary><ul><?php foreach ($alerts['low_stock'] as $item): ?><li><span><?= $e($item['model']) ?> · size <?= $e($item['size']) ?> · <?= $e($item['color']) ?></span><span class="alert-value"><?= (int)$item['stock'] ?> pairs</span></li><?php endforeach; ?><?php if (!$alerts['low_stock']): ?><li class="alert-empty">No products below the threshold.</li><?php endif; ?></ul><a class="alert-link" href="/products?stock_low=1">View low stock products →</a></details>
+        <details class="alert-group"><summary><span class="alert-icon" aria-hidden="true">◷</span><span><?= count($alerts['overdue_orders']) ?> overdue order(s) active</span><span class="alert-chevron" aria-hidden="true">⌄</span></summary><ul><?php foreach ($alerts['overdue_orders'] as $item): ?><li><span>Order #<?= (int)$item['id'] ?> · <?= $e($item['customer']) ?></span><span class="alert-value"><?= $e($item['date_order']) ?></span></li><?php endforeach; ?><?php if (!$alerts['overdue_orders']): ?><li class="alert-empty">No overdue orders.</li><?php endif; ?></ul><a class="alert-link" href="/orders?overdue=1">View overdue orders →</a></details>
+      </div>
+    </section>
+  <?php endif; ?>
+
   <form id="dashboard-filters" class="dashboard-filters" method="get" action="/dashboard">
     <div>
       <label for="dashboard-period">Period</label>

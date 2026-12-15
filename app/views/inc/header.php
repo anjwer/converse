@@ -34,6 +34,9 @@ $headerCategories = Flight::db()
       <?php if (Auth::hasRole([Auth::ROLE_EMPLOYEE, Auth::ROLE_ADMIN])): ?>
         <a href="/stock"><?= H::e(t('nav.stock')) ?></a>
       <?php endif; ?>
+      <?php if (Auth::hasRole([Auth::ROLE_ADMIN, Auth::ROLE_MANAGER, Auth::ROLE_EMPLOYEE])): ?>
+        <a href="/alerts">Alerts</a>
+      <?php endif; ?>
       <?php if (Auth::hasRole([Auth::ROLE_ADMIN])): ?>
         <a href="/profiles">Profiles</a>
         <a href="/trash">Trash</a>
