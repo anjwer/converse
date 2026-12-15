@@ -25,16 +25,16 @@
 
 **Responsable : N**
 
-- [ ] Créer `models/CommandeModel.php`.
-- [ ] Implémenter `lister()`.
-- [ ] Implémenter `trouver($id)`.
-- [ ] Implémenter `creer($data)`.
-- [ ] Implémenter `modifier($id, $data)`.
-- [ ] Implémenter `supprimer($id)`.
-- [ ] Utiliser des requêtes préparées.
-- [ ] Modifier les routes web pour utiliser le modèle.
-- [ ] Vérifier que les pages HTML fonctionnent toujours.
-- [ ] Vérifier qu'aucun SQL ne reste dans les routes et les vues.
+- [x] Créer `models/Orders.php`.
+- [x] Implémenter `lister()`.
+- [x] Implémenter `trouver($id)`.
+- [x] Implémenter `creer($data)`.
+- [x] Implémenter `modifier($id, $data)`.
+- [x] Implémenter `supprimer($id)`.
+- [x] Utiliser des requêtes préparées.
+- [x] Modifier les routes web pour utiliser le modèle.
+- [x] Vérifier que les pages HTML fonctionnent toujours.
+- [x] Vérifier qu'aucun SQL ne reste dans les routes et les vues.
 
 **Commit :** `refactor: extraction du modèle Commande`
 

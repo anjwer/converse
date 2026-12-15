@@ -206,4 +206,77 @@ class Product {
 
     return [$sql, $params];
   }
+
+    /* ---------- Corbeille ---------- */
+
+  public function findTrashed(): array {
+    $stmt = $this->db->query(
+      "SELECT p.id,
+              m.label || ' · size ' || p.size || ' · ' || co.label AS label,
+              p.deleted_at
+       FROM product p
+       JOIN model m ON m.id = p.id_model
+       JOIN color co ON co.id = p.id_color
+       WHERE p.deleted_at IS NOT NULL
+       ORDER BY p.deleted_at DESC"
+    );
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+
+  public function findLabelById(int $id): string {
+    $stmt = $this->db->prepare(
+      "SELECT m.label || ' · size ' || p.size || ' · ' || co.label
+       FROM product p
+       JOIN model m ON m.id = p.id_model
+       JOIN color co ON co.id = p.id_color
+       WHERE p.id = ?"
+    );
+    $stmt->execute([$id]);
+    return (string) ($stmt->fetchColumn() ?: ('#' . $id));
+  }
+
+  public function restore(int $id): bool {
+    $this->db->beginTransaction();
+    try {
+      $stmt = $this->db->prepare(
+        'UPDATE product SET deleted_at = NULL WHERE id = ? AND deleted_at IS NOT NULL'
+      );
+      $stmt->execute([$id]);
+      if ($stmt->rowCount() !== 1) {
+        $this->db->rollBack();
+        return false;
+      }
+
+      $children = $this->db->prepare(
+        "UPDATE orders SET deleted_at = NULL
+         WHERE deleted_at IS NOT NULL
+           AND id IN (SELECT ol.id_order FROM order_line ol WHERE ol.id_product = ?)
+           AND NOT EXISTS (SELECT 1 FROM customer c WHERE c.id = orders.id_customer AND c.deleted_at IS NOT NULL)
+           AND NOT EXISTS (SELECT 1 FROM user u WHERE u.id = orders.id_user AND u.deleted_at IS NOT NULL)
+           AND NOT EXISTS (
+             SELECT 1 FROM order_line ol
+             JOIN product p ON p.id = ol.id_product
+             JOIN model m ON m.id = p.id_model
+             JOIN category c ON c.id = m.id_category
+             WHERE ol.id_order = orders.id
+               AND (p.deleted_at IS NOT NULL OR m.deleted_at IS NOT NULL OR c.deleted_at IS NOT NULL)
+           )"
+      );
+      $children->execute([$id]);
+
+      $this->db->commit();
+      return true;
+    } catch (\Throwable $error) {
+      if ($this->db->inTransaction()) $this->db->rollBack();
+      throw $error;
+    }
+  }
+
+  public function isTrashed(int $id): bool {
+    $stmt = $this->db->prepare(
+      'SELECT COUNT(*) FROM product WHERE id = ? AND deleted_at IS NOT NULL'
+    );
+    $stmt->execute([$id]);
+    return (int) $stmt->fetchColumn() > 0;
+  }
 }

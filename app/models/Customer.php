@@ -127,4 +127,57 @@ class Customer {
       throw $error;
     }
   }
+
+    /* ---------- Corbeille ---------- */
+
+  public function findTrashed(): array {
+    $stmt = $this->db->query(
+      'SELECT id, name AS label, deleted_at FROM customer
+       WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC'
+    );
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+
+  public function findLabelById(int $id): string {
+    $stmt = $this->db->prepare('SELECT name FROM customer WHERE id = ?');
+    $stmt->execute([$id]);
+    return (string) ($stmt->fetchColumn() ?: ('#' . $id));
+  }
+
+  public function restore(int $id): bool {
+    $this->db->beginTransaction();
+    try {
+      $stmt = $this->db->prepare(
+        'UPDATE customer SET deleted_at = NULL WHERE id = ? AND deleted_at IS NOT NULL'
+      );
+      $stmt->execute([$id]);
+      if ($stmt->rowCount() !== 1) {
+        $this->db->rollBack();
+        return false;
+      }
+
+      // Restaure les commandes masquées uniquement par la suppression de ce client.
+      $children = $this->db->prepare(
+        "UPDATE orders SET deleted_at = NULL
+         WHERE deleted_at IS NOT NULL AND id_customer = ?
+           AND NOT EXISTS (SELECT 1 FROM customer c WHERE c.id = orders.id_customer AND c.deleted_at IS NOT NULL)
+           AND NOT EXISTS (SELECT 1 FROM user u WHERE u.id = orders.id_user AND u.deleted_at IS NOT NULL)"
+      );
+      $children->execute([$id]);
+
+      $this->db->commit();
+      return true;
+    } catch (\Throwable $error) {
+      if ($this->db->inTransaction()) $this->db->rollBack();
+      throw $error;
+    }
+  }
+
+  public function isTrashed(int $id): bool {
+    $stmt = $this->db->prepare(
+      'SELECT COUNT(*) FROM customer WHERE id = ? AND deleted_at IS NOT NULL'
+    );
+    $stmt->execute([$id]);
+    return (int) $stmt->fetchColumn() > 0;
+  }
 }

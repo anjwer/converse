@@ -77,4 +77,56 @@ class Model {
       throw $error;
     }
   }
+
+    /* ---------- Corbeille ---------- */
+
+  public function findTrashed(): array {
+    $stmt = $this->db->query(
+      'SELECT id, label, deleted_at FROM model
+       WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC'
+    );
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+
+  public function findLabelById(int $id): string {
+    $stmt = $this->db->prepare('SELECT label FROM model WHERE id = ?');
+    $stmt->execute([$id]);
+    return (string) ($stmt->fetchColumn() ?: ('#' . $id));
+  }
+
+  public function restore(int $id): bool {
+    $this->db->beginTransaction();
+    try {
+      $stmt = $this->db->prepare(
+        'UPDATE model SET deleted_at = NULL WHERE id = ? AND deleted_at IS NOT NULL'
+      );
+      $stmt->execute([$id]);
+      if ($stmt->rowCount() !== 1) {
+        $this->db->rollBack();
+        return false;
+      }
+
+      $children = $this->db->prepare(
+        "UPDATE product SET deleted_at = NULL
+         WHERE id_model = ? AND deleted_at IS NOT NULL
+           AND NOT EXISTS (SELECT 1 FROM model m WHERE m.id = product.id_model AND m.deleted_at IS NOT NULL)
+           AND NOT EXISTS (SELECT 1 FROM category c JOIN model m ON m.id_category = c.id WHERE m.id = product.id_model AND c.deleted_at IS NOT NULL)"
+      );
+      $children->execute([$id]);
+
+      $this->db->commit();
+      return true;
+    } catch (\Throwable $error) {
+      if ($this->db->inTransaction()) $this->db->rollBack();
+      throw $error;
+    }
+  }
+
+  public function isTrashed(int $id): bool {
+    $stmt = $this->db->prepare(
+      'SELECT COUNT(*) FROM model WHERE id = ? AND deleted_at IS NOT NULL'
+    );
+    $stmt->execute([$id]);
+    return (int) $stmt->fetchColumn() > 0;
+  }
 }
