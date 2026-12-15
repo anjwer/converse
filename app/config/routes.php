@@ -10,6 +10,7 @@ use app\controllers\OrdersController;
 use app\controllers\ProductController;
 use app\controllers\ProfileController;
 use app\controllers\StockController;
+use app\controllers\TrashController;
 use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
@@ -187,6 +188,16 @@ $router->group('', function(Router $router) use ($app) {
 		});
 		$router->post('/@id:[0-9]+/delete', function($id) use ($app) {
 			(new ProfileController($app))->delete((int) $id);
+		});
+	}, [ new RoleMiddleware($app, ['administrateur']) ]);
+
+	/* ---------- Corbeille (administrateur uniquement) ---------- */
+	$router->group('/trash', function(Router $router) use ($app) {
+		$router->get('', function() use ($app) {
+			(new TrashController($app))->index();
+		});
+		$router->post('/@entity:[a-z]+/@id:[0-9]+/delete', function($entity, $id) use ($app) {
+			(new TrashController($app))->delete($entity, (int) $id);
 		});
 	}, [ new RoleMiddleware($app, ['administrateur']) ]);
 

@@ -413,8 +413,15 @@ class OrdersController {
 			return;
 		}
 
-		Audit::log('order.delete', 'order', $id);
-		Auth::flash('success', 'Order removed from the active order list.');
+		$isPermanent = Auth::role() === Auth::ROLE_ADMIN;
+		Audit::log(
+			$isPermanent ? 'order.permanent_delete' : 'order.soft_delete',
+			'order',
+			$id
+		);
+		Auth::flash('success', $isPermanent
+			? 'Order permanently deleted.'
+			: 'Order moved to trash.');
 		$this->app->redirect('/orders');
 	}
 

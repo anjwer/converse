@@ -8,6 +8,7 @@ use app\models\Role;
 use app\models\User;
 use flight\Engine;
 use PDO;
+use PDOException;
 
 class ProfileController {
 
@@ -250,9 +251,21 @@ class ProfileController {
 			return;
 		}
 
-		$user->delete();
-		Audit::log('profile.delete', 'user', $id);
-		Auth::flash('success', 'Profile moved to trash.');
+		try {
+			if (!$user->delete()) {
+				Auth::flash('error', 'This profile is no longer available.');
+				$this->app->redirect('/profiles');
+				return;
+			}
+		} catch (PDOException $error) {
+			error_log('[profile] permanent deletion failed: ' . $error->getMessage());
+			Auth::flash('error', 'This profile cannot be permanently deleted while related records still reference it.');
+			$this->app->redirect('/profiles');
+			return;
+		}
+
+		Audit::log('profile.permanent_delete', 'user', $id, 'Permanently deleted.');
+		Auth::flash('success', 'Profile permanently deleted.');
 		$this->app->redirect('/profiles');
 	}
 

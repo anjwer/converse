@@ -40,7 +40,7 @@
 | 2 | Commandes et lignes de commande | Terminé | 11/12/26 |
 | 3 | Tri, recherche et filtres | Terminé | 10/12/26 |
 | 4 | Formulaires complets | En cours | … |
-| 5 | Suppression logique et suppression définitive | En cours | … |
+| 5 | Suppression logique et suppression définitive | Terminé | 15/12/26 |
 | 6 | Tableau de bord | Terminé | 10/12/26 |
 | 7 | Profil et paramètres | Terminé | 11/12/26 |
 | 8 | Navigation et retours à l'utilisateur | En cours | … |
@@ -140,12 +140,14 @@ Le tri est choisi dans une table de correspondance (jamais recopié dans le SQL)
 - [x] Champ `deleted_at` présent sur les entités concernées
 - [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
 - [x] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [x] Suppression définitive réservée à l'administrateur
+- [x] Suppressions logiques en cascade et blocages par clé étrangère documentés
 
 **Règle choisie pour les données liées et justification :**
 
-La suppression normale remplit `deleted_at` et conserve les lignes liées : les commandes et lignes de commande ne sont pas supprimées en cascade lors de l'archivage d'un client ou d'un produit. Les suppressions physiques directes des entités métier ne sont pas exposées par les actions normales ; les clés étrangères bloquent l'effacement physique d'un client, produit ou utilisateur encore référencé. Les lignes de commande restent en cascade uniquement lors de la suppression physique de leur commande (`ON DELETE CASCADE`).
+La suppression logique cascade vers les descendants qui ont aussi une colonne `deleted_at` : catégorie vers modèles et produits, modèle vers produits, client vers commandes, et utilisateur vers commandes. Les lignes de commande restent conservées avec leur commande archivée et ne sont pas affichées sans celle-ci.
+
+Seul l'administrateur peut effacer physiquement un élément. Il peut supprimer un profil depuis l'administration et purger les éléments mis en corbeille depuis la page dédiée. Les contraintes de clé étrangère sans cascade bloquent l'opération tant que des enregistrements dépendants existent (par exemple client/commandes ou produit/lignes de commande). La suppression physique d'une commande supprime ses lignes grâce à `ON DELETE CASCADE`.
 
 
 ---

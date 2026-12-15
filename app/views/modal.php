@@ -47,7 +47,7 @@
 <?php if ($page === 'order/index'): ?>
 <script nonce="<?= htmlspecialchars((string) $cspNonce, ENT_QUOTES, 'UTF-8') ?>" src="/assets/js/order/list.js" defer></script>
 <?php endif; ?>
-<?php if (in_array($page, ['order/index', 'order/detail'], true)): ?>
+<?php if (in_array($page, ['order/index', 'order/detail', 'trash/index', 'product/detail'], true) || str_starts_with($page, 'profile/')): ?>
 <script nonce="<?= htmlspecialchars((string) $cspNonce, ENT_QUOTES, 'UTF-8') ?>" src="/assets/js/forms.js" defer></script>
 <?php endif; ?>
 <?php if ($page === 'dashboard/index'): ?>

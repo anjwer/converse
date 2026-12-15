@@ -85,9 +85,19 @@ class CustomerController {
 		$this->checkCsrf('/clients');
 		$customer = $this->findOr404($id);
 
-		$customer->delete();
-		Audit::log('customer.delete', 'customer', $id, $customer->name);
-		Auth::flash('success', 'Customer moved to trash.');
+		if (!$customer->delete()) {
+			Auth::flash('error', 'This customer is no longer available.');
+			Auth::redirect('/clients');
+		}
+
+		$isPermanent = Auth::role() === Auth::ROLE_ADMIN;
+		Audit::log(
+			$isPermanent ? 'customer.permanent_delete' : 'customer.soft_delete',
+			'customer',
+			$id,
+			$customer->name
+		);
+		Auth::flash('success', $isPermanent ? 'Customer permanently deleted.' : 'Customer moved to trash.');
 		Auth::redirect('/clients');
 	}
 

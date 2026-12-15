@@ -119,7 +119,7 @@ $lastResult = min($orders['page'] * $orders['perPage'], $orders['total']);
                   <?php if ($order['status'] !== 'draft'): ?>
                     ·
                     <form class="inline-form" method="post" action="/orders/<?= (int) $order['id'] ?>/delete"
-                      data-confirm="Remove this order from the active list? Its data will be retained.">
+                      data-confirm="Move this order to the trash? Its data will be retained.">
                       <input type="hidden" name="csrf" value="<?= $e(\app\helpers\Auth::csrfToken()) ?>">
                       <button type="submit" class="link-btn link-btn--danger">Remove</button>
                     </form>

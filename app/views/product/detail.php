@@ -41,7 +41,9 @@ $hasImage = is_string($image) && str_starts_with($image, '/') && !str_starts_wit
       <?php if (Auth::hasRole([Auth::ROLE_EMPLOYEE])): ?>
         <div class="page-head__actions" style="margin-top: 1.5rem;">
           <a href="/products/<?= (int) $product['id'] ?>/edit" class="btn btn--outline">Edit</a>
-          <form method="post" action="/products/<?= (int) $product['id'] ?>/delete" class="inline-form">
+          <form method="post" action="/products/<?= (int) $product['id'] ?>/delete" class="inline-form"
+                data-confirm="Move this product to the trash?">
+            <input type="hidden" name="csrf" value="<?= H::e(Auth::csrfToken()) ?>">
             <button type="submit" class="btn btn--outline">Delete</button>
           </form>
         </div>

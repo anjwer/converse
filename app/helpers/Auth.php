@@ -56,7 +56,7 @@ class Auth {
       'SELECT u.id, u.name, u.email, u.active, r.label AS role
        FROM user u
        JOIN role r ON r.id = u.id_role
-       WHERE u.id = ?'
+       WHERE u.id = ? AND u.deleted_at IS NULL'
     );
     $stmt->execute([(int) ($sessionUser['id'] ?? 0)]);
     $current = $stmt->fetch();

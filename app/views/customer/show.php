@@ -12,7 +12,7 @@ $canWrite = Auth::hasRole([Auth::ROLE_EMPLOYEE]);
       <div class="page-head__actions">
         <a href="/clients/<?= (int) $customer->id ?>/modifier" class="btn btn--outline">Update</a>
         <form method="post" action="/clients/<?= (int) $customer->id ?>/supprimer" class="inline-form"
-              data-confirm="Delete customer « <?= H::e($customer->name) ?> » ?">
+              data-confirm="Move customer « <?= H::e($customer->name) ?> » to the trash?">
           <input type="hidden" name="csrf" value="<?= H::e(Auth::csrfToken()) ?>">
           <button type="submit" class="btn btn--outline">Delete</button>
         </form>
