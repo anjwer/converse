@@ -43,6 +43,14 @@ CREATE TABLE category (
     deleted_at TEXT DEFAULT NULL
 );
 
+-- Seuils globaux utilisés par les alertes du tableau de bord.
+CREATE TABLE IF NOT EXISTS alert (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    low_stock_threshold INTEGER NOT NULL DEFAULT 10 CHECK (low_stock_threshold >= 0),
+    overdue_days INTEGER NOT NULL DEFAULT 2 CHECK (overdue_days >= 1)
+);
+INSERT OR IGNORE INTO alert (id, low_stock_threshold, overdue_days) VALUES (1, 10, 2);
+
 CREATE TABLE color (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     label TEXT NOT NULL UNIQUE

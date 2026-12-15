@@ -87,6 +87,12 @@ class Orders {
       $params[] = $status;
     }
 
+    if (!empty($filters['overdue'])) {
+      $days = (int) $this->db->query('SELECT overdue_days FROM alert WHERE id = 1')->fetchColumn();
+      $where[] = "o.status IN ('draft', 'validated') AND datetime(o.date_order) <= datetime('now', '-' || ? || ' days')";
+      $params[] = $days;
+    }
+
     foreach (['date_from' => '>=', 'date_to' => '<='] as $filter => $operator) {
       $date = isset($filters[$filter]) && is_string($filters[$filter])
         ? $filters[$filter]

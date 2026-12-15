@@ -74,6 +74,11 @@ class ProductController {
             $where[] = 'm.label LIKE :search';
             $params[':search'] = '%' . $f['search'] . '%';
         }
+        if (!empty($f['stock_low'])) {
+            $threshold = (int) $db->query('SELECT low_stock_threshold FROM alert WHERE id = 1')->fetchColumn();
+            $where[] = 'p.stock IS NOT NULL AND p.stock < :stock_threshold';
+            $params[':stock_threshold'] = $threshold;
+        }
         if ($f['category'] !== '') {
             $where[] = 'c.id = :category';
             $params[':category'] = $f['category'];
@@ -130,6 +135,7 @@ class ProductController {
             $value = $_GET[$key] ?? $_GET[$legacyKey] ?? '';
             $filters[$key] = is_string($value) ? trim($value) : '';
         }
+        $filters['stock_low'] = isset($_GET['stock_low']) && $_GET['stock_low'] === '1';
         return $filters;
     }
 

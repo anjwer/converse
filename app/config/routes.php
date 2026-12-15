@@ -4,6 +4,7 @@ use app\controllers\ApiExampleController;
 use app\controllers\ErrorController;
 use app\controllers\CustomerController;
 use app\controllers\DashboardController;
+use app\controllers\AlertController;
 use app\controllers\HomeController;
 use app\controllers\ModelController;
 use app\controllers\OrdersController;
@@ -105,6 +106,14 @@ $router->group('', function(Router $router) use ($app) {
 			(new DashboardController($app))->stats();
 		});
 	}, [ new RoleMiddleware($app, ['gestionnaire']) ]);
+
+	$router->group('/alerts/settings', function(Router $router) use ($app) {
+		$router->get('', function() use ($app) { (new AlertController($app))->edit(); });
+		$router->post('', function() use ($app) { (new AlertController($app))->save(); });
+	}, [ new RoleMiddleware($app, ['administrateur']) ]);
+	$router->group('/alerts', function(Router $router) use ($app) {
+		$router->get('', function() use ($app) { (new AlertController($app))->index(); });
+	}, [ new RoleMiddleware($app, ['administrateur', 'gestionnaire', 'employe']) ]);
 
 	/* ---------- Produits : écriture (employé), lecture (public) ---------- */
 	$router->group('/products', function(Router $router) use ($app) {

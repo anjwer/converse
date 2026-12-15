@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\Orders;
+use app\models\Alert;
 use DateTimeImmutable;
 use flight\Engine;
 
@@ -35,6 +36,7 @@ class DashboardController {
 		}
 
 		$stats = (new Orders($this->app->db()))->getDashboardStats($from, $to, $status);
+		$alerts = (new Alert($this->app->db()))->calculate();
 		$this->app->render('modal', [
 			'title' => 'Dashboard — MyKonversa',
 			'page' => 'dashboard/index',
@@ -44,6 +46,7 @@ class DashboardController {
 			'status' => $status,
 			'error' => $error,
 			'stats' => $stats,
+			'alerts' => $alerts,
 		]);
 	}
 

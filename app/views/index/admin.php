@@ -15,6 +15,7 @@
         <a href="/profiles" class="cat-card"><span>Profiles</span></a>
         <a href="/journal" class="cat-card"><span>Actions</span></a>
         <a href="/stock" class="cat-card"><span>Stock</span></a>
+        <a href="/alerts/settings" class="cat-card"><span>Alert settings</span></a>
       </div>
     </div>
   </section>
