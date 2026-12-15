@@ -1,12 +1,13 @@
 <?php
+
 use app\helpers\Auth;
 use app\helpers\Html as H;
+use app\models\Category;
 
 $authUser = Auth::user();
 
-$headerCategories = Flight::db()
-  ->query('SELECT id, label FROM category WHERE deleted_at IS NULL ORDER BY label')
-  ->fetchAll(PDO::FETCH_ASSOC);
+$headerCategories = (new Category(Flight::db()))->findAll();
+
 ?>
 <header class="header">
   <div class="container header__inner">
@@ -17,7 +18,7 @@ $headerCategories = Flight::db()
         <a href="/products"><?= H::e(t('nav.products')) ?></a>
       <?php else: ?>
         <?php foreach ($headerCategories as $category): ?>
-          <a href="/products?category=<?= (int) $category['id'] ?>"><?= H::e($category['label']) ?></a>
+          <a href="/products?category=<?= (int) $category->id ?>"><?= H::e($category->label) ?></a>
         <?php endforeach; ?>
       <?php endif; ?>
 
