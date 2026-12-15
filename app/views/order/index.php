@@ -130,7 +130,7 @@ $lastResult = min($orders['page'] * $orders['perPage'], $orders['total']);
                   <?php if ($order['status'] === 'cancelled'): ?>
                     ·
                     <form class="inline-form" method="post" action="/orders/<?= (int) $order['id'] ?>/delete"
-                      data-confirm="<?= $e(t('order.confirm_remove_cancelled_short')) ?>">
+                      data-confirm="Move this order to the trash? Its data will be retained.">
                       <input type="hidden" name="csrf" value="<?= $e(\app\helpers\Auth::csrfToken()) ?>">
                       <button type="submit" class="link-btn link-btn--danger"><?= $e(t('order.remove_order')) ?></button>
                     </form>

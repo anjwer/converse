@@ -53,6 +53,11 @@ $orderDate = new DateTimeImmutable($order['date_order']);
             <button type="submit" class="btn btn--outline link-btn--danger"><?= $e(t('order.remove_order')) ?></button>
           </form>
         <?php endif; ?>
+        <form class="inline-form" method="post" action="/orders/<?= (int) $order['id'] ?>/delete"
+          data-confirm="Move this order to the trash? Its data will be retained.">
+          <input type="hidden" name="csrf" value="<?= $e(Auth::csrfToken()) ?>">
+          <button type="submit" class="btn btn--outline link-btn--danger">Remove order</button>
+        </form>
       </div>
     <?php endif; ?>
   </div>

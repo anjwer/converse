@@ -12,9 +12,9 @@ use app\helpers\Html as H;
     <div class="page-head__actions">
       <a href="/profiles/<?= (int) $profile['id'] ?>/edit" class="btn btn--outline">Edit</a>
       <form method="post" action="/profiles/<?= (int) $profile['id'] ?>/delete" class="inline-form"
-            data-confirm="Delete profile « <?= H::e($profile['name']) ?> » ?">
+            data-confirm="Permanently delete profile « <?= H::e($profile['name']) ?> »? This cannot be undone.">
         <input type="hidden" name="csrf" value="<?= H::e(Auth::csrfToken()) ?>">
-        <button type="submit" class="btn btn--outline">Delete</button>
+        <button type="submit" class="btn btn--outline">Delete permanently</button>
       </form>
     </div>
   </div>

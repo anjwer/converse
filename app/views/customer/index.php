@@ -44,7 +44,7 @@ $canWrite = Auth::hasRole([Auth::ROLE_EMPLOYEE]);
             <?php if ($canWrite): ?>
               <a href="/clients/<?= (int) $c->id ?>/modifier"><?= H::e(t('common.update')) ?></a>
               <form method="post" action="/clients/<?= (int) $c->id ?>/supprimer" class="inline-form"
-                    data-confirm="<?= H::e(t('customer.delete_confirm', ['name' => $c->name])) ?>">
+                    data-confirm="Move customer « <?= H::e($c->name) ?> » to the trash?">
                 <input type="hidden" name="csrf" value="<?= H::e(Auth::csrfToken()) ?>">
                 <button type="submit" class="link-btn link-btn--danger"><?= H::e(t('common.delete')) ?></button>
               </form>

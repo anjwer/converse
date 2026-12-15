@@ -1,6 +1,7 @@
 <?php
 namespace app\models;
 
+use app\helpers\Auth;
 use PDO;
 
 class Customer {
@@ -93,7 +94,37 @@ class Customer {
   }
 
   public function delete(): bool {
-    $stmt = $this->db->prepare("UPDATE customer SET deleted_at = datetime('now') WHERE id = ? AND deleted_at IS NULL");
-    return $stmt->execute([$this->id]);
+    if (Auth::role() === Auth::ROLE_ADMIN) {
+      $stmt = $this->db->prepare('DELETE FROM customer WHERE id = ?');
+      $stmt->execute([$this->id]);
+      return $stmt->rowCount() === 1;
+    }
+
+    $this->db->beginTransaction();
+    try {
+      $orders = $this->db->prepare(
+        "UPDATE orders SET deleted_at = datetime('now')
+         WHERE id_customer = ? AND deleted_at IS NULL"
+      );
+      $orders->execute([$this->id]);
+
+      $customer = $this->db->prepare(
+        "UPDATE customer SET deleted_at = datetime('now')
+         WHERE id = ? AND deleted_at IS NULL"
+      );
+      $customer->execute([$this->id]);
+      if ($customer->rowCount() !== 1) {
+        $this->db->rollBack();
+        return false;
+      }
+
+      $this->db->commit();
+      return true;
+    } catch (\Throwable $error) {
+      if ($this->db->inTransaction()) {
+        $this->db->rollBack();
+      }
+      throw $error;
+    }
   }
 }

@@ -202,6 +202,12 @@ class ProductController {
 	}
 
 	public function delete($id): void {
+		if (!Auth::verifyCsrf()) {
+			Auth::flash('error', 'Your session expired. Please try again.');
+			$this->app->redirect('/products');
+			return;
+		}
+
 		$productId = (int) $id;
 		$productModel = new Product($this->app->db());
 
@@ -211,9 +217,19 @@ class ProductController {
 		}
 
 		$productModel->id = $productId;
-		$productModel->delete();
-		Audit::log('product.delete', 'product', $productId);
-		Auth::flash('success', 'Product moved to trash.');
+		if (!$productModel->delete()) {
+			Auth::flash('error', 'This product is no longer available.');
+			$this->app->redirect('/products');
+			return;
+		}
+
+		$isPermanent = Auth::role() === Auth::ROLE_ADMIN;
+		Audit::log(
+			$isPermanent ? 'product.permanent_delete' : 'product.soft_delete',
+			'product',
+			$productId
+		);
+		Auth::flash('success', $isPermanent ? 'Product permanently deleted.' : 'Product moved to trash.');
 		$this->app->redirect('/products');
 	}
 

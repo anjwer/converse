@@ -1,6 +1,7 @@
 <?php
 namespace app\models;
 
+use app\helpers\Auth;
 use PDO;
 
 // Status values defined by database/schema.sql.
@@ -406,6 +407,12 @@ class Orders {
   }
 
   public function delete(): bool {
+    if (Auth::role() === Auth::ROLE_ADMIN) {
+      $stmt = $this->db->prepare('DELETE FROM orders WHERE id = ?');
+      $stmt->execute([$this->id]);
+      return $stmt->rowCount() === 1;
+    }
+
     $stmt = $this->db->prepare(
       "UPDATE orders
        SET deleted_at = datetime('now')
