@@ -201,6 +201,9 @@ $router->group('', function(Router $router) use ($app) {
 		$router->post('/@entity:[a-z]+/@id:[0-9]+/delete', function($entity, $id) use ($app) {
 			(new TrashController($app))->delete($entity, (int) $id);
 		});
+		$router->post('/@entity:[a-z]+/@id:[0-9]+/restore', function($entity, $id) use ($app) {
+			(new TrashController($app))->restore($entity, (int) $id);
+		});
 	}, [ new RoleMiddleware($app, ['administrateur']) ]);
 
 	$router->get('/page_error', function() use ($app) {
