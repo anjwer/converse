@@ -8,7 +8,7 @@ class Product
 {
     // Jointure commune à toutes les lectures de variantes actives
     private const BASE_SELECT = 'SELECT p.id, p.size, p.price, p.stock, p.image_url, p.description,
-            m.label AS model_name, m.top_type, c.label AS category, co.label AS color
+        m.id AS id_model, m.label AS model_name, m.top_type, c.label AS category, co.label AS color
         FROM product p
         JOIN model m ON m.id = p.id_model
         JOIN category c ON c.id = m.id_category

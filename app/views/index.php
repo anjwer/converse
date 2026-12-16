@@ -43,18 +43,18 @@ $e = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
           <div class="product-card__media">
             <?php if ($p['top_type'] === 'low'): ?><span class="tag">Low-top</span><?php endif; ?>
             <?php if ($hasImage): ?>
-              <img src="<?= $e($image) ?>" alt="<?= $e($p['modele']) ?>"
+              <img src="<?= $e($image) ?>" alt="<?= $e($p['model_name']) ?>"
                 style="width:100%;height:100%;object-fit:cover">
             <?php else: ?>
               <svg class="shoe-ph" viewBox="0 0 240 150" aria-hidden="true"><use href="#shoe"/></svg>
             <?php endif; ?>
           </div>
-          <h3 class="product-card__name"><?= $e($p['modele']) ?></h3>
+          <h3 class="product-card__name"><?= $e($p['model_name']) ?></h3>
           <p class="product-card__meta">
-            <?= $e($p['categorie']) ?> · <?= $e($typeLabels[$p['top_type']] ?? $p['top_type']) ?>
-            <?php if ($p['couleurs']): ?> · <?= $e(str_replace(',', ', ', $p['couleurs'])) ?><?php endif; ?>
+            <?= $e($p['category']) ?> · <?= $e($typeLabels[$p['top_type']] ?? $p['top_type']) ?>
+            · <?= $e($p['color']) ?>
           </p>
-          <p class="price">From €<?= number_format((float) $p['prix_min'], 2, '.', ',') ?></p>
+          <p class="price">From €<?= number_format((float) $p['price'], 2, '.', ',') ?></p>
         </a>
       <?php endforeach; ?>
     </div>
