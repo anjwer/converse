@@ -140,13 +140,13 @@ petit pois 2
 
 **Responsable : N**
 
-- [ ] Modifier `CommandeModel::lister()` avec des paramètres facultatifs.
-- [ ] Ajouter le filtre par statut.
-- [ ] Ajouter la pagination avec LIMIT et OFFSET.
-- [ ] Ajouter `CommandeModel::compter()`.
-- [ ] Vérifier que les anciens appels sans paramètres fonctionnent.
-- [ ] Utiliser des requêtes préparées pour les filtres.
-- [ ] Vérifier que la v1 fonctionne toujours.
+- [x] Modifier `CommandeModel::lister()` avec des paramètres facultatifs.
+- [x] Ajouter le filtre par statut.
+- [x] Ajouter la pagination avec LIMIT et OFFSET.
+- [x] Ajouter `CommandeModel::compter()`.
+- [x] Vérifier que les anciens appels sans paramètres fonctionnent.
+- [x] Utiliser des requêtes préparées pour les filtres.
+- [x] Vérifier que la v1 fonctionne toujours.
 - [ ] Exécuter `tests/v1.sh`.
 - [ ] Comparer les réponses avec les fichiers de référence.
 
