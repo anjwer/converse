@@ -163,7 +163,58 @@ Content-type: text/html; charset=UTF-8
 ### Partie 5 — Validation (400)
 
 ```
-(commande + réponse)
+$ curl -i -X POST http://localhost:8000/api/v1/orders curl -i -X POST http://localhost:8000/api/v1/orders \
+  -H "Content-Type: application/json" \
+  -d '{"id_customer":99999,"id_user":3,"items":[{"product_id":1,"quantity":1}]}'
+HTTP/1.1 400 Bad Request
+Host: localhost:8000
+Date: Thu, 17 Dec 2026 19:57:20 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=6d9d447a22; expires=Sat, 18 Dec 2027 01:57:20 GMT; Max-Age=31557600; path=/; HttpOnly
+Set-Cookie: PHPSESSID=8qo0nl1gp3hg08i3pj65tburbj; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-Type: application/json
+
+{"erreur":"id_customer: client introuvable"}
+
+--
+$ curl -i -X POST http://localhost:800curl -i -X POST http://localhost:8000/api/v1/orders \
+  -H "Content-Type: application/json" \
+  -d '{"id_customer":2,"id_user":3,"items":[]}'
+HTTP/1.1 400 Bad Request
+Host: localhost:8000
+Date: Thu, 17 Dec 2026 19:57:42 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=1edca42526; expires=Sat, 18 Dec 2027 01:57:42 GMT; Max-Age=31557600; path=/; HttpOnly
+Set-Cookie: PHPSESSID=cn4p1fk7oc6vsiej9dbdbonm5j; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-Type: application/json
+
+{"erreur":"items: obligatoire, au moins un produit"}
+
+--
+$ curl -i -X POST http://localcurl -i -X POST http://localhost:8000/api/v1/orders \
+  -H "Content-Type: application/json" \
+  -d '{"id_customer":2,"id_user":3,"items":[{"product_id":99999,"quantity":1}]}'
+HTTP/1.1 400 Bad Request
+Host: localhost:8000
+Date: Thu, 17 Dec 2026 19:57:56 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=2c9745e18d; expires=Sat, 18 Dec 2027 01:57:56 GMT; Max-Age=31557600; path=/; HttpOnly
+Set-Cookie: PHPSESSID=uom1afgen70t89dpspjk8skb2c; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-Type: application/json
+
+{"erreur":"items: product_id invalide ou inconnu \u00e0 l'index 0"}
 ```
 
 ### Partie 7 — Liste v2 avec pagination et filtre
