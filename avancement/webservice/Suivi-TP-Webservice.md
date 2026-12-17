@@ -15,8 +15,8 @@
 |--------|----------|--------|-------------------|---------------------|
 | 0 | Préparation | À faire | | |
 | 1 | Isoler le modèle | À faire | | |
-| 2 | Première route API v1 | À faire | | |
-| 3 | Codes HTTP et erreurs JSON | À faire | | |
+| 2 | Première route API v1 | Fait | 15 | feat(api): GET /api/v1/orders |
+| 3 | Codes HTTP et erreurs JSON | Fait | 15 | feat(api): réponses d'erreur JSON |
 | 4 | POST, PUT, DELETE | À faire | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
@@ -34,13 +34,73 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 ### Partie 2 — `GET /api/v1/commandes`
 
 ```
-(commande + réponse)
+-- comandes vides
+$ curl -i http://localhost:8000/api/v1/orders
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Thu, 17 Dec 2026 18:33:46 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=d112bcbce6; expires=Sat, 18 Dec 2027 00:33:45 GMT; Max-Age=31557600; path=/; HttpOnly
+Set-Cookie: PHPSESSID=3moesln1a4muulqpdom2vbh7no; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-Type: application/json
+
+[]
+
+-- avec 1 commande 
+$ curl -i http://localhost:8000/api/v1/orders
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Thu, 17 Dec 2026 18:35:15 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=73886bbb5d; expires=Sat, 18 Dec 2027 00:35:15 GMT; Max-Age=31557600; path=/; HttpOnly
+Set-Cookie: PHPSESSID=8de1950aqs1f6t9j2jqc0ovjng; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-Type: application/json
+
+[{"id":1,"id_customer":2,"id_user":3,"date_order":"2026-12-17 18:34:59","status":"draft","deleted_at":null}]
 ```
 
 ### Partie 3 — 404 JSON
 
 ```
-(commande + réponse)
+-- id inexistant
+$ curl -i http://localhost:8000/api/v1/orders/99999
+HTTP/1.1 404 Not Found
+Host: localhost:8000
+Date: Thu, 17 Dec 2026 18:36:27 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=1f209bcb3c; expires=Sat, 18 Dec 2027 00:36:27 GMT; Max-Age=31557600; path=/; HttpOnly
+Set-Cookie: PHPSESSID=k1tvlho8iokp63qseoh5njulch; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-Type: application/json
+
+{"erreur":"Order not found"}
+
+-- route inexistant
+curl -i http://localhost:8000/api/v1/inconnu
+HTTP/1.1 404 Not Found
+Host: localhost:8000
+Date: Thu, 17 Dec 2026 18:37:07 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=6d6561a340; expires=Sat, 18 Dec 2027 00:37:07 GMT; Max-Age=31557600; path=/; HttpOnly
+Set-Cookie: PHPSESSID=c7dfidge4g73j2i7q017l7hk60; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-Type: application/json
+
+{"erreur":"Route not found"}
 ```
 
 ### Partie 4 — POST / PUT / DELETE

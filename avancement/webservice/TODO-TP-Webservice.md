@@ -16,12 +16,12 @@ petit pois 2
 
 **Responsables : N + A**
 
-- [ ] Vérifier que l'application actuelle fonctionne.
-- [ ] Vérifier les pages HTML existantes.
-- [ ] Créer la branche `etape-1-webservice`.
-- [ ] Créer le tag `v0`.
-- [ ] Vérifier le fonctionnement de SQLite.
-- [ ] Vérifier que FlightPHP démarre correctement.
+- [x] Vérifier que l'application actuelle fonctionne.
+- [x] Vérifier les pages HTML existantes.
+- [x] Créer la branche `etape-1-webservice`.
+- [x] Créer le tag `v0`.
+- [x] Vérifier le fonctionnement de SQLite.
+- [x] Vérifier que FlightPHP démarre correctement.
 
 ## Phase 1 — Extraction du modèle
 
@@ -44,15 +44,15 @@ petit pois 2
 
 **Responsable : N**
 
-- [ ] Créer `api/routes.php`.
-- [ ] Charger les routes API depuis `index.php`.
-- [ ] Créer `api/v1/CommandeControllerV1.php`.
-- [ ] Ajouter `GET /api/v1/commandes`.
-- [ ] Ajouter `GET /api/v1/commandes/@id`.
-- [ ] Implémenter la méthode `lister()`.
-- [ ] Implémenter la méthode `lire()`.
-- [ ] Vérifier le format JSON.
-- [ ] Vérifier le code HTTP 200.
+- [x] Créer `api/routes.php`.
+- [x] Charger les routes API depuis `index.php` (via `routes.php`).
+- [x] Créer `api/v1/CommandeControllerV1.php` (→ `OrdersControllerV1.php`).
+- [x] Ajouter `GET /api/v1/orders`.
+- [x] Ajouter `GET /api/v1/orders/@id`.
+- [x] Implémenter la méthode `index()` (→ `lister()`).
+- [x] Implémenter la méthode `show()` (→ `lire()`).
+- [x] Vérifier le format JSON.
+- [x] Vérifier le code HTTP 200.
 
 **Commit :** `feat(api): GET /api/v1/commandes`
 
