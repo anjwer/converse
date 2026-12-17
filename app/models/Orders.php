@@ -524,4 +524,69 @@ class Orders {
     $stmt->execute([$id]);
     return (int) $stmt->fetchColumn() > 0;
   }
+
+  public function valider(array $data, ?int $exceptId = null): array {
+    $values = [];
+    $errors = [];
+
+    // id_customer
+    $idCustomer = filter_var($data['id_customer'] ?? null, FILTER_VALIDATE_INT);
+    if ($idCustomer === false || $idCustomer < 1) {
+      $errors['id_customer'] = 'obligatoire, entier positif attendu';
+    } else {
+      $customer = (new Customer($this->db))->findById((int) $idCustomer);
+      if (!$customer) {
+        $errors['id_customer'] = 'client introuvable';
+      } else {
+        $values['id_customer'] = (int) $idCustomer;
+      }
+    }
+
+    // id_user (obligatoire pour create seulement)
+    if ($exceptId === null) {
+      $idUser = filter_var($data['id_user'] ?? null, FILTER_VALIDATE_INT);
+      if ($idUser === false || $idUser < 1) {
+        $errors['id_user'] = 'obligatoire, entier positif attendu';
+      } else {
+        $values['id_user'] = (int) $idUser;
+      }
+    }
+
+    // items
+    $items = $data['items'] ?? [];
+    if (!is_array($items) || $items === []) {
+      $errors['items'] = 'obligatoire, au moins un produit';
+    } else {
+      $quantities = [];
+      $products = (new Product($this->db))->findOrderVariants();
+      $productIds = [];
+      foreach ($products as $p) {
+        $productIds[(int) $p['id']] = true;
+      }
+
+      foreach ($items as $i => $item) {
+        if (!is_array($item)) {
+          $errors['items'] = 'chaque ligne doit être un objet avec product_id et quantity';
+          break;
+        }
+        $pid = filter_var($item['product_id'] ?? null, FILTER_VALIDATE_INT);
+        $qty = filter_var($item['quantity'] ?? null, FILTER_VALIDATE_INT);
+        if ($pid === false || !isset($productIds[(int) $pid])) {
+          $errors['items'] = 'product_id invalide ou inconnu à l\'index ' . $i;
+          break;
+        }
+        if ($qty === false || $qty < 1) {
+          $errors['items'] = 'quantity doit être un entier positif à l\'index ' . $i;
+          break;
+        }
+        $quantities[(int) $pid] = ($quantities[(int) $pid] ?? 0) + (int) $qty;
+      }
+
+      if (!isset($errors['items'])) {
+        $values['items'] = $quantities;
+      }
+    }
+
+    return [$values, $errors];
+  }
 }

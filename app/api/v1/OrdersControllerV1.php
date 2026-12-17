@@ -132,68 +132,7 @@ class OrdersControllerV1 {
 
   private function validate(array $data, ?int $exceptId): array {
     $db = Flight::db();
-    $values = [];
-    $errors = [];
-
-    // id_customer (obligatoire)
-    $idCustomer = filter_var($data['id_customer'] ?? null, FILTER_VALIDATE_INT);
-    if ($idCustomer === false || $idCustomer < 1) {
-      $errors['id_customer'] = 'id_customer is required and must be a positive integer';
-    } else {
-      $customer = (new Customer($db))->findById((int) $idCustomer);
-      if (!$customer) {
-        $errors['id_customer'] = 'Customer not found';
-      } else {
-        $values['id_customer'] = (int) $idCustomer;
-      }
-    }
-
-    // id_user (obligatoire pour create seulement, ignoré pour update)
-    if ($exceptId === null) {
-      $idUser = filter_var($data['id_user'] ?? null, FILTER_VALIDATE_INT);
-      if ($idUser === false || $idUser < 1) {
-        $errors['id_user'] = 'id_user is required and must be a positive integer';
-      } else {
-        $values['id_user'] = (int) $idUser;
-      }
-    }
-
-    // items
-    $items = $data['items'] ?? [];
-    if (!is_array($items) || $items === []) {
-      $errors['items'] = 'items is required and must be a non-empty array';
-    } else {
-      $quantities = [];
-      $products = (new Product($db))->findOrderVariants();
-      $productIds = [];
-      foreach ($products as $p) {
-        $productIds[(int) $p['id']] = true;
-      }
-
-      foreach ($items as $i => $item) {
-        if (!is_array($item)) {
-          $errors['items'] = 'Each item must be an object with product_id and quantity';
-          break;
-        }
-        $pid = filter_var($item['product_id'] ?? null, FILTER_VALIDATE_INT);
-        $qty = filter_var($item['quantity'] ?? null, FILTER_VALIDATE_INT);
-        if ($pid === false || !isset($productIds[(int) $pid])) {
-          $errors['items'] = 'Invalid or unknown product_id at index ' . $i;
-          break;
-        }
-        if ($qty === false || $qty < 1) {
-          $errors['items'] = 'quantity must be a positive integer at index ' . $i;
-          break;
-        }
-        $quantities[(int) $pid] = ($quantities[(int) $pid] ?? 0) + (int) $qty;
-      }
-
-      if (!isset($errors['items'])) {
-        $values['items'] = $quantities;
-      }
-    }
-
-    return [$values, $errors];
+    return (new Orders($db))->valider($data, $exceptId);
   }
 
   private function firstError(array $errors): string {
