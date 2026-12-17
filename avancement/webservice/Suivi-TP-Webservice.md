@@ -17,7 +17,7 @@
 | 1 | Isoler le modèle | À faire | | |
 | 2 | Première route API v1 | Fait | 15 | 4e7bdf6 |
 | 3 | Codes HTTP et erreurs JSON | Fait | 15 | 4e7bdf6 |
-| 4 | POST, PUT, DELETE | À faire | | |
+| 4 | POST, PUT, DELETE | Fait | 60 | 8a82983 |
 | 5 | Validation et format d'erreur v1 | À faire | | |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
 | 7 | Version 2 | À faire | | |
