@@ -60,14 +60,14 @@ petit pois 2
 
 **Responsable : N**
 
-- [ ] Gérer les commandes inexistantes avec le code 404.
-- [ ] Créer `api/Reponse.php`.
-- [ ] Implémenter `Reponse::ok()`.
-- [ ] Implémenter `Reponse::erreur()`.
-- [ ] Adapter le gestionnaire `notFound` pour les routes `/api`.
-- [ ] Vérifier que les erreurs API renvoient du JSON.
-- [ ] Tester une commande inexistante.
-- [ ] Tester une route API inexistante.
+- [x] Gérer les commandes inexistantes avec le code 404.
+- [x] Créer `api/Reponse.php`.
+- [x] Implémenter `Reponse::ok()`.
+- [x] Implémenter `Reponse::erreur()`.
+- [x] Adapter le gestionnaire `notFound` pour les routes `/api`.
+- [x] Vérifier que les erreurs API renvoient du JSON.
+- [x] Tester une commande inexistante.
+- [x] Tester une route API inexistante.
 
 **Commit :** `feat(api): réponses d'erreur JSON`
 
