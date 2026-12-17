@@ -30,6 +30,43 @@ class Orders {
     return $stmt->fetchAll();
   }
 
+  public function compter(?string $statut = null): int {
+    $sql = 'SELECT COUNT(*) FROM orders WHERE deleted_at IS NULL';
+    $params = [];
+    if ($statut !== null && $statut !== '') {
+      $sql .= ' AND status = ?';
+      $params[] = $statut;
+    }
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute($params);
+    return (int) $stmt->fetchColumn();
+  }
+
+  public function lister(?string $statut = null, ?int $limite = null, int $decalage = 0): array {
+    $sql = 'SELECT id, id_customer, id_user, date_order, status, deleted_at
+            FROM orders
+            WHERE deleted_at IS NULL';
+    $params = [];
+
+    if ($statut !== null && $statut !== '') {
+      $sql .= ' AND status = ?';
+      $params[] = $statut;
+    }
+
+    $sql .= ' ORDER BY date_order DESC, id DESC';
+
+    if ($limite !== null) {
+      $sql .= ' LIMIT ? OFFSET ?';
+      $params[] = max(1, $limite);
+      $params[] = max(0, $decalage);
+    }
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute($params);
+    $stmt->setFetchMode(PDO::FETCH_CLASS, Orders::class, [$this->db]);
+    return $stmt->fetchAll();
+  }
+
   public function findById(int $id) {
     $stmt = $this->db->prepare(
       'SELECT id, id_customer, id_user, date_order, status, deleted_at
