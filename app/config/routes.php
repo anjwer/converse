@@ -25,7 +25,13 @@ use flight\net\Router;
  */
 
 // Page 404 pour toute URL inconnue
+// Les URLs sous /api renvoient du JSON (webservice), les autres une page HTML.
 $app->map('notFound', function() use ($app) {
+	$url = $app->request()->url ?? '';
+	if (str_starts_with($url, '/api')) {
+		\app\api\Reponse::erreur('Route not found', 404);
+		return;
+	}
 	(new ErrorController($app))->show(404);
 });
 
@@ -243,10 +249,12 @@ $router->group('', function(Router $router) use ($app) {
 	require __DIR__ . '/routes/auth.php';      // connexion, inscription, déconnexion, mot de passe
 	require __DIR__ . '/routes/customer.php';  // clients
 	require __DIR__ . '/routes/journal.php';   // journal des actions (administrateur)
-
+	
 	// Pour les autres modules, même principe avec RoleMiddleware :
 	//   gestionnaire  : new RoleMiddleware($app, ['gestionnaire'])           ex. /dashboard
 	//   administrateur: new RoleMiddleware($app, ['administrateur'])         ex. /admin/comptes
 	//   employé       : new RoleMiddleware($app, ['employe'])                ex. CRUD chaussures, commandes
-
-}, [ SecurityHeadersMiddleware::class, new LocaleMiddleware($app) ]);
+	
+	}, [ SecurityHeadersMiddleware::class, new LocaleMiddleware($app) ]);
+	
+	require __DIR__ . '/../api/routes.php';
