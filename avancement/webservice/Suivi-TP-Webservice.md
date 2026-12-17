@@ -18,7 +18,7 @@
 | 2 | Première route API v1 | Fait | 15 | 4e7bdf6 |
 | 3 | Codes HTTP et erreurs JSON | Fait | 15 | 4e7bdf6 |
 | 4 | POST, PUT, DELETE | Fait | 60 | 8a82983 |
-| 5 | Validation et format d'erreur v1 | À faire | | |
+| 5 | Validation et format d'erreur v1 | Fait | 15 | 92dbbd3 |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
 | 7 | Version 2 | À faire | | |
 | 8 | Dépréciation de la v1 | À faire | | |
