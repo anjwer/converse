@@ -75,19 +75,19 @@ petit pois 2
 
 **Responsable : N**
 
-- [ ] Ajouter `POST /api/v1/commandes`.
-- [ ] Ajouter `PUT /api/v1/commandes/@id`.
-- [ ] Ajouter `DELETE /api/v1/commandes/@id`.
-- [ ] Lire le corps JSON des requêtes.
-- [ ] Vérifier la validité du JSON reçu.
-- [ ] Implémenter la création avec le code 201.
-- [ ] Ajouter l'en-tête `Location` après création.
-- [ ] Implémenter la modification avec le code 200.
-- [ ] Vérifier l'existence avant modification.
-- [ ] Implémenter la suppression avec le code 204.
-- [ ] Vérifier l'existence avant suppression.
-- [ ] Tester les trois opérations avec curl.
-- [ ] Vérifier que les changements apparaissent dans les pages HTML.
+- [x] Ajouter `POST /api/v1/commandes`.
+- [x] Ajouter `PUT /api/v1/commandes/@id`.
+- [x] Ajouter `DELETE /api/v1/commandes/@id`.
+- [x] Lire le corps JSON des requêtes.
+- [x] Vérifier la validité du JSON reçu.
+- [x] Implémenter la création avec le code 201.
+- [x] Ajouter l'en-tête `Location` après création.
+- [x] Implémenter la modification avec le code 200.
+- [x] Vérifier l'existence avant modification.
+- [x] Implémenter la suppression avec le code 204.
+- [x] Vérifier l'existence avant suppression.
+- [x] Tester les trois opérations avec curl.
+- [x] Vérifier que les changements apparaissent dans les pages HTML.
 
 **Commit :** `feat(api): création, modification, suppression`
 

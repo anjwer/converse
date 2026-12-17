@@ -106,7 +106,58 @@ Content-Type: application/json
 ### Partie 4 — POST / PUT / DELETE
 
 ```
-(commandes + codes de statut obtenus)
+-- POST ( créer une commande)
+curl -i -X POST http://localhost:8000/api/v1/orders \
+  -H "Content-Type: application/json" \
+  -d '{"id_customer":1,"id_user":1,"items":[{"product_id":1,"quantity":2}]}'
+HTTP/1.1 201 Created
+Host: localhost:8000
+Date: Thu, 17 Dec 2026 19:17:05 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=d92d075ffc; expires=Sat, 18 Dec 2027 01:17:05 GMT; Max-Age=31557600; path=/; HttpOnly
+Set-Cookie: PHPSESSID=0jiusl8bb0d6k0c5ttetdl25vv; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Location: /api/v1/orders/2
+Content-Type: application/json
+
+{"id":2,"id_customer":1,"id_user":1,"date_order":"2026-12-17 19:17:05","status":"draft","deleted_at":null}
+
+-- PUT (update)
+curl -i -X PUT http://localhost:8000/api/v1/orders/1 \
+  -H "Content-Type: application/json" \
+  -d '{"id_customer":1,"id_user":3,"items":[{"product_id":1,"quantity":3}]}'
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Thu, 17 Dec 2026 19:23:52 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=e36e69b70b; expires=Sat, 18 Dec 2027 01:23:52 GMT; Max-Age=31557600; path=/; HttpOnly
+Set-Cookie: PHPSESSID=moatdbfhodrhfudb59ojiaecie; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-Type: application/json
+
+{"id":1,"id_customer":1,"id_user":3,"date_order":"2026-12-17 18:34:59","status":"draft","deleted_at":null}
+
+-- DELETE
+$ curl -i -X DELETE http://localhost:8000/api/v1/orders/4
+HTTP/1.1 204 No Content
+Host: localhost:8000
+Date: Thu, 17 Dec 2026 19:43:52 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=132eb3f77b; expires=Sat, 18 Dec 2027 01:43:52 GMT; Max-Age=31557600; path=/; HttpOnly
+Set-Cookie: PHPSESSID=kpuf2q6rt9i30pr1ob7vg60jbq; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-type: text/html; charset=UTF-8
+
+
 ```
 
 ### Partie 5 — Validation (400)
