@@ -16,12 +16,12 @@ petit pois 2
 
 **Responsables : N + A**
 
-- [ ] Vérifier que l'application actuelle fonctionne.
-- [ ] Vérifier les pages HTML existantes.
-- [ ] Créer la branche `etape-1-webservice`.
-- [ ] Créer le tag `v0`.
-- [ ] Vérifier le fonctionnement de SQLite.
-- [ ] Vérifier que FlightPHP démarre correctement.
+- [x] Vérifier que l'application actuelle fonctionne.
+- [x] Vérifier les pages HTML existantes.
+- [x] Créer la branche `etape-1-webservice`.
+- [x] Créer le tag `v0`.
+- [x] Vérifier le fonctionnement de SQLite.
+- [x] Vérifier que FlightPHP démarre correctement.
 
 ## Phase 1 — Extraction du modèle
 
@@ -44,15 +44,15 @@ petit pois 2
 
 **Responsable : N**
 
-- [ ] Créer `api/routes.php`.
-- [ ] Charger les routes API depuis `index.php`.
-- [ ] Créer `api/v1/CommandeControllerV1.php`.
-- [ ] Ajouter `GET /api/v1/commandes`.
-- [ ] Ajouter `GET /api/v1/commandes/@id`.
-- [ ] Implémenter la méthode `lister()`.
-- [ ] Implémenter la méthode `lire()`.
-- [ ] Vérifier le format JSON.
-- [ ] Vérifier le code HTTP 200.
+- [x] Créer `api/routes.php`.
+- [x] Charger les routes API depuis `index.php` (via `routes.php`).
+- [x] Créer `api/v1/CommandeControllerV1.php` (→ `OrdersControllerV1.php`).
+- [x] Ajouter `GET /api/v1/orders`.
+- [x] Ajouter `GET /api/v1/orders/@id`.
+- [x] Implémenter la méthode `index()` (→ `lister()`).
+- [x] Implémenter la méthode `show()` (→ `lire()`).
+- [x] Vérifier le format JSON.
+- [x] Vérifier le code HTTP 200.
 
 **Commit :** `feat(api): GET /api/v1/commandes`
 
@@ -60,14 +60,14 @@ petit pois 2
 
 **Responsable : N**
 
-- [ ] Gérer les commandes inexistantes avec le code 404.
-- [ ] Créer `api/Reponse.php`.
-- [ ] Implémenter `Reponse::ok()`.
-- [ ] Implémenter `Reponse::erreur()`.
-- [ ] Adapter le gestionnaire `notFound` pour les routes `/api`.
-- [ ] Vérifier que les erreurs API renvoient du JSON.
-- [ ] Tester une commande inexistante.
-- [ ] Tester une route API inexistante.
+- [x] Gérer les commandes inexistantes avec le code 404.
+- [x] Créer `api/Reponse.php`.
+- [x] Implémenter `Reponse::ok()`.
+- [x] Implémenter `Reponse::erreur()`.
+- [x] Adapter le gestionnaire `notFound` pour les routes `/api`.
+- [x] Vérifier que les erreurs API renvoient du JSON.
+- [x] Tester une commande inexistante.
+- [x] Tester une route API inexistante.
 
 **Commit :** `feat(api): réponses d'erreur JSON`
 
@@ -75,19 +75,19 @@ petit pois 2
 
 **Responsable : N**
 
-- [ ] Ajouter `POST /api/v1/commandes`.
-- [ ] Ajouter `PUT /api/v1/commandes/@id`.
-- [ ] Ajouter `DELETE /api/v1/commandes/@id`.
-- [ ] Lire le corps JSON des requêtes.
-- [ ] Vérifier la validité du JSON reçu.
-- [ ] Implémenter la création avec le code 201.
-- [ ] Ajouter l'en-tête `Location` après création.
-- [ ] Implémenter la modification avec le code 200.
-- [ ] Vérifier l'existence avant modification.
-- [ ] Implémenter la suppression avec le code 204.
-- [ ] Vérifier l'existence avant suppression.
-- [ ] Tester les trois opérations avec curl.
-- [ ] Vérifier que les changements apparaissent dans les pages HTML.
+- [x] Ajouter `POST /api/v1/commandes`.
+- [x] Ajouter `PUT /api/v1/commandes/@id`.
+- [x] Ajouter `DELETE /api/v1/commandes/@id`.
+- [x] Lire le corps JSON des requêtes.
+- [x] Vérifier la validité du JSON reçu.
+- [x] Implémenter la création avec le code 201.
+- [x] Ajouter l'en-tête `Location` après création.
+- [x] Implémenter la modification avec le code 200.
+- [x] Vérifier l'existence avant modification.
+- [x] Implémenter la suppression avec le code 204.
+- [x] Vérifier l'existence avant suppression.
+- [x] Tester les trois opérations avec curl.
+- [x] Vérifier que les changements apparaissent dans les pages HTML.
 
 **Commit :** `feat(api): création, modification, suppression`
 
@@ -95,16 +95,16 @@ petit pois 2
 
 **Responsable : N**
 
-- [ ] Ajouter `CommandeModel::valider()`.
-- [ ] Vérifier que le client est obligatoire.
-- [ ] Vérifier que le montant est un entier positif ou nul.
-- [ ] Vérifier que le statut appartient à la liste autorisée.
-- [ ] Vérifier le format de la date `AAAA-MM-JJ`.
-- [ ] Utiliser la validation dans POST.
-- [ ] Utiliser la validation dans PUT.
-- [ ] Utiliser la même validation dans le formulaire web.
-- [ ] Vérifier les erreurs de validation.
-- [ ] Vérifier le format d'erreur v1.
+- [x] Ajouter `CommandeModel::valider()`.
+- [x] Vérifier que le client est obligatoire.
+- [x] Vérifier que le montant est un entier positif ou nul.
+- [x] Vérifier que le statut appartient à la liste autorisée.
+- [x] Vérifier le format de la date `AAAA-MM-JJ`.
+- [x] Utiliser la validation dans POST.
+- [x] Utiliser la validation dans PUT.
+- [x] Utiliser la même validation dans le formulaire web.
+- [x] Vérifier les erreurs de validation.
+- [x] Vérifier le format d'erreur v1.
 
 **Commit :** `feat(api): validation partagée`
 
@@ -112,11 +112,11 @@ petit pois 2
 
 **Responsables : N + A**
 
-- [ ] Lire les différences entre changements compatibles et cassants.
-- [ ] Classer les six changements proposés dans le sujet.
-- [ ] Justifier chaque réponse dans `Suivi-TP-Webservice.md`.
-- [ ] Comprendre les stratégies de versionnement.
-- [ ] Retenir le versionnement par URL.
+- [x] Lire les différences entre changements compatibles et cassants.
+- [x] Classer les six changements proposés dans le sujet.
+- [x] Justifier chaque réponse dans `Suivi-TP-Webservice.md`.
+- [x] Comprendre les stratégies de versionnement.
+- [x] Retenir le versionnement par URL.
 
 ## Phase 7 — Préparation des tests de non-régression
 
@@ -140,13 +140,13 @@ petit pois 2
 
 **Responsable : N**
 
-- [ ] Modifier `CommandeModel::lister()` avec des paramètres facultatifs.
-- [ ] Ajouter le filtre par statut.
-- [ ] Ajouter la pagination avec LIMIT et OFFSET.
-- [ ] Ajouter `CommandeModel::compter()`.
-- [ ] Vérifier que les anciens appels sans paramètres fonctionnent.
-- [ ] Utiliser des requêtes préparées pour les filtres.
-- [ ] Vérifier que la v1 fonctionne toujours.
+- [x] Modifier `CommandeModel::lister()` avec des paramètres facultatifs.
+- [x] Ajouter le filtre par statut.
+- [x] Ajouter la pagination avec LIMIT et OFFSET.
+- [x] Ajouter `CommandeModel::compter()`.
+- [x] Vérifier que les anciens appels sans paramètres fonctionnent.
+- [x] Utiliser des requêtes préparées pour les filtres.
+- [x] Vérifier que la v1 fonctionne toujours.
 - [ ] Exécuter `tests/v1.sh`.
 - [ ] Comparer les réponses avec les fichiers de référence.
 

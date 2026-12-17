@@ -122,121 +122,69 @@ class OrdersController {
 
 	public function create(): void {
 		if (!Auth::verifyCsrf()) {
-			Auth::flash('error', 'Your session expired. Please try again.');
-			Auth::redirect('/cart/new');
-		}
-		$submissionKey = isset($_POST['submission_key']) && is_string($_POST['submission_key'])
-			? $_POST['submission_key']
-			: '';
-		$completedRedirect = Auth::completedSubmissionRedirect('order.create', $submissionKey);
-		if ($completedRedirect !== null) {
-			Auth::redirect($completedRedirect);
-		}
-		if (!Auth::hasPendingSubmissionKey('order.create', $submissionKey)) {
-			Auth::flash('error', t('network.invalid_submission'));
-			Auth::redirect('/cart/new');
+		Auth::flash('error', t('common.session_expired'));
+		Auth::redirect('/cart/new');
 		}
 
 		$db = $this->app->db();
-		$customers = (new Customer($db))->findAll();
-		$products = (new Product($db))->findOrderVariants();
-		$customerIds = [];
-		$productIds = [];
+		$orders = new Orders($db);
 
-		foreach ($customers as $customer) {
-			$customerIds[(int) $customer->id] = true;
-		}
-		foreach ($products as $product) {
-			$productIds[(int) $product['id']] = true;
-		}
-
-		$customerValue = isset($_POST['customer_id']) && is_scalar($_POST['customer_id'])
-			? trim((string) $_POST['customer_id'])
-			: '';
-		$customerId = filter_var($customerValue, FILTER_VALIDATE_INT);
-		$errors = [];
-
-		if ($customerId === false || $customerId < 1 || !isset($customerIds[$customerId])) {
-			$errors['customer_id'] = 'Choose a valid customer.';
-		}
-
+		// On adapte le POST (qui utilise items[0][product_id], etc.) au format attendu par valider()
 		$postedItems = $_POST['items'] ?? [];
-		$values = ['customer_id' => $customerValue, 'items' => []];
-		$quantities = [];
-
-		if (!is_array($postedItems)) {
-			$errors['items'] = 'Add at least one valid product.';
-			$postedItems = [];
-		}
-
+		$items = [];
+		if (is_array($postedItems)) {
 		foreach (array_values($postedItems) as $row) {
-			if (!is_array($row)) {
-				$errors['items'] = 'Add at least one valid product.';
-				continue;
-			}
-
-			$productValue = isset($row['product_id']) && is_scalar($row['product_id'])
-				? trim((string) $row['product_id'])
-				: '';
-			$quantityValue = isset($row['quantity']) && is_scalar($row['quantity'])
-				? trim((string) $row['quantity'])
-				: '';
-			$values['items'][] = [
-				'product_id' => $productValue,
-				'quantity' => $quantityValue,
+			if (!is_array($row)) continue;
+			$items[] = [
+			'product_id' => $row['product_id'] ?? null,
+			'quantity'   => $row['quantity'] ?? null,
 			];
-
-			if ($productValue === '' && ($quantityValue === '' || $quantityValue === '1')) {
-				continue;
-			}
-			if ($productValue === '') {
-				$errors['items'] = 'Choose a product for each quantity.';
-				continue;
-			}
-
-			$productId = filter_var($productValue, FILTER_VALIDATE_INT);
-			$quantity = filter_var($quantityValue, FILTER_VALIDATE_INT);
-			if ($productId === false || $productId < 1 || !isset($productIds[$productId])) {
-				$errors['items'] = 'Choose a valid product.';
-				continue;
-			}
-			if ($quantity === false || $quantity < 1) {
-				$errors['items'] = 'Each quantity must be a positive whole number.';
-				continue;
-			}
-
-			$quantities[$productId] = ($quantities[$productId] ?? 0) + $quantity;
+		}
 		}
 
-		if ($values['items'] === []) {
-			$values['items'][] = ['product_id' => '', 'quantity' => '1'];
+		$data = [
+		'id_customer' => $_POST['customer_id'] ?? null,
+		'id_user'     => $this->userId(),
+		'items'       => $items,
+		];
+
+		[$values, $errors] = $orders->valider($data, null);
+
+		// On reconstruit $values['items'] pour le formulaire (format [0 => [...], 1 => [...]])
+		// car valider() retourne un tableau associatif [product_id => quantity].
+		$formItems = [];
+		foreach ($values['items'] ?? [] as $pid => $qty) {
+		$formItems[] = ['product_id' => (string) $pid, 'quantity' => (string) $qty];
 		}
-		if ($quantities === [] && !isset($errors['items'])) {
-			$errors['items'] = 'Add at least one product.';
+		if ($formItems === []) {
+		$formItems[] = ['product_id' => '', 'quantity' => '1'];
 		}
+
+		$formValues = [
+		'customer_id' => (string) ($_POST['customer_id'] ?? ''),
+		'items'       => $formItems,
+		];
 
 		if ($errors) {
-			$this->app->response()->status(422);
-			$this->renderForm($values, $errors);
-			return;
+		$this->app->response()->status(422);
+		$this->renderForm($formValues, $errors);
+		return;
 		}
 
-		$orderId = (new Orders($db))->createWithItems(
-			(int) $customerId,
-			$this->userId(),
-			$quantities
+		$orderId = $orders->createWithItems(
+		$values['id_customer'],
+		$values['id_user'],
+		$values['items']
 		);
 
-		Auth::completeSubmissionKey('order.create', $submissionKey, '/cart/' . $orderId);
-		Audit::log('order.create', 'order', (int) $orderId);
 		Auth::flash('success', 'Order created.');
 		$this->app->redirect('/cart/' . $orderId);
 	}
 
 	public function update(int $id): void {
 		if (!Auth::verifyCsrf()) {
-			Auth::flash('error', 'Your session expired. Please try again.');
-			Auth::redirect('/cart/' . $id . '/edit');
+		Auth::flash('error', t('common.session_expired'));
+		Auth::redirect('/cart/' . $id . '/edit');
 		}
 
 		$db = $this->app->db();
@@ -244,103 +192,59 @@ class OrdersController {
 
 		$existing = $orders->findDetails($id, $this->userId());
 		if (!$existing) {
-			(new ErrorController($this->app))->show(404);
-			return;
+		(new ErrorController($this->app))->show(404);
+		return;
 		}
 		if ($existing['order']['status'] !== 'draft') {
-			Auth::flash('error', 'This order can no longer be edited.');
-			$this->app->redirect('/cart/' . $id);
+		Auth::flash('error', 'This order can no longer be edited.');
+		$this->app->redirect('/cart/' . $id);
 		}
 
-		// --- Validation (identique à create) ---
-		$customers = (new Customer($db))->findAll();
-		$products = (new Product($db))->findOrderVariants();
-		$customerIds = [];
-		$productIds = [];
-		foreach ($customers as $customer) {
-			$customerIds[(int) $customer->id] = true;
-		}
-		foreach ($products as $product) {
-			$productIds[(int) $product['id']] = true;
-		}
-
-		$customerValue = isset($_POST['customer_id']) && is_scalar($_POST['customer_id'])
-			? trim((string) $_POST['customer_id'])
-			: '';
-		$customerId = filter_var($customerValue, FILTER_VALIDATE_INT);
-		$errors = [];
-
-		if ($customerId === false || $customerId < 1 || !isset($customerIds[$customerId])) {
-			$errors['customer_id'] = 'Choose a valid customer.';
-		}
-
+		// Même conversion POST → format valider()
 		$postedItems = $_POST['items'] ?? [];
-		$values = ['customer_id' => $customerValue, 'items' => []];
-		$quantities = [];
-
-		if (!is_array($postedItems)) {
-			$errors['items'] = 'Add at least one valid product.';
-			$postedItems = [];
-		}
-
+		$items = [];
+		if (is_array($postedItems)) {
 		foreach (array_values($postedItems) as $row) {
-			if (!is_array($row)) {
-				$errors['items'] = 'Add at least one valid product.';
-				continue;
-			}
-
-			$productValue = isset($row['product_id']) && is_scalar($row['product_id'])
-				? trim((string) $row['product_id'])
-				: '';
-			$quantityValue = isset($row['quantity']) && is_scalar($row['quantity'])
-				? trim((string) $row['quantity'])
-				: '';
-			$values['items'][] = [
-				'product_id' => $productValue,
-				'quantity' => $quantityValue,
+			if (!is_array($row)) continue;
+			$items[] = [
+			'product_id' => $row['product_id'] ?? null,
+			'quantity'   => $row['quantity'] ?? null,
 			];
-
-			if ($productValue === '' && ($quantityValue === '' || $quantityValue === '1')) {
-				continue;
-			}
-			if ($productValue === '') {
-				$errors['items'] = 'Choose a product for each quantity.';
-				continue;
-			}
-
-			$productId = filter_var($productValue, FILTER_VALIDATE_INT);
-			$quantity = filter_var($quantityValue, FILTER_VALIDATE_INT);
-			if ($productId === false || $productId < 1 || !isset($productIds[$productId])) {
-				$errors['items'] = 'Choose a valid product.';
-				continue;
-			}
-			if ($quantity === false || $quantity < 1) {
-				$errors['items'] = 'Each quantity must be a positive whole number.';
-				continue;
-			}
-
-			$quantities[$productId] = ($quantities[$productId] ?? 0) + $quantity;
+		}
 		}
 
-		if ($values['items'] === []) {
-			$values['items'][] = ['product_id' => '', 'quantity' => '1'];
+		$data = [
+		'id_customer' => $_POST['customer_id'] ?? null,
+		'items'       => $items,
+		];
+
+		[$values, $errors] = $orders->valider($data, $id);
+
+		// Reconstruction pour le formulaire
+		$formItems = [];
+		foreach ($values['items'] ?? [] as $pid => $qty) {
+		$formItems[] = ['product_id' => (string) $pid, 'quantity' => (string) $qty];
 		}
-		if ($quantities === [] && !isset($errors['items'])) {
-			$errors['items'] = 'Add at least one product.';
+		if ($formItems === []) {
+		$formItems[] = ['product_id' => '', 'quantity' => '1'];
 		}
+
+		$formValues = [
+		'customer_id' => (string) ($_POST['customer_id'] ?? ''),
+		'items'       => $formItems,
+		];
 
 		if ($errors) {
-			$this->app->response()->status(422);
-			$this->renderForm($values, $errors, [
-				'mode' => 'edit',
-				'orderId' => $id,
-			]);
-			return;
+		$this->app->response()->status(422);
+		$this->renderForm($formValues, $errors, [
+			'mode' => 'edit',
+			'orderId' => $id,
+		]);
+		return;
 		}
 
-		$orders->updateWithItems($id, $this->userId(), (int) $customerId, $quantities);
+		$orders->updateWithItems($id, $this->userId(), $values['id_customer'], $values['items']);
 
-		Audit::log('order.update', 'order', $id);
 		Auth::flash('success', 'Order updated.');
 		$this->app->redirect('/cart/' . $id);
 	}
