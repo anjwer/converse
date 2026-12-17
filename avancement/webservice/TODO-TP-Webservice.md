@@ -95,16 +95,16 @@ petit pois 2
 
 **Responsable : N**
 
-- [ ] Ajouter `CommandeModel::valider()`.
-- [ ] Vérifier que le client est obligatoire.
-- [ ] Vérifier que le montant est un entier positif ou nul.
-- [ ] Vérifier que le statut appartient à la liste autorisée.
-- [ ] Vérifier le format de la date `AAAA-MM-JJ`.
-- [ ] Utiliser la validation dans POST.
-- [ ] Utiliser la validation dans PUT.
-- [ ] Utiliser la même validation dans le formulaire web.
-- [ ] Vérifier les erreurs de validation.
-- [ ] Vérifier le format d'erreur v1.
+- [x] Ajouter `CommandeModel::valider()`.
+- [x] Vérifier que le client est obligatoire.
+- [x] Vérifier que le montant est un entier positif ou nul.
+- [x] Vérifier que le statut appartient à la liste autorisée.
+- [x] Vérifier le format de la date `AAAA-MM-JJ`.
+- [x] Utiliser la validation dans POST.
+- [x] Utiliser la validation dans PUT.
+- [x] Utiliser la même validation dans le formulaire web.
+- [x] Vérifier les erreurs de validation.
+- [x] Vérifier le format d'erreur v1.
 
 **Commit :** `feat(api): validation partagée`
 
