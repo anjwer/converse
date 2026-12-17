@@ -490,4 +490,38 @@ class Orders {
       'best_sellers' => $sellersStmt->fetchAll(PDO::FETCH_ASSOC),
     ];
   }
+
+    /* ---------- Corbeille ---------- */
+
+  public function findTrashed(): array {
+    $stmt = $this->db->query(
+      "SELECT o.id, 'Order #' || o.id || ' · ' || o.status AS label, o.deleted_at
+       FROM orders o
+       WHERE o.deleted_at IS NOT NULL
+       ORDER BY o.deleted_at DESC"
+    );
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+
+  public function findLabelById(int $id): string {
+    $stmt = $this->db->prepare("SELECT 'Order #' || id || ' · ' || status FROM orders WHERE id = ?");
+    $stmt->execute([$id]);
+    return (string) ($stmt->fetchColumn() ?: ('#' . $id));
+  }
+
+  public function restore(int $id): bool {
+    $stmt = $this->db->prepare(
+      'UPDATE orders SET deleted_at = NULL WHERE id = ? AND deleted_at IS NOT NULL'
+    );
+    $stmt->execute([$id]);
+    return $stmt->rowCount() === 1;
+  }
+
+  public function isTrashed(int $id): bool {
+    $stmt = $this->db->prepare(
+      'SELECT COUNT(*) FROM orders WHERE id = ? AND deleted_at IS NOT NULL'
+    );
+    $stmt->execute([$id]);
+    return (int) $stmt->fetchColumn() > 0;
+  }
 }

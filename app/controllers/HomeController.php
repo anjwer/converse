@@ -62,7 +62,10 @@ class HomeController {
 		$this->app->render('modal', [
 			'title' => 'Home — MyKonversa',
 			'page' => 'index',
-			'products' => (new Product($this->app->db()))->filtrer([], 4)['items'],
+			'products' => array_slice((new Product($this->app->db()))->search([
+				'search' => '', 'category' => '', 'model' => '', 'top_type' => '',
+				'color' => '', 'size' => '', 'max_price' => '', 'sort' => '', 'stock_low' => false,
+			]), 0, 4),
 		]);
 	}
 

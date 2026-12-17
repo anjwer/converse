@@ -11,20 +11,19 @@ use app\models\Orders;
 use app\models\Product;
 use app\models\User;
 use flight\Engine;
-use PDO;
 use PDOException;
 
 class TrashController {
 
   protected Engine $app;
 
-  private const TABLES = [
-    'customer' => 'customer',
-    'category' => 'category',
-    'model' => 'model',
-    'product' => 'product',
-    'order' => 'orders',
-    'user' => 'user',
+  private const ENTITY_MODELS = [
+    'customer' => Customer::class,
+    'category' => Category::class,
+    'model'    => Model::class,
+    'product'  => Product::class,
+    'order'    => Orders::class,
+    'user'     => User::class,
   ];
 
   public function __construct($app) {
@@ -33,36 +32,10 @@ class TrashController {
 
   public function index(): void {
     $db = $this->app->db();
-    $items = [
-      'customer' => $db->query(
-        'SELECT id, name AS label, deleted_at FROM customer
-         WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC'
-      )->fetchAll(PDO::FETCH_ASSOC),
-      'category' => $db->query(
-        'SELECT id, label, deleted_at FROM category
-         WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC'
-      )->fetchAll(PDO::FETCH_ASSOC),
-      'model' => $db->query(
-        'SELECT id, label, deleted_at FROM model
-         WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC'
-      )->fetchAll(PDO::FETCH_ASSOC),
-      'product' => $db->query(
-        "SELECT p.id, m.label || ' · size ' || p.size || ' · ' || co.label AS label, p.deleted_at
-         FROM product p
-         JOIN model m ON m.id = p.id_model
-         JOIN color co ON co.id = p.id_color
-         WHERE p.deleted_at IS NOT NULL ORDER BY p.deleted_at DESC"
-      )->fetchAll(PDO::FETCH_ASSOC),
-      'order' => $db->query(
-        "SELECT o.id, 'Order #' || o.id || ' · ' || o.status AS label, o.deleted_at
-         FROM orders o
-         WHERE o.deleted_at IS NOT NULL ORDER BY o.deleted_at DESC"
-      )->fetchAll(PDO::FETCH_ASSOC),
-      'user' => $db->query(
-        "SELECT id, name || ' · ' || email AS label, deleted_at FROM user
-         WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC"
-      )->fetchAll(PDO::FETCH_ASSOC),
-    ];
+    $items = [];
+    foreach (self::ENTITY_MODELS as $entity => $class) {
+      $items[$entity] = (new $class($db))->findTrashed();
+    }
 
     $this->app->render('modal', [
       'title' => 'Trash — MyKonversa',
@@ -78,18 +51,9 @@ class TrashController {
       return;
     }
 
-    $table = self::TABLES[$entity] ?? null;
-    if ($table === null) {
+    $record = $this->resolveEntity($entity, $id);
+    if ($record === null) {
       (new ErrorController($this->app))->show(404);
-      return;
-    }
-
-    $db = $this->app->db();
-    $trashed = $db->prepare("SELECT id FROM {$table} WHERE id = ? AND deleted_at IS NOT NULL");
-    $trashed->execute([$id]);
-    if (!$trashed->fetchColumn()) {
-      Auth::flash('error', 'This item is no longer in the trash.');
-      $this->app->redirect('/trash');
       return;
     }
 
@@ -99,33 +63,15 @@ class TrashController {
       return;
     }
 
-    switch ($entity) {
-      case 'customer':
-        $record = new Customer($db);
-        break;
-      case 'category':
-        $record = new Category($db);
-        break;
-      case 'model':
-        $record = new Model($db);
-        break;
-      case 'product':
-        $record = new Product($db);
-        break;
-      case 'order':
-        $record = new Orders($db);
-        break;
-      case 'user':
-        $record = new User($db);
-        break;
-      default:
-        (new ErrorController($this->app))->show(404);
-        return;
+    if (!$record->isTrashed($id)) {
+      Auth::flash('error', 'This item is no longer in the trash.');
+      $this->app->redirect('/trash');
+      return;
     }
 
-    $record->id = $id;
     try {
-      if (!$record->delete()) {
+      $deleted = $entity === 'product' ? $record->forceDelete() : $record->delete();
+      if (!$deleted) {
         Auth::flash('error', 'This item could not be permanently deleted.');
         $this->app->redirect('/trash');
         return;
@@ -149,49 +95,21 @@ class TrashController {
       return;
     }
 
-    $table = self::TABLES[$entity] ?? null;
-    if ($table === null) {
+    $record = $this->resolveEntity($entity, $id);
+    if ($record === null) {
       (new ErrorController($this->app))->show(404);
       return;
     }
 
-    $db = $this->app->db();
-    $labelStmt = match ($entity) {
-      'customer' => $db->prepare('SELECT name FROM customer WHERE id = ?'),
-      'category', 'model' => $db->prepare("SELECT label FROM {$table} WHERE id = ?"),
-      'product' => $db->prepare("SELECT m.label || ' · size ' || p.size || ' · ' || co.label FROM product p JOIN model m ON m.id = p.id_model JOIN color co ON co.id = p.id_color WHERE p.id = ?"),
-      'order' => $db->prepare("SELECT 'Order #' || id || ' · ' || status FROM orders WHERE id = ?"),
-      'user' => $db->prepare("SELECT name || ' · ' || email FROM user WHERE id = ?"),
-    };
-    $labelStmt->execute([$id]);
-    $itemLabel = (string) ($labelStmt->fetchColumn() ?: ('#' . $id));
-    $db->beginTransaction();
+    $itemLabel = $record->findLabelById($id);
+
     try {
-      $stmt = $db->prepare("UPDATE {$table} SET deleted_at = NULL WHERE id = ? AND deleted_at IS NOT NULL");
-      $stmt->execute([$id]);
-      if ($stmt->rowCount() !== 1) {
-        $db->rollBack();
+      if (!$record->restore($id)) {
         Auth::flash('error', 'This item is no longer in the trash.');
         $this->app->redirect('/trash');
         return;
       }
-
-      // Restore only descendants hidden by deletion of this parent. Descendants
-      // still hidden under another deleted parent remain in the trash.
-      $children = match ($entity) {
-        'customer', 'user' => "UPDATE orders SET deleted_at = NULL WHERE deleted_at IS NOT NULL AND " . ($entity === 'customer' ? 'id_customer' : 'id_user') . " = ? AND NOT EXISTS (SELECT 1 FROM customer c WHERE c.id = orders.id_customer AND c.deleted_at IS NOT NULL) AND NOT EXISTS (SELECT 1 FROM user u WHERE u.id = orders.id_user AND u.deleted_at IS NOT NULL)",
-        'category' => "UPDATE model SET deleted_at = NULL WHERE id_category = ? AND deleted_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM category c WHERE c.id = model.id_category AND c.deleted_at IS NOT NULL)",
-        'model' => "UPDATE product SET deleted_at = NULL WHERE id_model = ? AND deleted_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM model m WHERE m.id = product.id_model AND m.deleted_at IS NOT NULL) AND NOT EXISTS (SELECT 1 FROM category c JOIN model m ON m.id_category = c.id WHERE m.id = product.id_model AND c.deleted_at IS NOT NULL)",
-        'product' => "UPDATE orders SET deleted_at = NULL WHERE deleted_at IS NOT NULL AND id IN (SELECT ol.id_order FROM order_line ol WHERE ol.id_product = ?) AND NOT EXISTS (SELECT 1 FROM customer c WHERE c.id = orders.id_customer AND c.deleted_at IS NOT NULL) AND NOT EXISTS (SELECT 1 FROM user u WHERE u.id = orders.id_user AND u.deleted_at IS NOT NULL) AND NOT EXISTS (SELECT 1 FROM order_line ol JOIN product p ON p.id = ol.id_product JOIN model m ON m.id = p.id_model JOIN category c ON c.id = m.id_category WHERE ol.id_order = orders.id AND (p.deleted_at IS NOT NULL OR m.deleted_at IS NOT NULL OR c.deleted_at IS NOT NULL))",
-        default => null,
-      };
-      if ($children !== null) {
-        $childStmt = $db->prepare($children);
-        $childStmt->execute([$id]);
-      }
-      $db->commit();
     } catch (\Throwable $error) {
-      if ($db->inTransaction()) $db->rollBack();
       error_log('[trash] restore failed: ' . $error->getMessage());
       Auth::flash('error', 'This item could not be restored.');
       $this->app->redirect('/trash');
@@ -201,13 +119,27 @@ class TrashController {
     $objectName = match ($entity) {
       'customer' => 'Customer',
       'category' => 'Category',
-      'model' => 'Model',
-      'product' => 'Product',
-      'order' => 'Order',
-      'user' => 'Profile',
+      'model'    => 'Model',
+      'product'  => 'Product',
+      'order'    => 'Order',
+      'user'     => 'Profile',
     };
     Audit::log($objectName . ' restored from trash', $entity, $id, $itemLabel);
     Auth::flash('success', 'Item restored.');
     $this->app->redirect('/trash');
+  }
+
+  /**
+   * Instancie le modèle correspondant à l'entité et prépare son id.
+   * Retourne null si l'entité n'est pas reconnue.
+   */
+  private function resolveEntity(string $entity, int $id): ?object {
+    $class = self::ENTITY_MODELS[$entity] ?? null;
+    if ($class === null) {
+      return null;
+    }
+    $record = new $class($this->app->db());
+    $record->id = $id;
+    return $record;
   }
 }
