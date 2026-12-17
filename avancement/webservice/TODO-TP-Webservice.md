@@ -112,11 +112,11 @@ petit pois 2
 
 **Responsables : N + A**
 
-- [ ] Lire les différences entre changements compatibles et cassants.
-- [ ] Classer les six changements proposés dans le sujet.
-- [ ] Justifier chaque réponse dans `Suivi-TP-Webservice.md`.
-- [ ] Comprendre les stratégies de versionnement.
-- [ ] Retenir le versionnement par URL.
+- [x] Lire les différences entre changements compatibles et cassants.
+- [x] Classer les six changements proposés dans le sujet.
+- [x] Justifier chaque réponse dans `Suivi-TP-Webservice.md`.
+- [x] Comprendre les stratégies de versionnement.
+- [x] Retenir le versionnement par URL.
 
 ## Phase 7 — Préparation des tests de non-régression
 

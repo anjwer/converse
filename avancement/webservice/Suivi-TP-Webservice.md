@@ -21,7 +21,7 @@
 | 5 | Validation et format d'erreur v1 | Fait | 15 | 92dbbd3 |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
 | 7 | Version 2 | À faire | | |
-| 8 | Dépréciation de la v1 | À faire | | |
+| 8 | Dépréciation de la v1 | Fait | 20 | 5911614 |
 | 9 | Documentation | À faire | | |
 | 10 | Facultatif | À faire | | |
 
@@ -226,7 +226,23 @@ Content-Type: application/json
 ### Partie 8 — En-têtes de dépréciation sur la v1
 
 ```
-(commande + en-têtes reçus)
+$ curl -is http://localhost:8000/api/v1/orders | head -20
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Thu, 17 Dec 2026 20:27:34 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=560bd39ba8; expires=Sat, 18 Dec 2027 02:27:34 GMT; Max-Age=31557600; path=/; HttpOnly
+Set-Cookie: PHPSESSID=1vgqnprg55lvt34veil0lqph59; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Deprecation: true
+Sunset: Wed, 30 Jun 2027 23:59:59 GMT
+Link: </api/v2/orders>; rel="successor-version"
+Content-Type: application/json
+
+[{"id":5,"id_customer":2,"id_user":3,"date_order":"2026-12-17 19:58:06","status":"draft","deleted_at":null},{"id":3,"id_customer":1,"id_user":3,"date_order":"2026-12-17 19:35:46","status":"validated","deleted_at":null},{"id":2,"id_customer":1,"id_user":1,"date_order":"2026-12-17 19:17:05","status":"draft","deleted_at":null}]
 ```
 
 ---
@@ -235,12 +251,12 @@ Content-Type: application/json
 
 | # | Changement | Compatible ou cassant | Justification (1 phrase) |
 |---|------------|-----------------------|--------------------------|
-| 1 | Ajouter le champ `email` | | |
-| 2 | Renommer `date_cmd` en `date_commande` | | |
-| 3 | Passer `montant` à un objet `{valeur, devise}` | | |
-| 4 | Ajouter le paramètre facultatif `?statut=` | | |
-| 5 | Entourer la liste d'un objet `{ "data": [...] }` | | |
-| 6 | Renvoyer 404 au lieu d'une liste vide | | |
+| 1 | Ajouter le champ `email` | Compatible | Les clients existants ignorent les champs qu'ils ne connaissent pas (JSON est tolérant). |
+| 2 | Renommer `date_cmd` en `date_commande` | Cassant | Un client qui lit response.date_cmd reçoit undefined / null après le renommage. |
+| 3 | Passer `montant` à un objet `{valeur, devise}` | Cassant | Un client qui fait order.montant * 2 obtient NaN (multiplication d'un objet par un nombre). |
+| 4 | Ajouter le paramètre facultatif `?statut=` | Compatible | Paramètre facultatif : sans le paramètre, le comportement est inchangé. |
+| 5 | Entourer la liste d'un objet `{ "data": [...] }` | Cassant | Un client qui itère sur la réponse (response.forEach(...)) casse car response n'est plus un tableau mais un objet. |
+| 6 | Renvoyer 404 au lieu d'une liste vide | Cassant | Un client qui traite [] comme « aucun résultat » reçoit maintenant une erreur HTTP 404 qu'il n'attend pas. |
 
 ---
 
@@ -281,7 +297,7 @@ Content-Type: application/json
 
 | Partie | Difficulté | Solution trouvée (ou question restée ouverte) |
 |--------|------------|-----------------------------------------------|
-| | | |
+| 8 | Les routes API démarrent une session PHP (`PHPSESSID` + `Set-Cookie`) via `Auth::start()` dans `services.php`, ce qui n'est pas nécessaire pour une API publique. |  |
 | | | |
 | | | |
 
