@@ -122,17 +122,17 @@ petit pois 2
 
 **Responsable : A**
 
-- [ ] Créer le dossier `tests/`.
-- [ ] Créer `tests/v1.sh`.
-- [ ] Ajouter au moins six appels curl.
-- [ ] Tester la liste des commandes.
-- [ ] Tester la lecture d'une commande.
-- [ ] Tester une commande inexistante (404).
-- [ ] Tester la création.
-- [ ] Tester la modification.
-- [ ] Tester une erreur de validation.
-- [ ] Enregistrer les réponses de référence.
-- [ ] Rendre le script exécutable avec `chmod +x tests/v1.sh`.
+- [x] Créer le dossier `tests/`.
+- [x] Créer `tests/v1.sh`.
+- [x] Ajouter au moins six appels curl.
+- [x] Tester la liste des commandes.
+- [x] Tester la lecture d'une commande.
+- [x] Tester une commande inexistante (404).
+- [x] Tester la création.
+- [x] Tester la modification.
+- [x] Tester une erreur de validation.
+- [x] Enregistrer les réponses de référence.
+- [x] Rendre le script exécutable avec `chmod +x tests/v1.sh`.
 
 **Attention :** effectuer cette étape avant les modifications du modèle pour la v2.
 
@@ -180,15 +180,15 @@ petit pois 2
 
 **Responsable : A**
 
-- [ ] Créer `api/DeprecationMiddleware.php`.
-- [ ] Ajouter l'en-tête `Deprecation: true`.
-- [ ] Ajouter l'en-tête `Sunset`.
-- [ ] Ajouter l'en-tête `Link`.
-- [ ] Appliquer le middleware uniquement au groupe `/api/v1`.
-- [ ] Vérifier que la v2 ne possède pas ces en-têtes.
-- [ ] Vérifier que `/api/v9/commandes` renvoie 404 en JSON.
-- [ ] Relancer les tests v1.
-- [ ] Comparer uniquement les corps JSON après l'ajout des en-têtes.
+- [x] Créer `api/DeprecationMiddleware.php`.
+- [x] Ajouter l'en-tête `Deprecation: true`.
+- [x] Ajouter l'en-tête `Sunset`.
+- [x] Ajouter l'en-tête `Link`.
+- [x] Appliquer le middleware uniquement au groupe `/api/v1`.
+- [x] Vérifier que la v2 ne possède pas ces en-têtes.
+- [x] Vérifier que `/api/v9/commandes` renvoie 404 en JSON.
+- [x] Relancer les tests v1.
+- [x] Comparer uniquement les corps JSON après l'ajout des en-têtes.
 
 **Commit :** `feat(api): dépréciation de la v1`
 
