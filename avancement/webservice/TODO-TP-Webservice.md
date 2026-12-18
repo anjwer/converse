@@ -215,17 +215,17 @@ petit pois 2
 
 **Responsables : N + A**
 
-- [ ] Créer `tests/v2.sh`.
-- [ ] Tester toutes les routes v2.
-- [ ] Tester la pagination.
-- [ ] Tester le filtre par statut.
-- [ ] Tester les formats JSON.
-- [ ] Tester les erreurs de validation v2.
-- [ ] Relancer `tests/v1.sh`.
-- [ ] Vérifier que le comportement v1 est inchangé.
-- [ ] Vérifier que les pages HTML fonctionnent toujours.
-- [ ] Vérifier que les deux versions utilisent le même modèle.
-- [ ] Vérifier les en-têtes de dépréciation.
+- [x] Créer `tests/v2.sh`.
+- [x] Tester toutes les routes v2.
+- [x] Tester la pagination.
+- [x] Tester le filtre par statut.
+- [x] Tester les formats JSON.
+- [x] Tester les erreurs de validation v2.
+- [x] Relancer `tests/v1.sh`.
+- [x] Vérifier que le comportement v1 est inchangé.
+- [x] Vérifier que les pages HTML fonctionnent toujours.
+- [x] Vérifier que les deux versions utilisent le même modèle.
+- [x] Vérifier les en-têtes de dépréciation.
 - [ ] Corriger les éventuels conflits Git.
 - [ ] Vérifier l'ensemble de l'arborescence du projet.
 
