@@ -11,6 +11,7 @@ class Orders {
   public $id;
   public $id_customer;
   public $id_user;
+  public $total_amount;
   public $date_order;
   public $status;
   public $deleted_at;
@@ -21,7 +22,7 @@ class Orders {
 
   public function findAll(): array {
     $stmt = $this->db->query(
-      'SELECT id, id_customer, id_user, date_order, status, deleted_at
+      'SELECT id, id_customer, id_user, total_amount, date_order, status, deleted_at
        FROM orders
        WHERE deleted_at IS NULL
        ORDER BY date_order DESC'
@@ -43,7 +44,7 @@ class Orders {
   }
 
   public function lister(?string $statut = null, ?int $limite = null, int $decalage = 0): array {
-    $sql = 'SELECT id, id_customer, id_user, date_order, status, deleted_at
+    $sql = 'SELECT id, id_customer, id_user, total_amount, date_order, status, deleted_at
             FROM orders
             WHERE deleted_at IS NULL';
     $params = [];
@@ -69,7 +70,7 @@ class Orders {
 
   public function findById(int $id) {
     $stmt = $this->db->prepare(
-      'SELECT id, id_customer, id_user, date_order, status, deleted_at
+      'SELECT id, id_customer, id_user, total_amount, date_order, status, deleted_at
        FROM orders
        WHERE id = ? AND deleted_at IS NULL'
     );
@@ -80,10 +81,10 @@ class Orders {
 
   public function findForUser(int $userId): array {
     $stmt = $this->db->prepare(
-      'SELECT o.id, o.id_customer, o.id_user, o.date_order, o.status,
+      'SELECT o.id, o.id_customer, o.id_user, o.total_amount, o.date_order, o.status,
               c.name AS customer_name,
               COUNT(ol.id) AS line_count,
-              COALESCE(SUM(ol.quantity * ol.unit_price), 0) AS total
+              o.total_amount AS total
        FROM orders o
        JOIN customer c ON c.id = o.id_customer
        LEFT JOIN order_line ol ON ol.id_order = o.id
@@ -160,16 +161,16 @@ class Orders {
     $orderBy = [
       'date_desc' => 'o.date_order DESC, o.id DESC',
       'date_asc' => 'o.date_order ASC, o.id ASC',
-      'total_desc' => 'total DESC, o.date_order DESC, o.id DESC',
-      'total_asc' => 'total ASC, o.date_order ASC, o.id ASC',
+      'total_desc' => 'o.total_amount DESC, o.date_order DESC, o.id DESC',
+      'total_asc' => 'o.total_amount ASC, o.date_order ASC, o.id ASC',
     ][$sort] ?? 'o.date_order DESC, o.id DESC';
 
     $stmt = $this->db->prepare(
-      'SELECT o.id, o.id_customer, o.id_user, o.date_order, o.status,
+      'SELECT o.id, o.id_customer, o.id_user, o.total_amount, o.date_order, o.status,
               u.name AS employee_name,
               c.name AS customer_name,
               COUNT(ol.id) AS line_count,
-              COALESCE(SUM(ol.quantity * ol.unit_price), 0) AS total
+              o.total_amount AS total
        ' . $from . '
        LEFT JOIN order_line ol ON ol.id_order = o.id' . $whereSql . '
        GROUP BY o.id
@@ -191,11 +192,11 @@ class Orders {
     $userFilter = $userId === null ? '' : 'AND o.id_user = ?';
     $params = $userId === null ? [$id] : [$id, $userId];
     $stmt = $this->db->prepare(
-      'SELECT o.id, o.id_customer, o.id_user, o.date_order, o.status,
+      'SELECT o.id, o.id_customer, o.id_user, o.total_amount, o.date_order, o.status,
               u.name AS employee_name,
               c.name AS customer_name, c.email AS customer_email,
               c.contact AS customer_contact,
-              COALESCE(SUM(ol.quantity * ol.unit_price), 0) AS total
+              o.total_amount AS total
        FROM orders o
        JOIN customer c ON c.id = o.id_customer
        JOIN user u ON u.id = o.id_user
@@ -283,6 +284,8 @@ class Orders {
         $movement->record($pid, -$qty);
       }
 
+      $this->updateStoredTotal($orderId);
+
       $this->db->commit();
       return $orderId;
     } catch (\Throwable $error) {
@@ -354,6 +357,8 @@ class Orders {
         $movement->record($pid, -$qty);
       }
 
+      $this->updateStoredTotal($orderId);
+
       $this->db->commit();
     } catch (\Throwable $error) {
       if ($this->db->inTransaction()) {
@@ -361,6 +366,15 @@ class Orders {
       }
       throw $error;
     }
+  }
+
+  private function updateStoredTotal(int $orderId): void {
+    $stmt = $this->db->prepare(
+      'UPDATE orders SET total_amount = COALESCE((
+         SELECT SUM(quantity * unit_price) FROM order_line WHERE id_order = ?
+       ), 0) WHERE id = ?'
+    );
+    $stmt->execute([$orderId, $orderId]);
   }
 
   public function updateStatus(int $orderId, ?int $ownerId, string $newStatus, int $actorUserId): bool {
@@ -438,15 +452,15 @@ class Orders {
 
   // date_order est rempli automatiquement par la base (datetime('now'))
   public function create(): bool {
-    $stmt = $this->db->prepare('INSERT INTO orders (id_customer, id_user, status) VALUES (?, ?, ?)');
-    $ok = $stmt->execute([$this->id_customer, $this->id_user, $this->status ?? 'draft']);
+    $stmt = $this->db->prepare('INSERT INTO orders (id_customer, id_user, total_amount, status) VALUES (?, ?, ?, ?)');
+    $ok = $stmt->execute([$this->id_customer, $this->id_user, $this->total_amount ?? 0, $this->status ?? 'draft']);
     $this->id = (int) $this->db->lastInsertId();
     return $ok;
   }
 
   public function update(): bool {
-    $stmt = $this->db->prepare('UPDATE orders SET id_customer = ?, id_user = ?, status = ? WHERE id = ?');
-    return $stmt->execute([$this->id_customer, $this->id_user, $this->status, $this->id]);
+    $stmt = $this->db->prepare('UPDATE orders SET id_customer = ?, id_user = ?, total_amount = ?, status = ? WHERE id = ?');
+    return $stmt->execute([$this->id_customer, $this->id_user, $this->total_amount ?? 0, $this->status, $this->id]);
   }
 
   public function delete(): bool {

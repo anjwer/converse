@@ -51,7 +51,7 @@ INSERT OR IGNORE INTO product (id, id_model, size, id_color, description, price,
     (7, 4, 42.0, 2, 'Cons One Star Pro low-top white suede skate shoe', 85.00, 25, '/images/one-star-pro-white.jpg');
 
 -- -- Commandes
--- INSERT OR IGNORE INTO orders (id, id_customer, id_user, date_order, status) VALUES
+-- INSERT OR IGNORE INTO orders (id, id_customer, id_user, total_amount, date_order, status) VALUES
 --     (1, 1, 3, '2026-12-05 10:15:00', 'validated'),
 --     (2, 2, 3, '2026-12-06 14:40:00', 'pending'),
 --     (3, 3, 2, '2026-12-07 09:05:00', 'cancelled');

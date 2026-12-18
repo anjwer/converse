@@ -122,17 +122,17 @@ petit pois 2
 
 **Responsable : A**
 
-- [ ] Créer le dossier `tests/`.
-- [ ] Créer `tests/v1.sh`.
-- [ ] Ajouter au moins six appels curl.
-- [ ] Tester la liste des commandes.
-- [ ] Tester la lecture d'une commande.
-- [ ] Tester une commande inexistante (404).
-- [ ] Tester la création.
-- [ ] Tester la modification.
-- [ ] Tester une erreur de validation.
-- [ ] Enregistrer les réponses de référence.
-- [ ] Rendre le script exécutable avec `chmod +x tests/v1.sh`.
+- [x] Créer le dossier `tests/`.
+- [x] Créer `tests/v1.sh`.
+- [x] Ajouter au moins six appels curl.
+- [x] Tester la liste des commandes.
+- [x] Tester la lecture d'une commande.
+- [x] Tester une commande inexistante (404).
+- [x] Tester la création.
+- [x] Tester la modification.
+- [x] Tester une erreur de validation.
+- [x] Enregistrer les réponses de référence.
+- [x] Rendre le script exécutable avec `chmod +x tests/v1.sh`.
 
 **Attention :** effectuer cette étape avant les modifications du modèle pour la v2.
 
@@ -147,7 +147,7 @@ petit pois 2
 - [x] Vérifier que les anciens appels sans paramètres fonctionnent.
 - [x] Utiliser des requêtes préparées pour les filtres.
 - [x] Vérifier que la v1 fonctionne toujours.
-- [ ] Exécuter `tests/v1.sh`.
+- [x] Exécuter `tests/v1.sh`.
 - [ ] Comparer les réponses avec les fichiers de référence.
 
 **Commit :** inclus dans `feat(api): version 2`
@@ -156,22 +156,22 @@ petit pois 2
 
 **Responsable : A**
 
-- [ ] Créer `api/v1/CommandePresenterV1.php`.
-- [ ] Créer `api/v2/CommandePresenterV2.php`.
-- [ ] Implémenter le présentateur v1 sans modifier son format.
-- [ ] Transformer `date_cmd` en `date_commande` dans la v2.
-- [ ] Transformer `montant` en objet `{valeur, devise}`.
-- [ ] Créer `api/v2/CommandeControllerV2.php`.
-- [ ] Ajouter le groupe de routes `/api/v2`.
-- [ ] Implémenter `GET /api/v2/commandes`.
-- [ ] Implémenter `GET /api/v2/commandes/@id`.
-- [ ] Implémenter `POST /api/v2/commandes`.
-- [ ] Implémenter `PUT /api/v2/commandes/@id`.
-- [ ] Implémenter `DELETE /api/v2/commandes/@id`.
-- [ ] Ajouter la pagination `?page=1&limite=10`.
-- [ ] Ajouter le filtre `?statut=payee`.
-- [ ] Ajouter les métadonnées `meta`.
-- [ ] Implémenter le nouveau format d'erreur v2.
+- [x] Créer `api/v1/CommandePresenterV1.php`.
+- [x] Créer `api/v2/CommandePresenterV2.php`.
+- [x] Implémenter le présentateur v1 sans modifier son format.
+- [x] Transformer `date_cmd` en `date_commande` dans la v2.
+- [x] Transformer `montant` en objet `{valeur, devise}`.
+- [x] Créer `api/v2/CommandeControllerV2.php`.
+- [x] Ajouter le groupe de routes `/api/v2`.
+- [x] Implémenter `GET /api/v2/commandes`.
+- [x] Implémenter `GET /api/v2/commandes/@id`.
+- [x] Implémenter `POST /api/v2/commandes`.
+- [x] Implémenter `PUT /api/v2/commandes/@id`.
+- [x] Implémenter `DELETE /api/v2/commandes/@id`.
+- [x] Ajouter la pagination `?page=1&limite=10`.
+- [x] Ajouter le filtre `?statut=payee`.
+- [x] Ajouter les métadonnées `meta`.
+- [x] Implémenter le nouveau format d'erreur v2.
 - [ ] Vérifier les six changements imposés par le sujet.
 
 **Commit :** `feat(api): version 2`
@@ -180,15 +180,15 @@ petit pois 2
 
 **Responsable : A**
 
-- [ ] Créer `api/DeprecationMiddleware.php`.
-- [ ] Ajouter l'en-tête `Deprecation: true`.
-- [ ] Ajouter l'en-tête `Sunset`.
-- [ ] Ajouter l'en-tête `Link`.
-- [ ] Appliquer le middleware uniquement au groupe `/api/v1`.
-- [ ] Vérifier que la v2 ne possède pas ces en-têtes.
-- [ ] Vérifier que `/api/v9/commandes` renvoie 404 en JSON.
-- [ ] Relancer les tests v1.
-- [ ] Comparer uniquement les corps JSON après l'ajout des en-têtes.
+- [x] Créer `api/DeprecationMiddleware.php`.
+- [x] Ajouter l'en-tête `Deprecation: true`.
+- [x] Ajouter l'en-tête `Sunset`.
+- [x] Ajouter l'en-tête `Link`.
+- [x] Appliquer le middleware uniquement au groupe `/api/v1`.
+- [x] Vérifier que la v2 ne possède pas ces en-têtes.
+- [x] Vérifier que `/api/v9/commandes` renvoie 404 en JSON.
+- [x] Relancer les tests v1.
+- [x] Comparer uniquement les corps JSON après l'ajout des en-têtes.
 
 **Commit :** `feat(api): dépréciation de la v1`
 
@@ -196,18 +196,18 @@ petit pois 2
 
 **Responsable : A**
 
-- [ ] Créer `docs/API.md`.
-- [ ] Documenter les routes v1.
-- [ ] Documenter les routes v2.
-- [ ] Indiquer les verbes HTTP.
-- [ ] Indiquer les codes de retour.
-- [ ] Ajouter un exemple curl pour chaque route.
-- [ ] Ajouter les exemples de réponses JSON.
-- [ ] Ajouter le tableau comparatif v1/v2.
-- [ ] Documenter la date de dépréciation.
-- [ ] Documenter la date de retrait (Sunset).
-- [ ] Ajouter un guide de migration v1 vers v2 (5 lignes maximum).
-- [ ] Vérifier que la documentation suffit à un développeur externe.
+- [x] Créer `docs/API.md`.
+- [x] Documenter les routes v1.
+- [x] Documenter les routes v2.
+- [x] Indiquer les verbes HTTP.
+- [x] Indiquer les codes de retour.
+- [x] Ajouter un exemple curl pour chaque route.
+- [x] Ajouter les exemples de réponses JSON.
+- [x] Ajouter le tableau comparatif v1/v2.
+- [x] Documenter la date de dépréciation.
+- [x] Documenter la date de retrait (Sunset).
+- [x] Ajouter un guide de migration v1 vers v2 (5 lignes maximum).
+- [x] Vérifier que la documentation suffit à un développeur externe.
 
 **Commit :** `docs(api): documentation des endpoints`
 
@@ -215,17 +215,17 @@ petit pois 2
 
 **Responsables : N + A**
 
-- [ ] Créer `tests/v2.sh`.
-- [ ] Tester toutes les routes v2.
-- [ ] Tester la pagination.
-- [ ] Tester le filtre par statut.
-- [ ] Tester les formats JSON.
-- [ ] Tester les erreurs de validation v2.
-- [ ] Relancer `tests/v1.sh`.
-- [ ] Vérifier que le comportement v1 est inchangé.
-- [ ] Vérifier que les pages HTML fonctionnent toujours.
-- [ ] Vérifier que les deux versions utilisent le même modèle.
-- [ ] Vérifier les en-têtes de dépréciation.
+- [x] Créer `tests/v2.sh`.
+- [x] Tester toutes les routes v2.
+- [x] Tester la pagination.
+- [x] Tester le filtre par statut.
+- [x] Tester les formats JSON.
+- [x] Tester les erreurs de validation v2.
+- [x] Relancer `tests/v1.sh`.
+- [x] Vérifier que le comportement v1 est inchangé.
+- [x] Vérifier que les pages HTML fonctionnent toujours.
+- [x] Vérifier que les deux versions utilisent le même modèle.
+- [x] Vérifier les en-têtes de dépréciation.
 - [ ] Corriger les éventuels conflits Git.
 - [ ] Vérifier l'ensemble de l'arborescence du projet.
 
