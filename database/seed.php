@@ -153,6 +153,12 @@ try {
         $stmtOrderLine->execute($line);
     }
 
+    $pdo->exec(
+        'UPDATE orders SET total_amount = COALESCE(
+           (SELECT SUM(quantity * unit_price) FROM order_line WHERE order_line.id_order = orders.id), 0
+         )'
+    );
+
     $pdo->commit();
     echo "Seed terminé avec succès.\n";
 } catch (Throwable $e) {

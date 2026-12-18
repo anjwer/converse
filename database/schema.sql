@@ -84,6 +84,7 @@ CREATE TABLE orders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_customer INTEGER NOT NULL,
     id_user INTEGER NOT NULL,
+    total_amount REAL NOT NULL DEFAULT 0 CHECK (total_amount >= 0),
     date_order TEXT NOT NULL DEFAULT (datetime('now')),
     deleted_at TEXT DEFAULT NULL,
     status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'validated', 'delivered', 'cancelled')),

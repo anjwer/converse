@@ -147,7 +147,7 @@ petit pois 2
 - [x] Vérifier que les anciens appels sans paramètres fonctionnent.
 - [x] Utiliser des requêtes préparées pour les filtres.
 - [x] Vérifier que la v1 fonctionne toujours.
-- [ ] Exécuter `tests/v1.sh`.
+- [x] Exécuter `tests/v1.sh`.
 - [ ] Comparer les réponses avec les fichiers de référence.
 
 **Commit :** inclus dans `feat(api): version 2`
@@ -156,22 +156,22 @@ petit pois 2
 
 **Responsable : A**
 
-- [ ] Créer `api/v1/CommandePresenterV1.php`.
-- [ ] Créer `api/v2/CommandePresenterV2.php`.
-- [ ] Implémenter le présentateur v1 sans modifier son format.
-- [ ] Transformer `date_cmd` en `date_commande` dans la v2.
-- [ ] Transformer `montant` en objet `{valeur, devise}`.
-- [ ] Créer `api/v2/CommandeControllerV2.php`.
-- [ ] Ajouter le groupe de routes `/api/v2`.
-- [ ] Implémenter `GET /api/v2/commandes`.
-- [ ] Implémenter `GET /api/v2/commandes/@id`.
-- [ ] Implémenter `POST /api/v2/commandes`.
-- [ ] Implémenter `PUT /api/v2/commandes/@id`.
-- [ ] Implémenter `DELETE /api/v2/commandes/@id`.
-- [ ] Ajouter la pagination `?page=1&limite=10`.
-- [ ] Ajouter le filtre `?statut=payee`.
-- [ ] Ajouter les métadonnées `meta`.
-- [ ] Implémenter le nouveau format d'erreur v2.
+- [x] Créer `api/v1/CommandePresenterV1.php`.
+- [x] Créer `api/v2/CommandePresenterV2.php`.
+- [x] Implémenter le présentateur v1 sans modifier son format.
+- [x] Transformer `date_cmd` en `date_commande` dans la v2.
+- [x] Transformer `montant` en objet `{valeur, devise}`.
+- [x] Créer `api/v2/CommandeControllerV2.php`.
+- [x] Ajouter le groupe de routes `/api/v2`.
+- [x] Implémenter `GET /api/v2/commandes`.
+- [x] Implémenter `GET /api/v2/commandes/@id`.
+- [x] Implémenter `POST /api/v2/commandes`.
+- [x] Implémenter `PUT /api/v2/commandes/@id`.
+- [x] Implémenter `DELETE /api/v2/commandes/@id`.
+- [x] Ajouter la pagination `?page=1&limite=10`.
+- [x] Ajouter le filtre `?statut=payee`.
+- [x] Ajouter les métadonnées `meta`.
+- [x] Implémenter le nouveau format d'erreur v2.
 - [ ] Vérifier les six changements imposés par le sujet.
 
 **Commit :** `feat(api): version 2`
