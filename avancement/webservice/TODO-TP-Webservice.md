@@ -196,18 +196,18 @@ petit pois 2
 
 **Responsable : A**
 
-- [ ] Créer `docs/API.md`.
-- [ ] Documenter les routes v1.
-- [ ] Documenter les routes v2.
-- [ ] Indiquer les verbes HTTP.
-- [ ] Indiquer les codes de retour.
-- [ ] Ajouter un exemple curl pour chaque route.
-- [ ] Ajouter les exemples de réponses JSON.
-- [ ] Ajouter le tableau comparatif v1/v2.
-- [ ] Documenter la date de dépréciation.
-- [ ] Documenter la date de retrait (Sunset).
-- [ ] Ajouter un guide de migration v1 vers v2 (5 lignes maximum).
-- [ ] Vérifier que la documentation suffit à un développeur externe.
+- [x] Créer `docs/API.md`.
+- [x] Documenter les routes v1.
+- [x] Documenter les routes v2.
+- [x] Indiquer les verbes HTTP.
+- [x] Indiquer les codes de retour.
+- [x] Ajouter un exemple curl pour chaque route.
+- [x] Ajouter les exemples de réponses JSON.
+- [x] Ajouter le tableau comparatif v1/v2.
+- [x] Documenter la date de dépréciation.
+- [x] Documenter la date de retrait (Sunset).
+- [x] Ajouter un guide de migration v1 vers v2 (5 lignes maximum).
+- [x] Vérifier que la documentation suffit à un développeur externe.
 
 **Commit :** `docs(api): documentation des endpoints`
 
